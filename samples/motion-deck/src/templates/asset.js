@@ -1,7 +1,7 @@
 // 템플릿 에셋: 템플릿마다 고유한 입자(모양·색·움직임)가 화면에서 살아 움직이다가,
 // 클릭할 때마다 그 템플릿의 핵심 요소(제목 글자·숫자·카드 틀 …) 모양으로 날아가 모이고, 터지고, 다시 흩어진다.
 // morph.js·core.js 뒤에 넣고, 그보다 앞에서 window.FX.asset 으로 정한다.
-//   n       입자 수         shape  'dot' 'square' 'pixel' 'star' 'ring' 'dash' 'confetti' 'glyph' 'brutal' 'bubble' 'soft'
+//   n       입자 수(실제로는 calm 배율 0.4 를 곱한다)         shape  'dot' 'square' 'pixel' 'star' 'ring' 'dash' 'confetti' 'glyph' 'brutal' 'bubble' 'soft'
 //   colors  색 목록(#hex 또는 CSS 변수 이름)       size   [최소, 최대] 크기      chars  glyph 일 때 쓸 글자들
 //   idle    'drift' 'grid' 'orbit' 'rain' 'float' 'confetti' 'swarm' 'marquee' 'ripple' 'disc' 'still'
 //   area    [x, y, w, h] 평소 머무는 영역    center [x, y] (orbit·swarm·ripple·disc 의 중심)   radius 퍼지는 반지름
@@ -22,12 +22,14 @@
   if (A.top) stage.appendChild(cv); else if (ref) ref.parentNode.insertBefore(cv, ref.nextSibling); else stage.insertBefore(cv, document.getElementById('bg').nextSibling);
   var g = cv.getContext('2d');
   var cols = (A.colors || ['#ffffff']).map(function (c) { return c.charAt(0) === '#' || c.indexOf('rgb') === 0 ? c : Morph.css(c); });
-  var n = A.n || 900, size = A.size || [2, 5], area = A.area || [0, 0, W, H], ctr = A.center || [W / 2, H / 2], shape = A.shape || 'dot';
+  // 절제: 입자 수·밝기·잔상·터짐·카메라를 전부 줄여 글자와 내용이 먼저 보이게 한다 (CALM 하나로 조절)
+  var CALM = A.calm || .4;
+  var n = Math.round((A.n || 900) * CALM), size = A.size || [2, 5], area = A.area || [0, 0, W, H], ctr = A.center || [W / 2, H / 2], shape = A.shape || 'dot';
   var rows = A.rows || [540], chars = A.chars || '✦', font = A.font || "'A2Z', 'Freesentation', sans-serif";
   var P = [];
-  for (i = 0; i < n; i++) P.push({ x: area[0] + R() * area[2], y: area[1] + R() * area[3], s: size[0] + R() * (size[1] - size[0]), c: cols[i % cols.length],
+  for (i = 0; i < n; i++) P.push({ x: area[0] + R() * area[2], y: area[1] + R() * area[3], s: (size[0] + R() * (size[1] - size[0])) * .75, c: cols[i % cols.length],
     sd: R(), ph: R() * 6.28, sp: .4 + R(), r: 80 + R() * (A.radius || 420), k: i, ch: chars.charAt(i % chars.length), ox: 0, oy: 0, vx: 0, vy: 0 });
-  var gs = A.gap || 40, gc = Math.ceil(area[2] / gs);
+  var gs = Math.max(A.gap || 40, Math.sqrt(area[2] * area[3] / n)), gc = Math.ceil(area[2] / gs); // 입자가 줄어도 격자가 화면 전체에 고르게
   function idle(p, t) {
     switch (A.idle) {
       case 'grid': var gx = p.k % gc, gy = Math.floor(p.k / gc); return [area[0] + gx * gs + gs / 2, area[1] + gy * gs + gs / 2 + Math.sin(t * 1.2 + gx * .4) * 3];
@@ -69,9 +71,9 @@
   var form = Deck.formTrack(n), cam = { scale: 1, rot: 0, x: 0, y: 0 };
   function loop() {
     var t = Deck.clock(), tg = (A.cam || [])[Math.max(0, Deck.step)] || {};
-    ['scale', 'rot', 'x', 'y'].forEach(function (k) { cam[k] += ((tg[k] == null ? (k === 'scale' ? 1 : 0) : tg[k]) - cam[k]) * .04; });
+    ['scale', 'rot', 'x', 'y'].forEach(function (k) { var v = tg[k] == null ? (k === 'scale' ? 1 : 0) : tg[k]; if (k === 'scale') v = 1 + (v - 1) * .5; else if (k === 'rot') v *= .5; cam[k] += (v - cam[k]) * .03; });
     var cs = Math.cos(cam.rot) * cam.scale, sn = Math.sin(cam.rot) * cam.scale;
-    if (A.trail) { g.globalCompositeOperation = 'destination-out'; g.globalAlpha = 1 - A.trail; g.fillRect(0, 0, W, H); g.globalAlpha = 1; }
+    if (A.trail) { g.globalCompositeOperation = 'destination-out'; g.globalAlpha = 1 - Math.min(A.trail, .55); g.fillRect(0, 0, W, H); g.globalAlpha = 1; }
     else g.clearRect(0, 0, W, H);
     g.globalCompositeOperation = A.blend || 'source-over';
     form.update();
@@ -81,7 +83,7 @@
       p.vx = (p.vx - p.ox * .012) * .93; p.vy = (p.vy - p.oy * .012) * .93; p.ox += p.vx; p.oy += p.vy;
       var x = ctr[0] + dx * cs - dy * sn + cam.x + p.ox, y = ctr[1] + dx * sn + dy * cs + cam.y + p.oy;
       var f = form.at(k, x, y, p.sd, t), amt = f[2];
-      g.globalAlpha = (A.alpha || .8) * (1 - amt) + amt * (A.formAlpha || .95);
+      g.globalAlpha = (A.alpha || .8) * .5 * (1 - amt) + amt * (A.formAlpha || .95) * .75;
       var c = amt > .5 && A.tint !== false ? 'rgb(' + (f[3] * 255 | 0) + ',' + (f[4] * 255 | 0) + ',' + (f[5] * 255 | 0) + ')' : p.c;
       draw(f[0], f[1], p.s * (1 - amt) + (A.formSize || 3.5) * amt, c, p, t, amt);
     }
@@ -98,7 +100,7 @@
     if (A.burst && s > last) {
       var b = A.burst(s);
       if (b) P.forEach(function (p) {
-        var q = idle(p, Deck.clock()), dx = q[0] - b[0], dy = q[1] - b[1], d = Math.hypot(dx, dy) || 1, f = (b[2] || 30) * (.5 + p.sd) * Math.exp(-d / 900);
+        var q = idle(p, Deck.clock()), dx = q[0] - b[0], dy = q[1] - b[1], d = Math.hypot(dx, dy) || 1, f = (b[2] || 30) * .3 * (.5 + p.sd) * Math.exp(-d / 600);
         p.vx += dx / d * f; p.vy += dy / d * f;
       });
     }
