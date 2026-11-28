@@ -1,5 +1,5 @@
 /* 오로라 나무: 깊은 밤하늘, 분홍·라임·하늘색 */
-:root {
+:root { --font-title: 'A2Z';
   --bg: #04070d; --text: #f2f4f7; --soft: #c9ced6; --muted: #8b93a1; --dim: #5b6270; --dim-bg: #3a4150;
   --line: rgba(255,255,255,.12); --panel: rgba(8,12,20,.72); --panel-line: rgba(255,255,255,.2);
   --pink: #ff4f86; --lime: #b8f04a; --cyan: #3cc4ff; --yellow: #f2e14c; --on-accent: #0b0e14;

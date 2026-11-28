@@ -3,11 +3,11 @@
 - <!-- include:파일 --> 자리에 src/ 의 CSS·JS 를 그대로 넣는다.
 - <!-- include:@theme --> 은 themes/<테마>.css, <!-- include:@scene --> 은 그 테마의 배경 장면 scenes/*.js 로 바뀐다.
 - 결과: dist/<테마>/<슬라이드>.html
-- 프리젠테이션체(본문)·에이투지체(제목) 글꼴을 그 슬라이드에 쓰인 글자만 남겨 woff2(data URI)로 넣는다.
+- 본문 프리젠테이션체와 테마의 제목 글꼴(에이투지체·페이퍼로지·함렛·원티드 산스)을 그 슬라이드에 쓰인 글자만 남겨 woff2(data URI)로 넣는다.
 
 사용: pip install fonttools brotli && python3 build.py
 """
-import base64, io, re
+import base64, io, re, sys
 from pathlib import Path
 from fontTools import subset
 from fontTools.ttLib import TTFont
@@ -15,15 +15,24 @@ from fontTools.ttLib import TTFont
 ROOT = Path(__file__).parent
 SRC, DIST = ROOT / 'src', ROOT / 'dist'
 FONTS = ROOT / 'fonts'
-# (글꼴 이름, 굵기, 파일). 본문은 프리젠테이션체(가변), 제목은 에이투지체(굵기별 파일)
-FACES = [('Freesentation', '100 900', 'Freesentation-VF.sub.ttf')] + [
-    ('A2Z', w, f'A2Z-{f}.sub.ttf') for w, f in
-    [('200', '2ExtraLight'), ('400', '4Regular'), ('600', '6SemiBold'), ('700', '7Bold'), ('800', '8ExtraBold')]]
+# (글꼴 이름, 굵기, 파일). 본문은 프리젠테이션체(가변). 제목은 테마가 고른 글꼴(--font-title).
+# 페이지에 '글꼴이름' 이 적혀 있는 글꼴만 넣는다.
+def _static(family, prefix, weights):
+    return [(family, w, f'{prefix}-{f}.sub.ttf') for w, f in weights]
+
+
+FACES = [('Freesentation', '100 900', 'Freesentation-VF.sub.ttf')] \
+    + _static('A2Z', 'A2Z', [('200', '2ExtraLight'), ('400', '4Regular'), ('600', '6SemiBold'), ('700', '7Bold'), ('800', '8ExtraBold')]) \
+    + _static('Paperlogy', 'Paperlogy', [('400', '4Regular'), ('600', '6SemiBold'), ('800', '8ExtraBold')]) \
+    + _static('Hahmlet', 'Hahmlet', [('600', 'SemiBold'), ('800', 'ExtraBold')]) \
+    + _static('Wanted Sans', 'WantedSans', [('700', 'Bold'), ('900', 'Black')])
 
 
 def font_face(text):
     css = []
     for family, weight, file in FACES:
+        if f"'{family}'" not in text:
+            continue
         font = TTFont(FONTS / file)
         opts = subset.Options()
         opts.flavor = 'woff2'
@@ -44,6 +53,9 @@ THEMES = {
     'constellation': 'constellation.js',
     'flow': 'flow.js',
     'paper': 'contour.js',
+    'galaxy': 'galaxy.js',
+    'bloom': 'bloom.js',
+    'ocean': 'ocean.js',
 }
 
 
@@ -53,10 +65,13 @@ def include(m, theme):
         name = f'themes/{theme}.css'
     elif name == '@scene':
         name = f'scenes/{THEMES[theme]}'
-    return (SRC / name).read_text(encoding='utf-8')
+    text = (SRC / name).read_text(encoding='utf-8')
+    return re.sub(r'<!-- include:(\S+) -->', lambda m2: include(m2, theme), text)
 
 
-for theme in THEMES:
+# python3 build.py aurora paper → 그 테마만 (템플릿은 건너뜀)
+ONLY = sys.argv[1:]
+for theme in (ONLY or THEMES):
     out_dir = DIST / theme
     out_dir.mkdir(parents=True, exist_ok=True)
     for page in sorted(SRC.glob('[0-9]*.html')):
@@ -66,6 +81,9 @@ for theme in THEMES:
         out.write_text(html, encoding='utf-8')
         print(f'{out.relative_to(ROOT)}  {out.stat().st_size // 1024} KB')
 
+
+if ONLY:
+    sys.exit()
 
 # 템플릿: src/templates/NN-*.html → dist/templates/ (테마 없이 각자 고유한 모양)
 out_dir = DIST / 'templates'

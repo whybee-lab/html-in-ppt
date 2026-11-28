@@ -1,0 +1,97 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>10 · 경쟁력 레이더 모핑</title>
+<style>
+/* @font */
+<!-- include:common.css -->
+<!-- include:@theme -->
+#bg { filter: blur(8px); opacity: .4; }
+.radar { position: absolute; left: 230px; top: 300px; width: 740px; height: 740px; overflow: visible; }
+.web polygon, .web line { fill: none; stroke: var(--line); stroke-width: 1.5; }
+.web text { fill: var(--soft); font-size: 24px; font-weight: 700; font-family: inherit; text-anchor: middle; dominant-baseline: middle; }
+.us { fill: var(--cyan); fill-opacity: .28; stroke: var(--cyan); stroke-width: 4; stroke-linejoin: round; filter: drop-shadow(0 0 16px var(--glow-cyan)); transition: fill .9s, stroke .9s; }
+body[data-now="2"] .us { fill: var(--lime); stroke: var(--lime); filter: drop-shadow(0 0 18px color-mix(in srgb, var(--lime) 50%, transparent)); }
+.them { fill: var(--pink); fill-opacity: .1; stroke: var(--pink); stroke-width: 3; stroke-dasharray: 10 8; stroke-linejoin: round; opacity: 0; transition: opacity .8s; }
+body[data-now="1"] .them, body[data-now="2"] .them { opacity: 1; }
+.tbl { position: absolute; left: 1100px; top: 340px; width: 670px; }
+.row { display: grid; grid-template-columns: 160px 1fr 90px; align-items: center; gap: 18px; height: 78px; border-bottom: 1px solid var(--line); }
+.row > span { font-size: 26px; font-weight: 700; }
+.bars { position: relative; height: 30px; }
+.bars i { position: absolute; left: 0; height: 12px; border-radius: 6px; transition: width 1.4s cubic-bezier(.65,0,.35,1), background .9s; }
+.bars i.u { top: 0; background: var(--cyan); }
+.bars i.t { top: 18px; height: 8px; background: var(--pink); opacity: 0; transition: width 1.4s cubic-bezier(.65,0,.35,1), opacity .6s; }
+body[data-now="1"] .bars i.t, body[data-now="2"] .bars i.t { opacity: .8; }
+body[data-now="2"] .bars i.u { background: var(--lime); }
+.row b { text-align: right; font-family: var(--font-title), sans-serif; font-size: 38px; font-weight: 800; letter-spacing: -0.04em; }
+.row.gap > span { color: var(--pink); }
+body[data-now="0"] .row.gap > span { color: var(--text); }
+.legend { position: absolute; left: 1100px; top: 830px; display: flex; gap: 30px; font-size: 22px; font-weight: 600; color: var(--soft); }
+.legend i { display: inline-block; width: 26px; height: 10px; border-radius: 5px; margin-right: 10px; background: var(--c); }
+</style>
+</head>
+<body>
+<div class="stage">
+  <canvas id="fx"></canvas>
+  <div class="eyebrow" data-step="0">경쟁력 진단 · 고객 설문 100점 만점</div>
+  <h1 class="title split" data-step="0" style="--d:.15s">우리가 지는 곳, <span class="pink">2026년에 메울 곳</span></h1>
+  <svg class="radar" viewBox="-370 -370 740 740" data-step="0" style="--d:.3s">
+    <g class="web" id="web"></g>
+    <path class="them" id="them"/>
+    <path class="us" id="us"/>
+  </svg>
+  <div class="tbl" id="tbl" data-step="0" style="--d:.6s"></div>
+  <div class="legend">
+    <span data-step="0" style="--c:var(--cyan)"><i></i>우리 (올해)</span>
+    <span data-step="1" style="--c:var(--pink)"><i></i>경쟁사 A</span>
+    <span data-step="2" style="--c:var(--lime)"><i></i>2026 목표</span>
+  </div>
+  <div class="progress" style="--p:1"></div>
+  <div class="pager">10 <span>/ 10</span></div>
+</div>
+<script><!-- include:morph.js --></script>
+<script>
+var axes = ['가격', '납기', '품질', '기술 지원', '고객 관계', '디지털 채널'];
+var us = [62, 78, 85, 58, 80, 40], them = [75, 70, 72, 74, 60, 82], goal = [64, 80, 86, 78, 82, 76];
+var RAD = 280;
+function pts(v, k) {
+  return v.map(function (x, i) { var a = i / v.length * Math.PI * 2, r = RAD * x / 100 * (k == null ? 1 : k); return [Math.sin(a) * r, -Math.cos(a) * r]; });
+}
+var web = document.getElementById('web');
+[.25, .5, .75, 1].forEach(function (k) { Morph.svg('polygon', { points: pts([100, 100, 100, 100, 100, 100], k).join(' ') }, web); });
+axes.forEach(function (n, i) {
+  var a = i / axes.length * Math.PI * 2;
+  Morph.svg('line', { x1: 0, y1: 0, x2: Math.sin(a) * RAD, y2: -Math.cos(a) * RAD }, web);
+  Morph.svg('text', { x: Math.sin(a) * (RAD + 52), y: -Math.cos(a) * (RAD + 40) }, web).textContent = n;
+});
+var usEl = document.getElementById('us'), themEl = document.getElementById('them');
+// 우리 모양은 가운데 한 점에서, 경쟁사 모양은 우리 모양에서 갈라져 나온다
+Morph.to(usEl, Morph.poly(pts(us, .02)));
+Morph.to(themEl, Morph.poly(pts(us)));
+var tbl = document.getElementById('tbl');
+axes.forEach(function (n, i) {
+  var r = document.createElement('div'); r.className = 'row' + (them[i] - us[i] >= 15 ? ' gap' : '');
+  r.innerHTML = '<span>' + n + '</span><div class="bars"><i class="u"></i><i class="t"></i></div><b>0</b>'; tbl.appendChild(r);
+});
+window.onStep = function (s) {
+  var v = s === 2 ? goal : us;
+  Morph.to(usEl, Morph.poly(pts(v)), 1.6);
+  Morph.to(themEl, Morph.poly(pts(s >= 1 ? them : us)), 1.6, .1);
+  [].forEach.call(tbl.children, function (r, i) {
+    r.querySelector('.u').style.width = v[i] + '%';
+    r.querySelector('.t').style.width = (s >= 1 ? them[i] : 0) + '%';
+    Morph.num(r.querySelector('b'), v[i], 1.4);
+  });
+};
+window.FX = {
+  steps: 2,
+  horizon: .55, ground: { r: 900, flat: .16, alpha: .3 },
+  hero: { x: 600, y: 1020, h: 760, seed: 52, colors: ['cyan', 'lime', 'pink'], depth: 5, leaves: 90, spin: .06, grow: false },
+  camera: [{ x: 600, focus: 0 }, { x: 640, scale: 1.08, focus: -250 }, { x: 700, scale: 1.18, focus: 300 }]
+};
+</script>
+<script><!-- include:core.js --></script>
+<script><!-- include:@scene --></script>
+</body>
+</html>

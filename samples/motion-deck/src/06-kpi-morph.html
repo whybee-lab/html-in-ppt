@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>06 · 수주율 숫자 모핑</title>
+<style>
+/* @font */
+<!-- include:common.css -->
+<!-- include:@theme -->
+#bg { filter: blur(6px); opacity: .5; }
+/* 액체처럼 녹아 바뀌는 숫자: 흐림이 겹친 부분을 문턱 필터로 다시 또렷하게 만든다 */
+.goo { position: absolute; left: 140px; top: 420px; width: 900px; height: 360px; filter: url(#threshold); }
+.goo[data-step], .goo[data-step].in { filter: url(#threshold); transform: none; }
+.goo span { position: absolute; left: 0; top: 0; font-family: var(--font-title), sans-serif; font-size: 330px; font-weight: 800; letter-spacing: -0.06em; line-height: 1;
+  color: var(--lime); white-space: nowrap; }
+.cap { position: absolute; left: 150px; top: 350px; height: 60px; width: 700px; }
+.cap span { position: absolute; left: 0; top: 0; font-size: 40px; font-weight: 700; color: var(--soft); opacity: 0; filter: blur(14px); transform: translateY(14px);
+  transition: opacity .7s, filter .7s, transform .9s var(--ease); }
+.cap span.on { opacity: 1; filter: none; transform: none; transition-delay: .35s; }
+.gauge { position: absolute; left: 1080px; top: 300px; width: 640px; height: 640px; overflow: visible; }
+.gauge .track { fill: none; stroke: var(--line); stroke-width: 30; }
+.gauge .val { fill: none; stroke: url(#gg); stroke-width: 30; stroke-linecap: round; transition: stroke-dashoffset 1.6s cubic-bezier(.65,0,.35,1); filter: drop-shadow(0 0 16px var(--glow-cyan)); }
+.gauge .goal { stroke: var(--text); stroke-width: 4; }
+.gauge .blob { fill: url(#bgr); opacity: .5; }
+.gauge text { fill: var(--muted); font-size: 22px; font-family: inherit; text-anchor: middle; }
+.gauge text.big { fill: var(--text); font-family: var(--font-title), sans-serif; font-size: 34px; font-weight: 800; }
+.levers { position: absolute; left: 150px; top: 820px; display: flex; gap: 18px; }
+.lever { padding: 16px 24px; border-radius: 16px; background: var(--panel); border: 1px solid var(--panel-line); font-size: 24px; font-weight: 700; }
+.lever b { margin-left: 10px; font-family: var(--font-title), sans-serif; color: var(--lime); }
+</style>
+</head>
+<body>
+<div class="stage">
+  <canvas id="fx"></canvas>
+  <svg width="0" height="0" style="position:absolute"><defs>
+    <filter id="threshold"><feColorMatrix in="SourceGraphic" type="matrix" values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 255 -140"/></filter>
+    <linearGradient id="gg" x1="0" x2="1" y1="0" y2="1"><stop offset="0" stop-color="var(--cyan)" style="stop-color:var(--cyan)"/><stop offset="1" style="stop-color:var(--lime)"/></linearGradient>
+    <radialGradient id="bgr"><stop offset="0" style="stop-color:var(--cyan);stop-opacity:.55"/><stop offset="1" style="stop-color:var(--pink);stop-opacity:.05"/></radialGradient>
+  </defs></svg>
+  <div class="eyebrow" data-step="0">핵심 지표 · 수주율</div>
+  <h1 class="title split" data-step="0" style="--d:.15s">수주율이 <span class="pink">바뀌는 순간</span></h1>
+
+  <div class="cap"><span data-n="0">작년 수주율</span><span data-n="1">올해 상반기</span><span data-n="2">올해 목표</span></div>
+  <div class="goo" data-step="0" style="--d:.4s"><span id="ga">24%</span><span id="gb"></span></div>
+
+  <svg class="gauge" viewBox="-320 -320 640 640" data-step="0" style="--d:.5s">
+    <path class="blob" id="blob"/>
+    <circle class="track" r="250" transform="rotate(-90)"/>
+    <circle class="val" id="val" r="250" transform="rotate(-90)" stroke-dasharray="1571" stroke-dashoffset="1571"/>
+    <line class="goal" id="goal" x1="0" y1="-228" x2="0" y2="-272"/>
+    <text class="big" id="gpct" y="10">0%</text><text y="48">목표 50% 대비</text>
+  </svg>
+
+  <div class="levers">
+    <div class="lever" data-step="1">견적 후 72시간 재연락<b>+4%p</b></div>
+    <div class="lever" data-step="1" style="--d:.15s">상위 20% 고객 집중<b>+3%p</b></div>
+    <div class="lever" data-step="2">갱신 60일 전 선제 접촉<b>+7%p</b></div>
+  </div>
+
+  <div class="progress" style="--p:.6"></div>
+  <div class="pager">06 <span>/ 10</span></div>
+</div>
+<script><!-- include:morph.js --></script>
+<script>
+var VALS = [24, 31, 38], MAXV = 50, C = 2 * Math.PI * 250;
+var ga = document.getElementById('ga'), gb = document.getElementById('gb'), cur = -1, raf;
+// 숫자 두 장을 흐림·투명도로 맞바꾼다 (문턱 필터 덕분에 녹아 이어지는 것처럼 보인다)
+function morphText(to) {
+  cancelAnimationFrame(raf);
+  gb.textContent = to; var t0 = performance.now(), dur = 1100;
+  (function tick(now) {
+    var f = Math.min(1, (now - t0) / dur), g = 1 - f;
+    gb.style.filter = 'blur(' + Math.min(8 / Math.max(f, .001) - 8, 100) + 'px)'; gb.style.opacity = Math.pow(f, .4);
+    ga.style.filter = 'blur(' + Math.min(8 / Math.max(g, .001) - 8, 100) + 'px)'; ga.style.opacity = Math.pow(g, .4);
+    if (f < 1) raf = requestAnimationFrame(tick);
+    else { ga.textContent = to; ga.style.filter = ''; ga.style.opacity = 1; gb.style.opacity = 0; }
+  })(t0);
+}
+// 게이지 안쪽 덩어리: 단계마다 모양·크기가 바뀌고, 그 사이에도 천천히 꿈틀거린다
+var blob = document.getElementById('blob'), bk = 0, bkTo = 0;
+function blobPts(t, k) {
+  var p = [], n = 96, r = 120 + k * 60;
+  for (var i = 0; i < n; i++) {
+    var a = i / n * Math.PI * 2;
+    var w = Math.sin(a * 3 + t * .9) * (14 + k * 10) + Math.sin(a * 5 - t * 1.3 + k * 2) * (10 + k * 6) + Math.sin(a * 2 + t * .5) * 8;
+    p.push([Math.cos(a) * (r + w), Math.sin(a) * (r + w)]);
+  }
+  return p;
+}
+(function loop(now) {
+  bk += (bkTo - bk) * .04;
+  blob.setAttribute('d', Morph.d(blobPts(now / 1000, bk)));
+  requestAnimationFrame(loop);
+})(0);
+window.onStep = function (s) {
+  if (s === cur) return;
+  if (cur >= 0) morphText(VALS[s] + '%'); else ga.textContent = VALS[s] + '%';
+  cur = s; bkTo = s;
+  document.getElementById('val').style.strokeDashoffset = C * (1 - VALS[s] / MAXV);
+  Morph.num(document.getElementById('gpct'), VALS[s], 1.6, 0, '%');
+  [].forEach.call(document.querySelectorAll('.cap span'), function (e) { e.classList.toggle('on', +e.dataset.n === s); });
+};
+// 목표선 위치(50% 기준이 아니라 38% 목표 표시)
+document.getElementById('goal').setAttribute('transform', 'rotate(' + 38 / MAXV * 360 + ')');
+window.FX = {
+  steps: 2,
+  horizon: .55, ground: { r: 900, flat: .16, alpha: .3 },
+  hero: { x: 1400, y: 1030, h: 700, seed: 14, colors: ['lime', 'cyan', 'lime'], depth: 5, leaves: 90, spin: .06, grow: false },
+  camera: [{ x: 1400, focus: 0 }, { x: 1350, scale: 1.08, focus: 180 }, { x: 1300, scale: 1.16, focus: 320 }]
+};
+</script>
+<script><!-- include:core.js --></script>
+<script><!-- include:@scene --></script>
+</body>
+</html>

@@ -1,0 +1,125 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>08 · 매출 전망 선 모핑</title>
+<style>
+/* @font */
+<!-- include:common.css -->
+<!-- include:@theme -->
+#bg { filter: blur(10px); opacity: .35; }
+.chart { position: absolute; inset: 0; width: 1920px; height: 1080px; overflow: visible; }
+.grid line { stroke: var(--line); stroke-width: 1.5; }
+.grid text { fill: var(--muted); font-size: 22px; font-family: inherit; }
+.grid text.m { text-anchor: middle; }
+.grid text.now { fill: var(--text); font-weight: 700; }
+.act { fill: none; stroke: var(--cyan); stroke-width: 6; stroke-linejoin: round; stroke-linecap: round; filter: drop-shadow(0 0 12px var(--glow-cyan));
+  stroke-dasharray: 2400; stroke-dashoffset: 2400; transition: stroke-dashoffset 2.2s cubic-bezier(.65,0,.35,1) .4s; }
+.in .act, body[data-now] .act { stroke-dashoffset: 0; }
+.area { fill: url(#ag); opacity: 0; transition: opacity 1.2s 1.6s; }
+body[data-now] .area { opacity: 1; }
+.fc { fill: none; stroke: var(--text); stroke-width: 4; stroke-dasharray: 2 12; stroke-linecap: round; transition: stroke .8s; }
+body[data-now="2"] .fc { stroke: var(--pink); stroke-dasharray: none; stroke-width: 6; filter: drop-shadow(0 0 12px color-mix(in srgb, var(--pink) 60%, transparent)); }
+.band { fill: var(--text); fill-opacity: .1; transition: fill .8s, fill-opacity .8s; }
+body[data-now="2"] .band { fill: var(--pink); fill-opacity: .28; }
+.dot { fill: var(--bg); stroke: var(--text); stroke-width: 4; }
+.tip { position: absolute; left: 0; top: 0; padding: 14px 22px; border-radius: 14px; background: var(--bubble-bg); color: var(--bubble-fg); box-shadow: 0 10px 40px var(--bubble-shadow);
+  white-space: nowrap; translate: -100% -130%; opacity: 0; transition: opacity .6s; }
+.tip > span { display: block; font-size: 20px; font-weight: 600; opacity: .7; }
+.tip b { font-family: var(--font-title), sans-serif; font-size: 44px; font-weight: 800; letter-spacing: -0.05em; }
+body[data-now="1"] .tip, body[data-now="2"] .tip { opacity: 1; transition-delay: .9s; }
+.gapl { position: absolute; left: 0; top: 0; translate: -50% -50%; font-family: var(--font-title), sans-serif; font-size: 52px; font-weight: 800; color: var(--pink);
+  text-shadow: 0 0 24px var(--bg); opacity: 0; filter: blur(12px); transition: opacity .8s 1.2s, filter .8s 1.2s; }
+body[data-now="2"] .gapl { opacity: 1; filter: none; }
+.legend { position: absolute; right: 150px; top: 190px; display: flex; gap: 28px; font-size: 22px; font-weight: 600; color: var(--soft); }
+.legend i { display: inline-block; width: 30px; height: 4px; margin-right: 10px; vertical-align: middle; border-radius: 2px; background: var(--c); }
+.legend .dash i { background: repeating-linear-gradient(90deg, var(--text) 0 4px, transparent 4px 10px); }
+</style>
+</head>
+<body>
+<div class="stage">
+  <canvas id="fx"></canvas>
+  <div class="eyebrow" data-step="0">월 매출 · 단위 억 원</div>
+  <h1 class="title split" data-step="0" style="--d:.15s">이대로 가면 <span class="pink">목표까지 67억</span> 모자랍니다</h1>
+  <div class="legend">
+    <span data-step="0" style="--c:var(--cyan)"><i></i>실적</span>
+    <span class="dash" data-step="1"><i></i>전망 · 범위</span>
+    <span data-step="2" style="--c:var(--pink)"><i></i>목표 경로</span>
+  </div>
+  <svg class="chart" id="chart" viewBox="0 0 1920 1080">
+    <defs><linearGradient id="ag" x1="0" x2="0" y1="0" y2="1"><stop offset="0" style="stop-color:var(--cyan);stop-opacity:.35"/><stop offset="1" style="stop-color:var(--cyan);stop-opacity:0"/></linearGradient></defs>
+    <g class="grid" id="grid"></g>
+    <path class="area" id="area"/>
+    <path class="band" id="band"/>
+    <path class="act" id="act"/>
+    <path class="fc" id="fc"/>
+    <circle class="dot" id="dot" r="12"/>
+  </svg>
+  <div class="tip" id="tip"><span id="tipk">연말 전망</span><b><span id="tipv">131</span>억</b></div>
+  <div class="gapl" id="gapl">+67억</div>
+  <div class="progress" style="--p:.8"></div>
+  <div class="pager">08 <span>/ 10</span></div>
+</div>
+<script><!-- include:morph.js --></script>
+<script>
+var act = [82, 88, 101, 97, 108, 112, 105, 118];       // 1~8월 실적
+var fc = [118, 115, 121, 126, 131];                    // 8~12월 전망
+var lo = [118, 108, 110, 112, 114], hi = [118, 122, 132, 140, 148];
+var tg = [118, 122, 134, 146, 158];                    // 목표 경로
+var X0 = 190, X1 = 1730, Y0 = 880, Y1 = 330, VMIN = 60, VMAX = 180;
+function x(i) { return X0 + (X1 - X0) * i / 11; }
+function y(v) { return Y0 - (v - VMIN) / (VMAX - VMIN) * (Y0 - Y1); }
+var g = document.getElementById('grid');
+[60, 100, 140].forEach(function (v) {
+  Morph.svg('line', { x1: X0 - 40, x2: X1 + 20, y1: y(v), y2: y(v) }, g);
+  Morph.svg('text', { x: 150, y: y(v) - 10 }, g).textContent = v;
+});
+for (var m = 0; m < 12; m++) {
+  var t = Morph.svg('text', { class: 'm' + (m === 7 ? ' now' : ''), x: x(m), y: Y0 + 46 }, g); t.textContent = (m + 1) + '월';
+}
+Morph.svg('line', { x1: x(7), x2: x(7), y1: Y1 - 20, y2: Y0, style: 'stroke-dasharray:4 8' }, g);
+// 실적 선과 그 아래 면
+var actPts = Morph.line(act, x(0), x(7), y);
+document.getElementById('act').setAttribute('d', Morph.d(actPts, true));
+document.getElementById('area').setAttribute('d', Morph.d(actPts.concat([[x(7), Y0], [x(0), Y0]])));
+// 전망 선·범위는 8월 끝점 하나에서 시작해 뻗어 나간다
+var flat = [118, 118, 118, 118, 118], fcEl = document.getElementById('fc'), band = document.getElementById('band');
+function L(v) { return Morph.line(v, x(7), x(11), y); }
+function B(top, bot) { return L(top).concat(L(bot).reverse()); }
+Morph.to(fcEl, L(flat).map(function (p) { return [x(7), p[1]]; }), 0, 0, true);
+Morph.to(band, B(flat, flat).map(function (p) { return [x(7), p[1]]; }));
+var dot = document.getElementById('dot'), tip = document.getElementById('tip'), dotRaf;
+function moveDot(tx, ty) {
+  var fx = +dot.getAttribute('cx') || x(7), fy = +dot.getAttribute('cy') || y(118), t0 = performance.now();
+  cancelAnimationFrame(dotRaf);
+  (function tick(now) {
+    var k = Math.min(1, (now - t0) / 1500), e = Morph.ease(k), cx = fx + (tx - fx) * e, cy = fy + (ty - fy) * e;
+    dot.setAttribute('cx', cx); dot.setAttribute('cy', cy); tip.style.transform = 'translate(' + (cx - 20) + 'px,' + cy + 'px)';
+    if (k < 1) dotRaf = requestAnimationFrame(tick);
+  })(t0);
+}
+window.onStep = function (s) {
+  if (s === 0) {
+    Morph.to(fcEl, L(flat).map(function (p) { return [x(7), p[1]]; }), 1, 0, true);
+    Morph.to(band, B(flat, flat).map(function (p) { return [x(7), p[1]]; }), 1);
+    moveDot(x(7), y(118));
+  } else if (s === 1) {
+    Morph.to(fcEl, L(fc), 1.6, 0, true); Morph.to(band, B(hi, lo), 1.8, .2); moveDot(x(11), y(131));
+    document.getElementById('tipk').textContent = '연말 전망'; Morph.num(document.getElementById('tipv'), 131, 1.4);
+  } else {
+    Morph.to(fcEl, L(tg), 1.6, 0, true); Morph.to(band, B(tg, fc), 1.6); moveDot(x(11), y(158));
+    document.getElementById('tipk').textContent = '목표 12월'; Morph.num(document.getElementById('tipv'), 158, 1.4);
+  }
+  var gl = document.getElementById('gapl'); gl.style.transform = 'translate(' + x(9.6) + 'px,' + (y(145) - 40) + 'px)';
+};
+window.FX = {
+  steps: 2,
+  horizon: .55, ground: { r: 900, flat: .16, alpha: .3 },
+  hero: { x: 960, y: 1040, h: 760, seed: 31, colors: ['cyan', 'lime', 'pink'], depth: 5, leaves: 90, spin: .05, grow: false },
+  camera: [{ x: 700, focus: 0 }, { x: 1100, scale: 1.06, focus: 200 }, { x: 1400, scale: 1.14, focus: 350 }]
+};
+</script>
+<script><!-- include:core.js --></script>
+<script><!-- include:@scene --></script>
+</body>
+</html>

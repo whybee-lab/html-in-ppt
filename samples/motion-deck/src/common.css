@@ -8,8 +8,8 @@ body {
   -webkit-font-smoothing: antialiased;
 }
 .stage { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; overflow: hidden; transform-origin: 0 0; background: var(--bg); }
-/* 제목 글꼴: 에이투지체. 본문은 프리젠테이션체. 자간 좁게, 행간은 제목 1.15 · 본문 1.45 */
-.title, .display, h1, h2, h3, h4 { font-family: 'A2Z', 'Freesentation', sans-serif; letter-spacing: -0.05em; line-height: 1.15; }
+/* 제목 글꼴은 테마의 --font-title(기본 에이투지체), 본문은 프리젠테이션체. 자간 좁게, 행간은 제목 1.15 · 본문 1.45 */
+.title, .display, h1, h2, h3, h4 { font-family: var(--font-title), 'Freesentation', sans-serif; letter-spacing: -0.05em; line-height: 1.15; }
 #bg { position: absolute; inset: 0; transition: filter 1.4s var(--ease), opacity 1.4s var(--ease), transform 1.4s var(--ease); }
 #bg canvas { position: absolute; inset: 0; width: 1920px; height: 1080px; }
 

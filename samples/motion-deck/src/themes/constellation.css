@@ -1,5 +1,5 @@
 /* 별자리 네트워크: 남보라 우주, 하늘색·보라·분홍 */
-:root {
+:root { --font-title: 'A2Z';
   --bg: #070616; --text: #f1f0fb; --soft: #c8c6e0; --muted: #8d8aa8; --dim: #5a5778; --dim-bg: #36335a;
   --line: rgba(200,190,255,.14); --panel: rgba(14,12,36,.72); --panel-line: rgba(200,190,255,.22);
   --pink: #ff5fa2; --lime: #7cf0d0; --cyan: #6aa8ff; --yellow: #c49bff; --on-accent: #0a0820;

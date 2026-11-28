@@ -29,7 +29,7 @@
 .graph circle { fill: var(--node-bg); stroke: var(--cyan); stroke-width: 2; }
 .graph circle.hub { fill: var(--hub-bg); stroke: var(--lime); stroke-width: 3; filter: drop-shadow(0 0 14px color-mix(in srgb, var(--lime) 60%, transparent)); }
 .graph text { fill: var(--text); font-size: 17px; font-weight: 700; text-anchor: middle; dominant-baseline: middle; font-family: inherit; }
-.graph text.big { font-family: 'A2Z', sans-serif; font-size: 34px; font-weight: 800; }
+.graph text.big { font-family: var(--font-title), sans-serif; font-size: 34px; font-weight: 800; }
 .cap { margin: 16px 0 0; font-size: 22px; line-height: 1.5; color: var(--soft); }
 .cap b { color: var(--text); }
 /* 3. 기능 목록 */
@@ -38,7 +38,7 @@
 .list li::before { content: ''; position: absolute; left: 4px; top: 30px; width: 10px; height: 10px; border-radius: 50%; background: var(--lime); box-shadow: 0 0 10px var(--lime); }
 .list small { display: block; margin-top: 4px; font-size: 20px; font-weight: 400; color: var(--muted); }
 /* 4. 결과 */
-.prod { font-family: 'A2Z', sans-serif; letter-spacing: -0.05em; font-size: 44px; font-weight: 800; color: var(--lime); }
+.prod { font-family: var(--font-title), sans-serif; letter-spacing: -0.05em; font-size: 44px; font-weight: 800; color: var(--lime); }
 .c4 > p { margin: 6px 0 22px; font-size: 20px; color: var(--muted); }
 .c4 .bubble { font-size: 19px; padding: 12px 20px; }
 .answer { margin-top: 22px; padding: 20px 22px; border-radius: 12px; border: 1.5px solid var(--lime); background: var(--ok-bg);
@@ -97,8 +97,8 @@
     <div class="answer"><h4>✔ A사 · C사 먼저 방문</h4><p>갱신 D-21 · 견적서 3회 열람<br>수주 가능성 82% → 담당자 미팅 제안</p></div>
   </div>
 
-  <div class="progress" style="--p:.6"></div>
-  <div class="pager">03 <span>/ 04</span></div>
+  <div class="progress" style="--p:.3"></div>
+  <div class="pager">03 <span>/ 10</span></div>
 </div>
 <script>
 window.FX = {

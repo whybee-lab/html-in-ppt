@@ -1,0 +1,115 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>09 · 고객 점 모핑</title>
+<style>
+/* @font */
+<!-- include:common.css -->
+<!-- include:@theme -->
+#bg { filter: blur(8px); opacity: .4; }
+.chart { position: absolute; inset: 0; width: 1920px; height: 1080px; overflow: visible; }
+.dots circle { fill: var(--cyan); fill-opacity: .85; transition: transform 1.6s cubic-bezier(.65,0,.35,1), fill .8s, fill-opacity .8s, r 1.2s;
+  filter: drop-shadow(0 0 6px var(--glow-cyan)); }
+.dots circle.hot { fill: var(--pink); }
+body[data-now="0"] .dots circle { fill: var(--soft); fill-opacity: .55; filter: none; }
+body[data-now="2"] .dots circle:not(.hot) { fill: var(--muted); fill-opacity: .5; filter: none; }
+.axes { opacity: 0; transition: opacity .8s .6s; }
+body[data-now="1"] .axes { opacity: 1; }
+.axes line { stroke: var(--line); stroke-width: 2; }
+.axes line.q { stroke-dasharray: 6 10; }
+.axes rect { fill: var(--pink); fill-opacity: .08; stroke: var(--pink); stroke-opacity: .5; stroke-width: 2; }
+.axes text { fill: var(--muted); font-size: 22px; font-family: inherit; }
+.axes text.hot { fill: var(--pink); font-size: 30px; font-weight: 800; }
+.glab { position: absolute; top: 905px; width: 300px; margin-left: -150px; text-align: center; opacity: 0; filter: blur(10px); transition: opacity .8s 1.2s, filter .8s 1.2s; }
+.glab b { display: block; font-family: var(--font-title), sans-serif; font-size: 52px; font-weight: 800; letter-spacing: -0.05em; line-height: 1.1; color: var(--muted); }
+.glab span { font-size: 22px; font-weight: 600; color: var(--soft); }
+.glab.hot b { color: var(--pink); }
+body[data-now="2"] .glab { opacity: 1; filter: none; }
+.note { position: absolute; right: 150px; top: 340px; width: 440px; font-size: 28px; line-height: 1.5; color: var(--soft); }
+.note b { color: var(--text); }
+.note p { margin: 0 0 18px; }
+.cnt { position: absolute; left: 150px; top: 330px; font-family: var(--font-title), sans-serif; font-size: 120px; font-weight: 800; letter-spacing: -0.05em; line-height: 1;
+  transition: opacity .6s; }
+.cnt small { font-size: 40px; color: var(--muted); margin-left: 8px; }
+body[data-now="1"] .cnt, body[data-now="2"] .cnt { opacity: 0; }
+</style>
+</head>
+<body>
+<div class="stage">
+  <canvas id="fx"></canvas>
+  <div class="eyebrow" data-step="0">거래 고객 · 점 하나가 한 곳</div>
+  <h1 class="title split" data-step="0" style="--d:.15s">흩어진 고객 120곳을 <span class="pink">네 무리로</span></h1>
+  <div class="cnt" data-step="0" style="--d:.4s"><span data-count="120">0</span><small>곳</small></div>
+  <svg class="chart" viewBox="0 0 1920 1080">
+    <g class="axes" id="axes"></g>
+    <g class="dots" id="dots"></g>
+  </svg>
+  <div id="glabs"></div>
+  <div class="note" data-step="1"><p>가로는 <b>구매 가능성 점수</b>,<br>세로는 <b>연 거래 규모</b>입니다.</p><p>오른쪽 위가 <b class="pink">바로 공략할 곳</b>.</p></div>
+  <div class="progress" style="--p:.9"></div>
+  <div class="pager">09 <span>/ 10</span></div>
+</div>
+<script><!-- include:morph.js --></script>
+<script>
+var seed = 7; function R() { seed = (seed * 16807) % 2147483647; return seed / 2147483647; }
+var PX0 = 230, PX1 = 1250, PY0 = 900, PY1 = 340, MID = 55;
+var groups = [
+  { n: '집중 공략', hot: true, test: function (d) { return d.x >= MID && d.y >= MID; } },
+  { n: '키울 곳', test: function (d) { return d.x >= MID && d.y < MID; } },
+  { n: '지킬 곳', test: function (d) { return d.x < MID && d.y >= MID; } },
+  { n: '지켜볼 곳', test: function (d) { return d.x < MID && d.y < MID; } }
+];
+groups.forEach(function (g) { g.list = []; });
+var svg = document.getElementById('dots'), dots = [];
+for (var i = 0; i < 120; i++) {
+  var d = { x: Math.min(98, Math.max(3, 50 + (R() + R() + R() - 1.5) * 70)), y: Math.min(98, Math.max(3, 45 + (R() + R() + R() - 1.5) * 70)), r: 7 + R() * 7,
+    fx: 120 + R() * 1680, fy: 300 + R() * 680, ph: R() * 6.28 };
+  d.el = Morph.svg('circle', { cx: 0, cy: 0, r: d.r }, svg);
+  d.el.style.transform = 'translate(' + d.fx.toFixed(1) + 'px,' + d.fy.toFixed(1) + 'px)';
+  d.el.style.transitionDelay = (R() * .5).toFixed(2) + 's';
+  groups.forEach(function (g) { if (!d.g && g.test(d)) { d.g = g; g.list.push(d); } });
+  if (d.g.hot) d.el.classList.add('hot');
+  dots.push(d);
+}
+// 축과 사분면
+var ax = document.getElementById('axes'), mx = PX0 + (PX1 - PX0) * MID / 100, my = PY0 - (PY0 - PY1) * MID / 100;
+Morph.svg('rect', { x: mx, y: PY1, width: PX1 - mx, height: my - PY1, rx: 16 }, ax);
+Morph.svg('line', { x1: PX0, x2: PX1, y1: PY0, y2: PY0 }, ax); Morph.svg('line', { x1: PX0, x2: PX0, y1: PY1, y2: PY0 }, ax);
+Morph.svg('line', { class: 'q', x1: mx, x2: mx, y1: PY1, y2: PY0 }, ax); Morph.svg('line', { class: 'q', x1: PX0, x2: PX1, y1: my, y2: my }, ax);
+Morph.svg('text', { x: PX1 - 160, y: PY0 + 40 }, ax).textContent = '구매 가능성 →';
+Morph.svg('text', { x: PX0 - 20, y: PY1 - 18 }, ax).textContent = '↑ 거래 규모';
+Morph.svg('text', { class: 'hot', x: mx, y: PY1 - 16 }, ax).textContent = '집중 공략 ' + groups[0].list.length + '곳';
+// 무리별 라벨
+var gl = document.getElementById('glabs');
+groups.forEach(function (g, k) {
+  g.cx = 330 + k * 420;
+  g.lab = document.createElement('div'); g.lab.className = 'glab' + (g.hot ? ' hot' : ''); g.lab.style.left = g.cx + 'px';
+  g.lab.innerHTML = '<b>' + g.list.length + '곳</b><span>' + g.n + '</span>'; gl.appendChild(g.lab);
+});
+var mode = 0;
+function pos(d, i) {
+  if (mode === 0) return [d.fx + Math.sin(performance.now() / 1300 + d.ph) * 18, d.fy + Math.cos(performance.now() / 1700 + d.ph) * 14];
+  if (mode === 1) return [PX0 + (PX1 - PX0) * d.x / 100, PY0 - (PY0 - PY1) * d.y / 100];
+  var k = d.g.list.indexOf(d), cols = 8, col = k % cols, row = Math.floor(k / cols);
+  return [d.g.cx - (cols - 1) * 19 + col * 38, 860 - row * 38];
+}
+function apply() { dots.forEach(function (d, i) { var p = pos(d, i); d.el.style.transform = 'translate(' + p[0].toFixed(1) + 'px,' + p[1].toFixed(1) + 'px)'; }); }
+// 첫 단계에서는 점들이 천천히 떠다닌다
+setInterval(function () { if (mode === 0) apply(); }, 1600);
+window.onStep = function (s) {
+  mode = s;
+  dots.forEach(function (d) { d.el.setAttribute('r', s === 2 ? 14 : d.r); });
+  apply();
+};
+window.FX = {
+  steps: 2,
+  horizon: .55, ground: { r: 900, flat: .16, alpha: .3 },
+  hero: { x: 1500, y: 1020, h: 760, seed: 41, colors: ['cyan', 'pink', 'cyan'], depth: 5, leaves: 90, spin: .06, grow: false },
+  camera: [{ x: 960, scale: 1.1, focus: 300 }, { x: 1550, focus: 0 }, { x: 960, y: 1080, scale: 1.2, focus: -250 }]
+};
+</script>
+<script><!-- include:core.js --></script>
+<script><!-- include:@scene --></script>
+</body>
+</html>

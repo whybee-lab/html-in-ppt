@@ -1,7 +1,7 @@
-# 모션 슬라이드 (영업전략 샘플 4장 × 테마 4종)
+# 모션 슬라이드 (영업전략 샘플 10장 × 테마 7종)
 
 클릭할 때마다 내용이 흐릿한 상태에서 선명하게 떠오르고, 뒤에서는 움직이는 배경이 카메라를 따라 천천히 바뀌는 발표용 HTML 슬라이드입니다.
-같은 영업전략 내용 4장을 성격이 다른 테마 4종으로 만들어 두었습니다.
+같은 영업전략 내용 10장을 성격이 다른 테마 7종으로 만들어 두었습니다. 5~10번은 도형이 다른 도형으로 녹아드는 모핑과 차트 모션을 모은 장입니다.
 Threads에서 본 "모션그래픽 PPT" 스타일을 직접 다시 만든 것입니다. 원본 소스와 이미지는 쓰지 않았고, 문구도 예시로 바꿨습니다.
 
 | 테마 | 분위기 | 배경 장면 | 미리보기 |
@@ -10,6 +10,9 @@ Threads에서 본 "모션그래픽 PPT" 스타일을 직접 다시 만든 것입
 | `constellation` 별자리 네트워크 | 어두운 우주 | 천천히 도는 3D 점·선 네트워크, 성운, 선을 따라 흐르는 빛 신호 | ![](preview/constellation/cover.jpg) |
 | `flow` 흐르는 물결 | 중간 톤 | WebGL로 번지는 그라데이션 위에 물결치는 선 다발 | ![](preview/flow/cover.jpg) |
 | `paper` 밝은 종이 | 밝은 미니멀 | 점 격자 위로 천천히 흐르는 등고선 | ![](preview/paper/cover.jpg) |
+| `galaxy` 은하 | 어두운 우주 · 금빛 | 빛 점 수천 개의 나선 은하(WebGL). 안쪽이 더 빨리 돌고, 클릭하면 빛 고리가 퍼짐 · 제목 페이퍼로지 | ![](preview/galaxy/cover.jpg) |
+| `bloom` 빛꽃 | 자줏빛 밤 | 빛 점으로 된 꽃 네 겹이 봉오리에서 벌어지고 꽃가루가 떠오름(WebGL) · 제목 함렛(명조) | ![](preview/bloom/cover.jpg) |
+| `ocean` 입자 바다 | 청록 밤바다 | 수평선까지 출렁이는 빛 점의 바다, 달빛, 클릭하면 파문(WebGL) · 제목 원티드 산스 | ![](preview/ocean/cover.jpg) |
 
 | 슬라이드 | 장면 | 클릭 |
 |---|---|---|
@@ -17,10 +20,18 @@ Threads에서 본 "모션그래픽 PPT" 스타일을 직접 다시 만든 것입
 | `02-scattered` | 흩어진 고객 신호가 날아와 떠다님 → 질문 말풍선 → 놓친 기회 강조(숫자 카운트업) | 3번 |
 | `03-process` | 1~4단계 탭: 고객 신호 → 통합·점수화 → 공략 플레이북 → 수주율 결과 | 3번 |
 | `04-together` | 배경 장면이 자라남 → 카메라가 물러나며 세 조직 카드(예시 앱 화면) | 2번 |
+| `05-share-morph` | 매출 비중 도넛 → 한 줄 막대 → 성장률 막대로 같은 조각이 녹아들며 바뀜 | 2번 |
+| `06-kpi-morph` | 수주율 24% → 31% → 38% 숫자가 액체처럼 녹아 바뀜, 게이지·꿈틀거리는 덩어리 | 2번 |
+| `07-funnel-morph` | 파이프라인 깔때기 → 전환율 막대(새는 구간 강조) → 개선 후 깔때기 | 2번 |
+| `08-forecast-morph` | 실적 선이 그려짐 → 전망 선·범위가 뻗어 나옴 → 목표 경로로 바뀌며 모자란 67억이 채워짐 | 2번 |
+| `09-dots-morph` | 떠다니는 고객 점 120개 → 산점도 사분면 → 무리별 점 막대 | 2번 |
+| `10-radar-morph` | 우리 경쟁력 레이더 → 경쟁사 겹쳐 보기 → 2026 목표 모양으로 바뀜 | 2번 |
 
 | | | |
 |---|---|---|
 | ![](preview/constellation/detail.jpg) | ![](preview/flow/detail.jpg) | ![](preview/paper/detail.jpg) |
+| ![](preview/morph/05-share-morph.jpg) | ![](preview/morph/06-kpi-morph.jpg) | ![](preview/morph/07-funnel-morph.jpg) |
+| ![](preview/morph/08-forecast-morph.jpg) | ![](preview/morph/09-dots-morph.jpg) | ![](preview/morph/10-radar-morph.jpg) |
 
 ## 템플릿 25종 (`dist/templates/`)
 
@@ -99,21 +110,25 @@ python3 build.py      # src/*.html × 테마 → dist/<테마>/*.html
 ```
 src/
   core.js            공용 엔진: 화면 맞춤, 클릭 단계, 글자·숫자 등장, 카메라, 배경 캔버스
+  morph.js           모핑 도우미(05~10번): 도형을 같은 개수의 점으로 맞춰 두고 점끼리 보간
   common.css         공용 모양(머리말, 칩, 말풍선, 쪽번호 ...). 색은 모두 CSS 변수
   themes/<테마>.css  색 토큰(--bg, --text, --pink, --panel ...)
   scenes/<장면>.js   배경 그림: Deck.scene = { frame(t, cam, pulse) }
-  01~04-*.html       슬라이드 내용 (테마와 무관)
+  scenes/_points.js  은하·빛꽃·바다가 함께 쓰는 WebGL 빛 점 렌더러
+  01~10-*.html       슬라이드 내용 (테마와 무관)
 ```
 
-- **테마 추가:** `themes/새테마.css` 에 색 토큰을 정하고, `scenes/새장면.js` 에 `Deck.scene` 을 만든 뒤, `build.py` 의 `THEMES` 에 `'새테마': '새장면.js'` 를 넣습니다.
+- **테마 추가:** `themes/새테마.css` 에 색 토큰과 제목 글꼴(`--font-title: 'Paperlogy'` 처럼, `build.py` 의 `FACES` 에 있는 이름)을 정하고, `scenes/새장면.js` 에 `Deck.scene` 을 만든 뒤, `build.py` 의 `THEMES` 에 `'새테마': '새장면.js'` 를 넣습니다.
 - 각 슬라이드의 `window.FX.hero` 로 배경 주인공의 위치·크기·색(`colors`)·밀도(`leaves`)·자라는 연출(`grow: false` 면 처음부터 다 자람)을 바꿉니다.
 - `camera: [{x, y, scale, focus}, ...]` 는 단계별 카메라 위치입니다. `focus` 는 초점 깊이(나무·별자리에서 앞뒤 점이 빛망울로 흐려짐).
 - 제목에 `class="split"` 을 붙이면 한 글자씩 떠오르고, `<span data-count="38">0</span>` 은 나타날 때 0부터 숫자가 올라갑니다.
+- **모핑:** `Morph.to(path, 점배열, 초)` 가 지금 모양에서 새 모양으로 녹아들게 합니다. 점배열은 `Morph.arc`(도넛 조각)·`Morph.rect`·`Morph.quad`(사다리꼴)·`Morph.line`(선)·`Morph.poly`(다각형)로 만들고, 같은 종류끼리는 물론 서로 다른 종류끼리도 바뀝니다.
+- `python3 build.py galaxy ocean` 처럼 테마 이름을 주면 그 테마만 빠르게 다시 묶습니다.
 - 클릭으로 나타낼 요소에는 `data-step="n"` 을 붙이면 n번째 클릭에 떠오릅니다. `style="--d:.2s"` 로 지연을 줍니다.
 
 ## 알아둘 점
 
 - 슬라이드 쇼에서 HTML을 한 번 클릭하면 키보드 입력이 HTML 쪽으로 갈 수 있습니다. 다음 PPT 슬라이드로 넘어갈 때는 HTML 바깥을 클릭하거나 프레젠터 리모컨을 쓰는 편이 안전합니다(실기기 확인 필요).
-- 오로라·물결 테마는 WebGL을 씁니다(Mac·Windows PowerPoint의 웹뷰 모두 지원). 오래된 PC에서 버벅이면 `leaves` 를 줄이세요.
+- 오로라·물결·은하·빛꽃·바다 테마는 WebGL을 씁니다(Mac·Windows PowerPoint의 웹뷰 모두 지원). 오래된 PC에서 버벅이면 `leaves` 를 줄이세요.
 - 회사·제품 이름과 숫자는 모두 예시입니다.
-- 글꼴: 제목 에이투지체, 본문 프리젠테이션체 (둘 다 SIL OFL 1.1, `fonts/LICENSE.txt`)
+- 글꼴: 본문 프리젠테이션체. 제목은 테마마다 에이투지체(오로라·별자리·물결·종이), 페이퍼로지(은하), 함렛(빛꽃), 원티드 산스(바다). 모두 눈누에 있는 SIL OFL 1.1 글꼴(`fonts/LICENSE.txt`)

@@ -6,7 +6,17 @@ A2Z-*.sub.ttf  (에이투지체, 같은 방식으로 줄인 판)
   Copyright © 2026 PT&
   https://github.com/Freesentation/a2z
 
-두 글꼴 모두 SIL Open Font License 1.1 로 배포됩니다. 전문은 아래와 같습니다.
+Paperlogy-*.sub.ttf  (페이퍼로지, 같은 방식으로 줄인 판)
+  Copyright 2024 The PAPERLOGY Authors (https://freesentation.blog/paperlogy)
+  https://github.com/Freesentation/paperlogy
+
+Hahmlet-*.sub.ttf  (함렛, 같은 방식으로 줄인 판)
+  Copyright 2020 The Hahmlet Project Authors (https://github.com/hyper-type/hahmlet)
+
+WantedSans-*.sub.ttf  (원티드 산스, 같은 방식으로 줄인 판)
+  Copyright 2024 The Wanted Sans Project Authors (https://github.com/wanteddev/wanted-sans)
+
+다섯 글꼴 모두 SIL Open Font License 1.1 로 배포됩니다(눈누에도 올라 있는 글꼴). 전문은 아래와 같습니다.
 
 -----------------------------------------------------------
 SIL OPEN FONT LICENSE Version 1.1 - 26 February 2007

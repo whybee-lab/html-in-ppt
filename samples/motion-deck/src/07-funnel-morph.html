@@ -1,0 +1,103 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>07 · 파이프라인 깔때기 모핑</title>
+<style>
+/* @font */
+<!-- include:common.css -->
+<!-- include:@theme -->
+#bg { filter: blur(10px); opacity: .35; }
+.chart { position: absolute; inset: 0; width: 1920px; height: 1080px; overflow: visible; }
+.chart path { fill: var(--c); fill-opacity: var(--o, .85); transition: fill .9s, fill-opacity .9s; filter: drop-shadow(0 0 22px color-mix(in srgb, var(--c) 40%, transparent)); }
+.lab { position: absolute; left: 0; top: 0; height: 130px; display: flex; flex-direction: column; justify-content: center; white-space: nowrap; }
+.lab span { font-size: 24px; font-weight: 700; color: var(--soft); }
+.lab b { font-family: var(--font-title), sans-serif; font-size: 54px; font-weight: 800; letter-spacing: -0.05em; line-height: 1.1; }
+.lab b small { margin-left: 4px; font-size: 26px; color: var(--muted); }
+.lab em { margin-left: 14px; font-style: normal; font-family: var(--font-title), sans-serif; font-size: 28px; font-weight: 800; color: var(--lime); opacity: 0; transition: opacity .6s .9s; }
+body[data-now="2"] .lab em { opacity: 1; }
+.conv { position: absolute; left: 0; top: 0; padding: 8px 16px; border-radius: 30px; background: var(--panel); border: 1px solid var(--panel-line); font-size: 22px; font-weight: 700;
+  opacity: 0; transition: opacity .6s; }
+.conv b { font-family: var(--font-title), sans-serif; }
+.conv.bad { border-color: var(--pink); color: var(--pink); box-shadow: 0 0 24px color-mix(in srgb, var(--pink) 35%, transparent); }
+body[data-now="1"] .conv { opacity: 1; transition-delay: 1s; }
+.side { position: absolute; right: 150px; top: 340px; width: 380px; }
+.side p { margin: 0; font-size: 28px; line-height: 1.5; color: var(--soft); }
+.side p b { color: var(--text); }
+.side .big { display: block; white-space: nowrap; margin-top: 18px; font-family: var(--font-title), sans-serif; font-size: 96px; font-weight: 800; letter-spacing: -0.05em; line-height: 1.1; color: var(--lime); }
+.side .big small { font-size: 36px; }
+</style>
+</head>
+<body>
+<div class="stage">
+  <canvas id="fx"></canvas>
+  <div class="eyebrow" data-step="0">파이프라인 · 상반기</div>
+  <h1 class="title split" data-step="0" style="--d:.15s">깔때기의 <span class="pink">어디서 새는지</span> 찾았습니다</h1>
+  <svg class="chart" id="chart" viewBox="0 0 1920 1080"></svg>
+  <div id="labs"></div>
+  <div class="side" data-step="2">
+    <p><b>제안 → 수주</b> 구간에 갱신 선제 접촉과<br>맞춤 제안서를 넣으면</p>
+    <span class="big">수주 <span data-count="168">0</span><small>건</small></span>
+    <p>같은 리드 1,240건에서 <b>+56건</b></p>
+  </div>
+  <div class="progress" style="--p:.7"></div>
+  <div class="pager">07 <span>/ 10</span></div>
+</div>
+<script><!-- include:morph.js --></script>
+<script>
+var stages = [
+  { n: '리드', a: 1240, b: 1240, c: 'cyan', o: .9 },
+  { n: '상담', a: 620, b: 744, c: 'cyan', o: .72 },
+  { n: '제안', a: 310, b: 446, c: 'cyan', o: .55 },
+  { n: '수주', a: 112, b: 168, c: 'pink', c2: 'lime', o: .95 }
+];
+var svg = document.getElementById('chart'), labs = document.getElementById('labs');
+var TOP = 330, RH = 130, GAP = 14, CX = 600;
+stages.forEach(function (s, i) {
+  s.y = TOP + i * (RH + GAP);
+  s.el = Morph.svg('path', { style: '--c:var(--' + s.c + ');--o:' + s.o }, svg);
+  s.lab = document.createElement('div'); s.lab.className = 'lab';
+  s.lab.innerHTML = '<span>' + s.n + '</span><b><span class="v">0</span><small>건</small><em></em></b>';
+  s.lab.style.opacity = 0; labs.appendChild(s.lab);
+  Morph.to(s.el, Morph.quad([CX, s.y], [CX, s.y], [CX, s.y + RH], [CX, s.y + RH]));
+  if (i) {
+    s.conv = document.createElement('div'); s.conv.className = 'conv' + (i === 3 ? ' bad' : '');
+    s.conv.innerHTML = '전환 <b>' + Math.round(s.a / stages[i - 1].a * 100) + '%</b>';
+    labs.appendChild(s.conv);
+  }
+});
+function fw(v) { return 960 * Math.sqrt(v / 1240); }   // 깔때기 폭(면적이 아니라 폭으로 읽히게 제곱근)
+function layout(step) {
+  var key = step === 2 ? 'b' : 'a';
+  stages.forEach(function (s, i) {
+    var v = s[key], pts, lx, dl = i * .1;
+    if (step === 1) {
+      var w = 1000 * v / 1240;
+      pts = Morph.rect(150, s.y + 10, w, RH - 20, 0); lx = 150 + w + 34;
+      if (s.conv) Morph.place(s.conv, 150 + w + 34, s.y - 34, 0);
+    } else {
+      var w0 = fw(v), w1 = i < 3 ? fw(stages[i + 1][key]) : w0 * .78;
+      pts = Morph.quad([CX - w0 / 2, s.y], [CX + w0 / 2, s.y], [CX + w1 / 2, s.y + RH], [CX - w1 / 2, s.y + RH]);
+      lx = CX + Math.max(w0, 300) / 2 + 50;
+    }
+    Morph.to(s.el, pts, 1.5, dl);
+    Morph.place(s.lab, lx, s.y, s.shown ? 1.5 : 0);
+    setTimeout(function () { s.lab.style.opacity = 1; }, s.shown ? 0 : 700 + i * 150);
+    s.shown = true;
+    Morph.num(s.lab.querySelector('.v'), v, 1.6);
+    s.lab.querySelector('em').textContent = s.b > s.a ? '+' + (s.b - s.a) : '';
+    s.el.style.setProperty('--c', 'var(--' + (step === 2 && s.c2 ? s.c2 : s.c) + ')');
+  });
+}
+window.onStep = layout;
+window.FX = {
+  steps: 2,
+  horizon: .55, ground: { r: 900, flat: .16, alpha: .3 },
+  hero: { x: 1560, y: 1020, h: 760, seed: 23, colors: ['cyan', 'pink', 'lime'], depth: 5, leaves: 90, spin: .06, grow: false },
+  camera: [{ x: 1560, focus: 0 }, { x: 1700, scale: 1.05, focus: -200 }, { x: 1500, scale: 1.12, focus: 300 }]
+};
+</script>
+<script><!-- include:core.js --></script>
+<script><!-- include:@scene --></script>
+</body>
+</html>

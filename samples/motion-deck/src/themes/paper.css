@@ -1,5 +1,5 @@
 /* 밝은 종이: 차가운 회백색 바탕, 잉크색 글자, 진한 포인트색 */
-:root {
+:root { --font-title: 'A2Z';
   --bg: #eef1f5; --text: #141a26; --soft: #3d4556; --muted: #6a7385; --dim: #a3abba; --dim-bg: #cfd5df;
   --line: rgba(20,26,38,.14); --panel: rgba(255,255,255,.85); --panel-line: rgba(20,26,38,.16);
   --pink: #e2366f; --lime: #2f9a5a; --cyan: #1f6fe0; --yellow: #d98a00; --on-accent: #fff;
