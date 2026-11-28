@@ -1,0 +1,51 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>12 · 영업의 다음 수</title>
+<style>
+/* @font */
+<!-- include:common.css -->
+.pic { left: 0; top: 0; width: 820px; height: 1080px; --o: 40% 50%; }
+.pic::after { content: ''; position: absolute; inset: 0; background: linear-gradient(270deg, var(--bg) 0%, rgba(5,13,31,.4) 30%, transparent 55%), linear-gradient(0deg, rgba(5,13,31,.7), transparent 30%); }
+.eyebrow, .title { left: 900px; }
+.title { font-size: 64px; }
+.moves { position: absolute; left: 900px; top: 310px; width: 880px; }
+.mv { display: grid; grid-template-columns: 110px 1fr; gap: 26px; padding: 30px 32px; margin-bottom: 20px; position: relative; overflow: hidden; }
+.mv .no { font: 800 72px/1 'A2Z', sans-serif; background: linear-gradient(180deg, #ff6a72, #d9101e); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.mv:nth-child(2) .no { background-image: linear-gradient(180deg, #a9d0ff, #2f74ff); }
+.mv:nth-child(3) .no { background-image: linear-gradient(180deg, #e8eef8, #8b98b4); }
+.mv h4 { font-size: 34px; font-weight: 800; }
+.mv h4 span { font: 600 20px/1 'Freesentation', sans-serif; color: var(--muted); margin-left: 12px; letter-spacing: -0.02em; }
+.mv p { margin-top: 12px; font-size: 21px; color: var(--soft); line-height: 1.45; }
+.mv p b { color: var(--text); }
+.mv::after { content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 4px; background: var(--c); transform: scaleY(0); transform-origin: top; transition: transform 1s var(--ease) .5s; }
+.mv.in::after { transform: none; }
+.quote { position: absolute; left: 140px; top: 880px; width: 600px; font: 800 34px/1.25 'A2Z', sans-serif; color: #fff; text-shadow: 0 4px 20px rgba(0,0,0,.6); }
+.quote span { color: #ff5a63; }
+.foot { left: 900px; }
+.src { left: 900px; right: 400px; }
+</style>
+</head>
+<body>
+<div class="stage">
+  <canvas id="fx"></canvas>
+  <div class="photo pic wipe" data-step="0"><img src="img:mr-doctor" alt="한미약품 영업사원이 의사에게 태블릿으로 설명하는 모습"></div>
+  <div class="eyebrow" data-step="0">11 <i>영업 실행 제안</i></div>
+  <h1 class="title split" data-step="0" style="--d:.15s">영업의 다음 수, <span class="red">세 가지</span></h1>
+
+  <div class="moves">
+    <div class="mv glass" data-step="1" style="--c:#ff3340"><span class="no">01</span><div><h4>지킨다<span>로수젯 · 아모잘탄</span></h4><p>처방의 <b>34%</b>를 차지하는 두 축의 처방처를 지켜<br>9년 연속 1위를 굳힌다</p></div></div>
+    <div class="mv glass" data-step="2" style="--c:#2f74ff"><span class="no">02</span><div><h4>연다<span>에페 출시 초기</span></h4><p><b>한국인 448명 데이터</b>와 5단계 용량을 앞세워<br>비만 진료 처방처를 새로 연다</p></div></div>
+    <div class="mv glass" data-step="3" style="--c:#c6d0e3"><span class="no">03</span><div><h4>넓힌다<span>후속 · 공동판매 품목</span></h4><p>롤론티스 30% · 오보덴스 20% · 아모프렐 10%<br><b>2030 점유율 목표</b>까지 품목을 넓힌다</p></div></div>
+  </div>
+  <p class="quote" data-step="3" style="--d:.4s">신뢰는 처방에서,<br><span>성장은 새 처방처에서</span></p>
+  <p class="src">이 장의 실행 방향은 앞 장의 뉴스 내용을 바탕으로 정리한 제안입니다.</p>
+  <!-- foot:12 -->
+</div>
+<script>
+window.FX = { scene: { clear: true, mols: 10, red: .3, seed: 121, glow: false, alpha: .7 }, camera: [{ x: 1200, focus: .2 }, { x: 1250, focus: .5 }, { x: 1300, focus: .7 }, { x: 1350, focus: .9 }] };
+</script>
+<!-- engine -->
+</body>
+</html>

@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>04 · 블록버스터 포트폴리오</title>
+<style>
+/* @font */
+<!-- include:common.css -->
+.donut { position: absolute; left: 150px; top: 330px; width: 520px; height: 520px; }
+.donut svg { width: 100%; height: 100%; transform: rotate(-90deg); overflow: visible; }
+.donut circle { fill: none; stroke-width: 54; }
+.donut .track { stroke: rgba(255,255,255,.07); }
+.donut .seg { stroke-dasharray: 0 1000; transition: stroke-dasharray 1.8s var(--ease) var(--d); }
+.donut.in .seg { stroke-dasharray: var(--len) 1000; }
+.donut .s1 { stroke: url(#gr); filter: drop-shadow(0 0 16px rgba(255,51,64,.6)); }
+.donut .s2 { stroke: var(--sky); }
+.donut .center { position: absolute; inset: 0; display: grid; place-content: center; text-align: center; }
+.donut .center .num { font-size: 140px; }
+.donut .center .num small { font-size: 60px; }
+.donut .center p { margin-top: 12px; font-size: 22px; color: var(--soft); line-height: 1.45; }
+.legend { position: absolute; left: 160px; top: 880px; display: flex; gap: 30px; font-size: 20px; color: var(--soft); }
+.legend i { display: inline-block; width: 14px; height: 14px; border-radius: 4px; margin-right: 8px; vertical-align: -1px; }
+.rows { position: absolute; left: 820px; top: 340px; width: 960px; }
+.rows h4 { font: 700 24px/1 'Freesentation', sans-serif; color: var(--soft); margin-bottom: 26px; letter-spacing: -0.03em; }
+.row { display: grid; grid-template-columns: 230px 1fr 170px; align-items: center; gap: 22px; margin-bottom: 24px; }
+.row .nm { font: 800 32px/1 'A2Z', sans-serif; }
+.row .nm small { display: block; margin-top: 8px; font: 500 17px/1 'Freesentation', sans-serif; color: var(--muted); letter-spacing: -0.02em; }
+.row .track { height: 46px; border-radius: 10px; background: rgba(255,255,255,.06); overflow: hidden; }
+.row .bar { background: linear-gradient(90deg, #2f74ff, #7db8ff); box-shadow: 0 0 24px rgba(47,116,255,.5); }
+.row.top .bar { background: linear-gradient(90deg, #d9101e, #ff5a63); box-shadow: 0 0 30px rgba(255,51,64,.55); }
+.row .num { font-size: 40px; text-align: right; }
+.row .num small { font-size: 20px; }
+.row .num em { display: block; font: 700 18px/1 'Freesentation', sans-serif; font-style: normal; margin-top: 6px; }
+.year { position: absolute; left: 820px; top: 720px; width: 960px; padding: 28px 34px; display: grid; grid-template-columns: 1fr 1fr; gap: 30px; }
+.year p { font-size: 20px; color: var(--muted); }
+.year .num { display: block; margin-top: 10px; font-size: 44px; }
+.year .num small { font-size: 22px; color: var(--soft); margin-left: 6px; font-weight: 700; }
+.next { position: absolute; right: 140px; top: 884px; }
+</style>
+</head>
+<body>
+<div class="stage">
+  <canvas id="fx"></canvas>
+  <div class="eyebrow" data-step="0">03 <i>주력 전문의약품</i></div>
+  <h1 class="title split" data-step="0" style="--d:.15s"><span class="red">로수젯·아모잘탄</span>, 처방 실적의 34%</h1>
+
+  <div class="donut" data-step="0" style="--d:.4s">
+    <svg viewBox="0 0 300 300">
+      <defs><linearGradient id="gr" x1="0" x2="1"><stop offset="0" stop-color="#d9101e"/><stop offset="1" stop-color="#ff6a72"/></linearGradient></defs>
+      <circle class="track" cx="150" cy="150" r="120"/>
+      <circle class="seg s1" cx="150" cy="150" r="120" style="--len:158.3; --d:.6s"/>
+      <circle class="seg s2" cx="150" cy="150" r="120" style="--len:98; --d:.9s; stroke-dashoffset:-160.3"/>
+    </svg>
+    <div class="center"><span class="num"><span data-count="34">0</span><small>%</small></span><p>전문의약품 처방 실적 중<br>두 제품군 비중</p></div>
+  </div>
+  <div class="legend" data-step="0" style="--d:1s"><span><i style="background:#ff3340"></i>로수젯 21%</span><span><i style="background:var(--sky)"></i>아모잘탄 패밀리 13%</span><span class="muted">2025년 원외처방 기준</span></div>
+
+  <div class="rows" data-step="1">
+    <h4>2026년 3분기 원외처방액</h4>
+    <div class="row top"><div class="nm">로수젯<small>이상지질혈증 복합제</small></div><div class="track"><div class="bar" style="--v:100"></div></div><div class="num"><span data-count="652">0</span><small>억</small><em class="up">▲ 10.6%</em></div></div>
+    <div class="row"><div class="nm">아모잘탄<small>고혈압 패밀리</small></div><div class="track"><div class="bar" style="--v:58.6; --d:.15s"></div></div><div class="num"><span data-count="382">0</span><small>억</small></div></div>
+    <div class="row"><div class="nm">에소메졸<small>위식도역류 패밀리</small></div><div class="track"><div class="bar" style="--v:23.3; --d:.3s"></div></div><div class="num"><span data-count="152">0</span><small>억</small></div></div>
+  </div>
+  <div class="year glass" data-step="2">
+    <div><p>2025년 로수젯 연간 처방</p><span class="num"><span data-count="2279">0</span>억<small>전체의 21%</small></span></div>
+    <div><p>2025년 아모잘탄 패밀리</p><span class="num"><span data-count="1454">0</span>억<small>전체의 13%</small></span></div>
+  </div>
+  <div class="next" data-step="3"><span class="bubble">다음 과제는 <b>‘로수젯 이후’</b></span></div>
+  <p class="src">출처: 데일리팜 2026.10.27 · 2026.10.28 (3분기 IR 자료), UBIST 기준</p>
+  <!-- foot:04 -->
+</div>
+<script>
+window.FX = { scene: { mols: 12, red: .3, seed: 33, alpha: .8 }, camera: [{ x: 900, focus: 0 }, { x: 1000, focus: .4 }, { x: 1050, scale: 1.05, focus: .7 }, { x: 1080, scale: 1.1, focus: 1 }] };
+</script>
+<!-- engine -->
+</body>
+</html>

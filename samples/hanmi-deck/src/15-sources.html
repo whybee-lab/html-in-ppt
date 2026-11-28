@@ -1,0 +1,42 @@
+<!doctype html>
+<html lang="ko" class="light">
+<head>
+<meta charset="utf-8">
+<title>15 · 출처</title>
+<style>
+/* @font */
+<!-- include:common.css -->
+.list { position: absolute; left: 140px; top: 300px; width: 1640px; display: grid; grid-template-columns: 1fr 1fr; column-gap: 60px; }
+.it { display: grid; grid-template-columns: 130px 1fr; gap: 20px; padding: 20px 0; border-bottom: 1px solid var(--line); font-size: 20px; line-height: 1.45; }
+.it time { font: 700 18px/1.45 'A2Z', sans-serif; color: var(--red); }
+.it b { display: block; font-weight: 700; color: var(--text); }
+.it span { display: block; margin-top: 4px; font-size: 17px; color: var(--muted); }
+.note { position: absolute; left: 140px; top: 900px; font-size: 18px; color: var(--muted); line-height: 1.4; }
+</style>
+</head>
+<body>
+<div class="stage">
+  <canvas id="fx"></canvas>
+  <div class="eyebrow" data-step="0">출처</div>
+  <h1 class="title split" data-step="0" style="--d:.15s">이 자료에 쓴 기사</h1>
+  <div class="list" data-step="0" style="--d:.5s">
+    <div class="it"><time>2026.10.27</time><div><b>한미약품, 3분기 누적 매출 1.2조원…전문약 사업 호조</b><span>데일리팜 · dailypharm.com/user/news/343888</span></div></div>
+    <div class="it"><time>2026.10.27</time><div><b>한미약품, 3분기 누적 매출 1조2376억 달성…‘9년 연속 원외처방 1위’ 유력</b><span>파이낸셜투데이 · ftoday.co.kr (idxno=368258)</span></div></div>
+    <div class="it"><time>2026.10.28</time><div><b>한미약품 영업이익 31.3% 줄었다…매출은 늘었는데 왜</b><span>자본시장뉴스 · jabon.co.kr (idxno=8093)</span></div></div>
+    <div class="it"><time>2026.10.28</time><div><b>‘로수젯 이후’ 준비하는 한미…에페·아모프렐에 후속 신약까지</b><span>데일리팜 · dailypharm.com/user/news/343900</span></div></div>
+    <div class="it"><time>2026.10.07</time><div><b>“첫 국산 GLP-1 비만약”, 한미약품 ‘에페’ 국내 허가</b><span>바이오스펙테이터 · biospectator.com/news/view/30029</span></div></div>
+    <div class="it"><time>2026.10.07</time><div><b>국산 비만약 등판… 한미 ‘에페’ 식약처 허가</b><span>파이낸셜뉴스 · fnnews.com/news/202610072126486628</span></div></div>
+    <div class="it"><time>2026.11.26</time><div><b>“살만 빼는 시대 끝낸다”…한미약품, 美 비만학회서 파이프라인 3종 공개</b><span>EBN (인베스팅닷컴 게재) · kr.investing.com</span></div></div>
+    <div class="it"><time>2026.11.17</time><div><b>Hanmi MASH drug candidate ‘outperforms Wegovy,’ boosting company value</b><span>머니투데이 더바이오 · mt.co.kr/en/thebio</span></div></div>
+    <div class="it"><time>2026.11.27</time><div><b>한미약품 최인영 부사장, 국민훈장 목련장 수훈</b><span>뉴스핌 · newspim.com/news/view/20261127000893</span></div></div>
+    <div class="it"><time>2026.01.17</time><div><b>한미약품 성장동력 ‘비만·MASH·이중항체’ 삼중 전략</b><span>데일리팜 · dailypharm.com/user/news/334874</span></div></div>
+  </div>
+  <p class="note" data-step="0" style="--d:.8s">숫자는 기사 원문 표기를 따랐습니다. 임상 결과의 다른 약 비교는 기사에 실린 간접 비교이며, 3상 결정 시점·목표주가는 증권가 전망입니다.<br>사진: 한미약품 본사 및 사내 이미지</p>
+  <!-- foot:15 -->
+</div>
+<script>
+window.FX = { scene: { mols: 6, red: .3, alpha: .4, seed: 151, dust: 60 }, camera: [{ focus: .5 }] };
+</script>
+<!-- engine -->
+</body>
+</html>

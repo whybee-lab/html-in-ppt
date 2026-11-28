@@ -1,0 +1,61 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>02 · 9년 연속 원외처방 1위</title>
+<style>
+/* @font */
+<!-- include:common.css -->
+.tower { left: 1160px; top: 0; width: 760px; height: 1080px; --o: 50% 10%; }
+.tower::after { content: ''; position: absolute; inset: 0; background: linear-gradient(90deg, var(--bg) 0%, rgba(5,13,31,.2) 30%, transparent 60%), linear-gradient(0deg, rgba(5,13,31,.8), transparent 35%); }
+.big { position: absolute; left: 130px; top: 250px; display: flex; align-items: flex-end; gap: 24px; }
+.big .n { font-size: 400px; line-height: .8; background: linear-gradient(180deg, #ff6a72, #e0101d 70%); -webkit-background-clip: text; background-clip: text; color: transparent;
+  filter: drop-shadow(0 20px 60px rgba(230,20,30,.35)); }
+.big .u { font: 800 80px/1 'A2Z', sans-serif; padding-bottom: 20px; }
+.big .u small { display: block; font: 700 34px/1 'Freesentation', sans-serif; color: var(--soft); margin-bottom: 18px; }
+.claim { position: absolute; left: 140px; top: 640px; font-size: 52px; font-weight: 800; }
+.years { position: absolute; left: 140px; top: 740px; display: flex; gap: 14px; }
+.yr { width: 96px; text-align: center; font-size: 18px; color: var(--muted); font-weight: 700; }
+.yr i { display: block; height: 10px; border-radius: 6px; margin-bottom: 12px; background: var(--dim); transform: scaleX(0); transform-origin: left;
+  transition: transform .5s var(--ease) calc(var(--k) * .12s + .3s), background .5s; }
+.years.in .yr i { transform: none; background: linear-gradient(90deg, var(--blue), var(--sky)); }
+.years.in .yr:last-child i { background: var(--red); box-shadow: 0 0 18px var(--red); animation: blink 1.6s ease-in-out 1.6s infinite; }
+.years .yr:last-child { color: var(--red); }
+@keyframes blink { 50% { opacity: .35; } }
+.stats { position: absolute; left: 140px; top: 838px; display: flex; gap: 22px; }
+.stat { padding: 22px 28px; width: 390px; }
+.stat .num { font-size: 50px; color: #fff; }
+.stat .num small { font-size: 26px; margin-left: 4px; }
+.stat p { margin-top: 10px; font-size: 19px; color: var(--soft); }
+.note { position: absolute; left: 1220px; top: 820px; width: 560px; }
+.src { bottom: 18px; left: 980px; right: 140px; text-align: right; }
+</style>
+</head>
+<body>
+<div class="stage">
+  <canvas id="fx"></canvas>
+  <div class="photo tower wipe" data-step="0" style="--d:.2s"><img src="img:hq-tall" alt="한미약품 본사"></div>
+  <div class="shine" style="left:1300px; right:0; top:0; bottom:500px"></div>
+
+  <div class="eyebrow" data-step="0">01 <i>처방 시장의 신뢰</i></div>
+  <div class="big" data-step="0" style="--d:.3s"><span class="n num" data-count="9">0</span><span class="u"><small>2018년부터</small>년 연속</span></div>
+  <h2 class="claim split" data-step="0" style="--d:.7s">국내 원외처방 <span class="red">1위</span>, 올해도 유력</h2>
+  <div class="years" data-step="1">
+    <div class="yr" style="--k:0"><i></i>2018</div><div class="yr" style="--k:1"><i></i>2019</div><div class="yr" style="--k:2"><i></i>2020</div>
+    <div class="yr" style="--k:3"><i></i>2021</div><div class="yr" style="--k:4"><i></i>2022</div><div class="yr" style="--k:5"><i></i>2023</div>
+    <div class="yr" style="--k:6"><i></i>2024</div><div class="yr" style="--k:7"><i></i>2025</div><div class="yr" style="--k:8"><i></i>2026</div>
+  </div>
+  <div class="stats">
+    <div class="stat glass" data-step="2"><div class="num"><span data-count="7835">0</span><small>억 원</small></div><p>2026년 3분기 누적 원외처방 (UBIST)</p></div>
+    <div class="stat glass" data-step="2" style="--d:.15s"><div class="num"><span data-count="10836">0</span><small>억 원</small></div><p>2025년 연간 원외처방 — 1조 원 돌파</p></div>
+  </div>
+  <div class="note" data-step="2" style="--d:.4s"><span class="bubble">“의사가 <b>가장 많이 처방하는</b> 제약사”</span></div>
+  <p class="src">출처: 파이낸셜투데이·데일리팜 2026.10.27, 데일리팜 2026.10.28 (한미약품 3분기 IR)</p>
+  <!-- foot:02 -->
+</div>
+<script>
+window.FX = { scene: { mols: 12, red: .15, seed: 12 }, camera: [{ focus: .2 }, { x: 1000, focus: .5 }, { x: 1040, scale: 1.1, focus: .8 }] };
+</script>
+<!-- engine -->
+</body>
+</html>

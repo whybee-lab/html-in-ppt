@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>09 · 30여 개 혁신신약 파이프라인</title>
+<style>
+/* @font */
+<!-- include:common.css -->
+.orbit { position: absolute; left: 960px; top: 590px; width: 0; height: 0; }
+.orb { position: absolute; border-radius: 50%; border: 1px solid rgba(125,184,255,.22); transform: translate(-50%, -50%); animation: spin var(--t) linear infinite; }
+.orb::after { content: ''; position: absolute; top: -7px; left: calc(50% - 7px); width: 14px; height: 14px; border-radius: 50%; background: var(--c); box-shadow: 0 0 18px var(--c); }
+.o1 { width: 420px; height: 420px; --t: 18s; --c: #ff3340; }
+.o2 { width: 640px; height: 640px; --t: 30s; --c: #7db8ff; border-style: dashed; }
+.o3 { width: 860px; height: 860px; --t: 46s; --c: #2f74ff; border-color: rgba(125,184,255,.12); }
+@keyframes spin { to { transform: translate(-50%, -50%) rotate(360deg); } }
+.core { position: absolute; left: 960px; top: 590px; width: 300px; height: 300px; margin: -150px 0 0 -150px; border-radius: 50%; display: grid; place-content: center; text-align: center;
+  background: radial-gradient(circle at 35% 30%, rgba(255,90,100,.35), rgba(10,26,66,.9) 60%); border: 1px solid rgba(255,255,255,.2); box-shadow: 0 0 80px rgba(255,51,64,.3), inset 0 0 60px rgba(125,184,255,.2); }
+.core .num { font-size: 120px; }
+.core .num small { font-size: 60px; color: var(--red); }
+.core p { margin-top: 6px; font-size: 22px; color: var(--soft); }
+.area { position: absolute; display: flex; gap: 10px; }
+.card { position: absolute; width: 400px; padding: 24px 26px; }
+.card .k { font-size: 16px; font-weight: 700; color: var(--sky); }
+.card h4 { margin-top: 10px; font-size: 30px; font-weight: 800; }
+.card p { margin-top: 10px; font-size: 18px; color: var(--soft); line-height: 1.45; }
+.card .tag { margin-top: 14px; font-size: 15px; padding: 6px 12px; }
+.card.hot { border-color: rgba(255,51,64,.55); box-shadow: 0 0 40px rgba(255,51,64,.2), 0 20px 60px var(--shadow); }
+.card.hot .k { color: #ff6a72; }
+.medal { position: absolute; left: 140px; top: 880px; display: flex; align-items: center; gap: 16px; font-size: 20px; color: var(--soft); }
+.medal i { width: 44px; height: 44px; border-radius: 50%; background: radial-gradient(circle at 35% 30%, #ffe9a8, #d9a630 60%, #8a6210); box-shadow: 0 0 20px rgba(217,166,48,.5); }
+.medal b { color: var(--text); }
+</style>
+</head>
+<body>
+<div class="stage">
+  <canvas id="fx"></canvas>
+  <div class="eyebrow" data-step="0">08 <i>R&amp;D 파이프라인</i></div>
+  <h1 class="title split" data-step="0" style="--d:.15s">비만·대사 너머, <span class="red">희귀질환과 항암</span>까지</h1>
+
+  <div class="orbit" data-step="0" style="--d:.3s"><div class="orb o3"></div><div class="orb o2"></div><div class="orb o1"></div></div>
+  <div class="core pop" data-step="0" style="--d:.5s"><span class="num">30<small>+</small></span><p>혁신신약 파이프라인</p></div>
+
+  <div class="card glass hot" data-step="1" style="left:140px; top:330px"><div class="k">희귀질환 · 선천성 고인슐린증</div><h4>에페거글루카곤</h4><p>임상 2상 진행</p><span class="tag red">2026.2 FDA 혁신치료제 지정</span></div>
+  <div class="card glass" data-step="1" style="left:140px; top:580px; --d:.15s"><div class="k">희귀질환 · 단장증후군</div><h4>소네페글루타이드</h4><p>임상 2상 · 월 1회 투여 목표<br>올해 일라이 릴리에 기술수출, 해외 개발</p></div>
+  <div class="card glass" data-step="2" style="left:1380px; top:330px"><div class="k">항암 · 차세대 면역항암제</div><h4>BH3120</h4><p>펜탐바디 이중항체, 북경한미와 공동 개발<br>한국·미국 글로벌 1상 (키트루다 병용 포함)</p></div>
+  <div class="card glass" data-step="2" style="left:1380px; top:600px; --d:.15s"><div class="k">MASH · 삼중작용제 (자체 개발)</div><h4>에포시페그트루타이드</h4><p>MASH 환자 215명 대상 임상 2b상 진행</p></div>
+
+  <div class="medal" data-step="3"><i></i><span><b>롤론티스</b> 2026 IR52 장영실상 · 개발 주역 <b>최인영 부사장</b> 국민훈장 목련장 수훈 (11.27)</span></div>
+  <p class="src">출처: 데일리팜 2026.10.28 · 2026.01.17, 뉴스핌 2026.11.27</p>
+  <!-- foot:09 -->
+</div>
+<script>
+window.FX = { scene: { mols: 16, red: .3, seed: 99, spread: 1.2 }, camera: [{ focus: .3, scale: 1.05 }, { x: 760, focus: .6 }, { x: 1160, focus: .6 }, { x: 960, scale: 1.12, focus: .9 }] };
+</script>
+<!-- engine -->
+</body>
+</html>

@@ -1,0 +1,90 @@
+<!doctype html>
+<html lang="ko" class="light">
+<head>
+<meta charset="utf-8">
+<title>06 · 에페 3상 결과</title>
+<style>
+/* @font */
+<!-- include:common.css -->
+.panel { position: absolute; top: 320px; height: 540px; padding: 36px 40px; }
+.panel h4 { font: 700 24px/1 'Freesentation', sans-serif; letter-spacing: -0.03em; }
+.panel h4 small { display: block; margin-top: 8px; font-size: 18px; color: var(--muted); font-weight: 500; }
+.p1 { left: 140px; width: 560px; }
+.p2 { left: 730px; width: 500px; }
+.p3 { left: 1260px; width: 520px; }
+/* 아래로 자라는 감량 막대 */
+.drop { position: absolute; left: 40px; right: 40px; top: 150px; height: 340px; display: flex; gap: 60px; justify-content: center; border-top: 2px solid var(--line); }
+.dcol { width: 150px; position: relative; text-align: center; }
+.dcol .b { position: absolute; left: 0; right: 0; top: 0; height: 0; border-radius: 0 0 14px 14px; transition: height 1.8s var(--ease) var(--d, .2s); }
+.dcol.efe .b { background: linear-gradient(180deg, #ff4651, #c00d18); box-shadow: 0 18px 40px rgba(224,20,31,.3); }
+.dcol.pbo .b { background: #cdd7e8; }
+.in .dcol .b { height: calc(var(--h) * 1%); }
+.dcol .v { position: absolute; left: -20px; right: -20px; font-size: 46px; top: calc(var(--h) * 1% + 18px); }
+.dcol label { position: absolute; left: 0; right: 0; top: -40px; font-size: 21px; font-weight: 700; color: var(--soft); }
+.gap { position: absolute; right: 30px; top: 18px; padding: 10px 14px; border-radius: 10px; background: #0a1633; color: #fff; font-size: 18px; }
+.gap b { color: #ff8a90; }
+/* 링 */
+.ringbox { position: relative; width: 320px; height: 320px; margin: 46px auto 0; }
+.ringbox svg { width: 100%; height: 100%; transform: rotate(-90deg); }
+.ringbox circle { fill: none; stroke-width: 22; }
+.ringbox .t { stroke: #e3e9f3; }
+.ringbox .v { stroke: url(#rg); stroke-linecap: round; stroke-dasharray: 0 1000; transition: stroke-dasharray 2s var(--ease) .3s; }
+.p2.in .ringbox .v { stroke-dasharray: 195.8 1000; }
+.ringbox .c { position: absolute; inset: 0; display: grid; place-content: center; text-align: center; }
+.ringbox .c .num { font-size: 76px; }
+.ringbox .c .num small { font-size: 34px; }
+.p2 p { text-align: center; font-size: 21px; color: var(--soft); margin-top: 18px; line-height: 1.45; }
+/* 강점 카드 */
+.p3 ul { list-style: none; margin: 28px 0 0; padding: 0; }
+.p3 li { padding: 22px 0; border-bottom: 1px solid var(--line); display: grid; grid-template-columns: 170px 1fr; align-items: center; gap: 16px; }
+.p3 li .num { font-size: 44px; color: var(--red); }
+.p3 li .num small { font-size: 22px; }
+.p3 li p { font-size: 20px; color: var(--soft); line-height: 1.45; }
+.p3 li p b { color: var(--text); }
+.fine { position: absolute; left: 140px; top: 884px; font-size: 18px; color: var(--muted); line-height: 1.45; }
+</style>
+</head>
+<body>
+<div class="stage">
+  <canvas id="fx"></canvas>
+  <div class="eyebrow" data-step="0">05 <i>에페 임상 3상 · 40주 중간분석</i></div>
+  <h1 class="title split" data-step="0" style="--d:.15s">한국인 448명, 40주에 평균 <span class="red">9.75%</span> 감량</h1>
+
+  <div class="panel p1 glass" data-step="0" style="--d:.5s">
+    <h4>평균 체중 변화율<small>40주 차</small></h4>
+    <div class="drop">
+      <div class="dcol efe" style="--h:78; --d:.6s"><label>에페</label><div class="b"></div><span class="v num red">-9.75%</span></div>
+      <div class="dcol pbo" style="--h:7.6; --d:.8s"><label>위약</label><div class="b"></div><span class="v num muted">-0.95%</span></div>
+    </div>
+    <div class="gap">위약 보정 <b>8.80%p</b></div>
+  </div>
+
+  <div class="panel p2 glass" data-step="1">
+    <h4>10% 이상 감량한 환자<small>에페 투여군 중</small></h4>
+    <div class="ringbox">
+      <svg viewBox="0 0 160 160"><defs><linearGradient id="rg"><stop offset="0" stop-color="#1d5fe6"/><stop offset="1" stop-color="#e0141f"/></linearGradient></defs>
+        <circle class="t" cx="80" cy="80" r="63"/><circle class="v" cx="80" cy="80" r="63"/></svg>
+      <div class="c"><span class="num"><span data-count="49.46" data-dec="2">0</span><small>%</small></span></div>
+    </div>
+    <p>두 명 중 한 명꼴로<br>체중의 10% 이상을 뺐습니다</p>
+  </div>
+
+  <div class="panel p3 glass" data-step="2">
+    <h4>영업 현장의 세 가지 무기</h4>
+    <ul>
+      <li><span class="num">448<small>명</small></span><p><b>한국인 대상</b> 3상 데이터<br>국내 환자에게 바로 설명</p></li>
+      <li><span class="num">-12.2<small>%</small></span><p>BMI 30 미만 여성 하위군<br><b>가장 큰 감량 폭</b></p></li>
+      <li><span class="num">5<small>단계</small></span><p>2~10mg 용량, 국내 생산으로<br><b>안정적 공급</b></p></li>
+    </ul>
+  </div>
+
+  <p class="fine" data-step="2" style="--d:.3s">64주 임상의 40주 중간분석이며, 위고비·마운자로와 직접 비교한 임상은 없습니다. 주요 이상반응: 설사 17.73%, 오심 16.72%, 구토 11.71%.</p>
+  <p class="src">출처: 파이낸셜뉴스 2026.10.07, 바이오스펙테이터 2026.10.07</p>
+  <!-- foot:06 -->
+</div>
+<script>
+window.FX = { scene: { mols: 8, red: .4, alpha: .5, seed: 61, dust: 100 }, camera: [{ x: 700, focus: 0 }, { x: 960, focus: .4 }, { x: 1250, focus: .8 }] };
+</script>
+<!-- engine -->
+</body>
+</html>

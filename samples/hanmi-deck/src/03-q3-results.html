@@ -1,0 +1,71 @@
+<!doctype html>
+<html lang="ko" class="light">
+<head>
+<meta charset="utf-8">
+<title>03 · 2026년 3분기 실적</title>
+<style>
+/* @font */
+<!-- include:common.css -->
+.kpis { position: absolute; left: 140px; top: 330px; display: grid; grid-template-columns: repeat(2, 380px); gap: 24px; }
+.kpi { padding: 26px 30px; height: 214px; position: relative; overflow: hidden; }
+.kpi h4 { font: 700 22px/1 'Freesentation', sans-serif; color: var(--muted); letter-spacing: -0.03em; }
+.kpi .num { display: block; margin-top: 12px; font-size: 64px; color: var(--text); }
+.kpi .num small { font-size: 28px; margin-left: 4px; }
+.kpi p { margin-top: 8px; font-size: 20px; font-weight: 700; }
+.kpi::before { content: ''; position: absolute; left: 0; top: 0; bottom: 0; width: 6px; background: var(--c, var(--blue)); }
+.chart { position: absolute; left: 980px; top: 300px; width: 800px; height: 560px; padding: 36px 40px; }
+.chart h4 { font: 700 24px/1 'Freesentation', sans-serif; letter-spacing: -0.03em; }
+.chart h4 span { color: var(--muted); font-weight: 500; font-size: 19px; margin-left: 10px; }
+.cols { position: absolute; left: 60px; right: 40px; bottom: 70px; height: 360px; display: flex; align-items: flex-end; gap: 46px; border-bottom: 2px solid var(--line); }
+.col { flex: 1; height: 100%; display: flex; flex-direction: column; justify-content: flex-end; align-items: center; position: relative; }
+.col .v { font: 800 30px/1 'A2Z', sans-serif; margin-bottom: 12px; opacity: 0; transition: opacity .6s calc(var(--d) + 1s); }
+.col .b { width: 100%; border-radius: 12px 12px 0 0; height: 0; transition: height 1.4s var(--ease) var(--d);
+  background: linear-gradient(180deg, #9bbcf2, #cddcf4); }
+.col.now .b { background: linear-gradient(180deg, #ff4651, #e0141f); box-shadow: 0 16px 40px rgba(224,20,31,.3); }
+.col.lilly .b { background: repeating-linear-gradient(135deg, #7da6ee 0 10px, #9bbcf2 10px 20px); }
+.col label { position: absolute; bottom: -42px; font-size: 21px; color: var(--muted); font-weight: 700; }
+.chart.in .col .b { height: calc(var(--h) * 1%); }
+.chart.in .col .v { opacity: 1; }
+.callout { position: absolute; left: 1330px; top: 232px; width: 330px; padding: 16px 20px; border-radius: 14px; background: #0a1633; color: #fff; font-size: 19px; line-height: 1.45;
+  box-shadow: 0 14px 40px rgba(10,22,51,.3); }
+.callout::after { content: ''; position: absolute; left: 150px; bottom: -10px; width: 20px; height: 20px; background: #0a1633; transform: rotate(45deg); }
+.callout b { color: #ff8a90; }
+.total { position: absolute; left: 140px; top: 812px; display: flex; align-items: baseline; gap: 18px; }
+.total .num { font-size: 76px; color: var(--red); }
+.total > span:last-child { font-size: 26px; color: var(--soft); font-weight: 600; }
+</style>
+</head>
+<body>
+<div class="stage">
+  <canvas id="fx"></canvas>
+  <div class="eyebrow" data-step="0">02 <i>2026년 3분기 실적 (연결)</i></div>
+  <h1 class="title split" data-step="0" style="--d:.15s">매출은 <span class="red">4.2%</span> 성장, 이익은 일시 기저효과</h1>
+
+  <div class="kpis">
+    <div class="kpi glass" data-step="0" style="--d:.5s; --c:var(--red)"><h4>매출액</h4><span class="num"><span data-count="3774">0</span><small>억</small></span><p class="up">▲ 4.2% (전년 3,623억)</p></div>
+    <div class="kpi glass" data-step="0" style="--d:.6s"><h4>영업이익</h4><span class="num"><span data-count="378">0</span><small>억</small></span><p class="down">▼ 31.3% (전년 551억)</p></div>
+    <div class="kpi glass" data-step="0" style="--d:.7s"><h4>순이익</h4><span class="num"><span data-count="140">0</span><small>억</small></span><p class="down">▼ 69.1% (전년 454억)</p></div>
+    <div class="kpi glass" data-step="0" style="--d:.8s; --c:#0f9f6e"><h4>R&amp;D 투자</h4><span class="num"><span data-count="623">0</span><small>억</small></span><p class="muted">매출 대비 16.5%</p></div>
+  </div>
+  <div class="total" data-step="2"><span class="num"><span data-count="12376">0</span>억</span><span>3분기 누적 매출, 전년 대비 성장 지속</span></div>
+
+  <div class="chart glass" data-step="1">
+    <h4>분기 매출 추이<span>단위: 억 원</span></h4>
+    <div class="cols">
+      <div class="col" style="--h:77.5; --d:.1s"><span class="v">3,623</span><div class="b"></div><label>25년 3Q</label></div>
+      <div class="col" style="--h:84.1; --d:.25s"><span class="v">3,930</span><div class="b"></div><label>26년 1Q</label></div>
+      <div class="col lilly" style="--h:100; --d:.4s"><span class="v">4,672</span><div class="b"></div><label>26년 2Q</label></div>
+      <div class="col now" style="--h:80.8; --d:.55s"><span class="v red">3,774</span><div class="b"></div><label>26년 3Q</label></div>
+    </div>
+  </div>
+  <div class="callout" data-step="2" style="--d:.3s">2분기는 <b>일라이 릴리 기술이전 계약금</b>이 한꺼번에 반영 → 3분기 이익 감소는 그 기저효과</div>
+
+  <p class="src">출처: 자본시장뉴스 2026.10.28, 데일리팜·파이낸셜투데이 2026.10.27 · 26년 1Q 매출은 상반기 누적(8,602억)에서 2Q를 뺀 값</p>
+  <!-- foot:03 -->
+</div>
+<script>
+window.FX = { scene: { mols: 9, red: .25, alpha: .55, seed: 21, dust: 120 }, camera: [{ focus: 0 }, { x: 1100, focus: .4 }, { x: 1150, focus: .8 }] };
+</script>
+<!-- engine -->
+</body>
+</html>
