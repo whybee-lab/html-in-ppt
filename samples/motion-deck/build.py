@@ -3,7 +3,7 @@
 - <!-- include:파일 --> 자리에 src/ 의 CSS·JS 를 그대로 넣는다.
 - <!-- include:@theme --> 은 themes/<테마>.css, <!-- include:@scene --> 은 그 테마의 배경 장면 scenes/*.js 로 바뀐다.
 - 결과: dist/<테마>/<슬라이드>.html
-- Pretendard 글꼴을 그 슬라이드에 쓰인 글자만 남겨 woff2(data URI)로 넣는다.
+- 프리젠테이션체(본문)·에이투지체(제목) 글꼴을 그 슬라이드에 쓰인 글자만 남겨 woff2(data URI)로 넣는다.
 
 사용: pip install fonttools brotli && python3 build.py
 """
@@ -14,21 +14,28 @@ from fontTools.ttLib import TTFont
 
 ROOT = Path(__file__).parent
 SRC, DIST = ROOT / 'src', ROOT / 'dist'
-FONT = ROOT / 'fonts' / 'Pretendard-VF.subset.ttf'
+FONTS = ROOT / 'fonts'
+# (글꼴 이름, 굵기, 파일). 본문은 프리젠테이션체(가변), 제목은 에이투지체(굵기별 파일)
+FACES = [('Freesentation', '100 900', 'Freesentation-VF.sub.ttf')] + [
+    ('A2Z', w, f'A2Z-{f}.sub.ttf') for w, f in
+    [('200', '2ExtraLight'), ('400', '4Regular'), ('600', '6SemiBold'), ('700', '7Bold'), ('800', '8ExtraBold')]]
 
 
 def font_face(text):
-    font = TTFont(FONT)
-    opts = subset.Options()
-    opts.flavor = 'woff2'
-    sub = subset.Subsetter(opts)
-    sub.populate(text=text)
-    sub.subset(font)
-    buf = io.BytesIO()
-    font.save(buf)
-    b64 = base64.b64encode(buf.getvalue()).decode()
-    return ("@font-face{font-family:'Pretendard';font-weight:100 900;"
-            f"src:url(data:font/woff2;base64,{b64}) format('woff2')}}")
+    css = []
+    for family, weight, file in FACES:
+        font = TTFont(FONTS / file)
+        opts = subset.Options()
+        opts.flavor = 'woff2'
+        sub = subset.Subsetter(opts)
+        sub.populate(text=text)
+        sub.subset(font)
+        buf = io.BytesIO()
+        font.save(buf)
+        b64 = base64.b64encode(buf.getvalue()).decode()
+        css.append(f"@font-face{{font-family:'{family}';font-weight:{weight};"
+                   f"src:url(data:font/woff2;base64,{b64}) format('woff2')}}")
+    return '\n'.join(css)
 
 
 # 테마 이름: 배경 장면 파일

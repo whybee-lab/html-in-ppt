@@ -29,8 +29,8 @@
 .graph circle { fill: var(--node-bg); stroke: var(--cyan); stroke-width: 2; }
 .graph circle.hub { fill: var(--hub-bg); stroke: var(--lime); stroke-width: 3; filter: drop-shadow(0 0 14px color-mix(in srgb, var(--lime) 60%, transparent)); }
 .graph text { fill: var(--text); font-size: 17px; font-weight: 700; text-anchor: middle; dominant-baseline: middle; font-family: inherit; }
-.graph text.big { font-size: 34px; font-weight: 800; }
-.cap { margin: 16px 0 0; font-size: 22px; line-height: 1.55; color: var(--soft); }
+.graph text.big { font-family: 'A2Z', sans-serif; font-size: 34px; font-weight: 800; }
+.cap { margin: 16px 0 0; font-size: 22px; line-height: 1; color: var(--soft); }
 .cap b { color: var(--text); }
 /* 3. 기능 목록 */
 .list { margin: 0; padding: 0; list-style: none; }
@@ -38,13 +38,13 @@
 .list li::before { content: ''; position: absolute; left: 4px; top: 30px; width: 10px; height: 10px; border-radius: 50%; background: var(--lime); box-shadow: 0 0 10px var(--lime); }
 .list small { display: block; margin-top: 4px; font-size: 20px; font-weight: 400; color: var(--muted); }
 /* 4. 결과 */
-.prod { font-size: 44px; font-weight: 800; color: var(--lime); }
+.prod { font-family: 'A2Z', sans-serif; letter-spacing: -0.05em; font-size: 44px; font-weight: 800; color: var(--lime); }
 .c4 > p { margin: 6px 0 22px; font-size: 20px; color: var(--muted); }
 .c4 .bubble { font-size: 19px; padding: 12px 20px; }
 .answer { margin-top: 22px; padding: 20px 22px; border-radius: 12px; border: 1.5px solid var(--lime); background: var(--ok-bg);
   box-shadow: 0 0 34px color-mix(in srgb, var(--lime) 25%, transparent); }
 .answer h4 { margin: 0 0 10px; font-size: 30px; color: var(--lime); }
-.answer p { margin: 0; font-size: 19px; line-height: 1.6; color: var(--ok-fg); }
+.answer p { margin: 0; font-size: 19px; line-height: 1; color: var(--ok-fg); }
 </style>
 </head>
 <body>

@@ -3,11 +3,13 @@
 * { box-sizing: border-box; }
 html, body { margin: 0; height: 100%; overflow: hidden; background: var(--bg); }
 body {
-  font-family: 'Pretendard', -apple-system, 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif;
-  color: var(--text); letter-spacing: -0.02em; cursor: default; user-select: none;
+  font-family: 'Freesentation', -apple-system, 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif;
+  color: var(--text); letter-spacing: -0.04em; line-height: 1; cursor: default; user-select: none;
   -webkit-font-smoothing: antialiased;
 }
 .stage { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; overflow: hidden; transform-origin: 0 0; background: var(--bg); }
+/* 제목 글꼴: 에이투지체. 본문은 프리젠테이션체. 자간 좁게, 행간 1배 */
+.title, .display, h1, h2, h3, h4 { font-family: 'A2Z', 'Freesentation', sans-serif; letter-spacing: -0.05em; line-height: 1; }
 #bg { position: absolute; inset: 0; transition: filter 1.4s var(--ease), opacity 1.4s var(--ease), transform 1.4s var(--ease); }
 #bg canvas { position: absolute; inset: 0; width: 1920px; height: 1080px; }
 
@@ -15,7 +17,7 @@ body {
 .eyebrow { position: absolute; left: 150px; top: 120px; display: flex; align-items: center; gap: 14px; font-size: 22px; font-weight: 600; color: var(--pink); }
 .eyebrow::before { content: ''; width: 36px; height: 2px; background: currentColor; transform-origin: left; transform: scaleX(0); transition: transform 1s var(--ease) .2s; }
 .eyebrow.in::before { transform: none; }
-.title { position: absolute; left: 150px; top: 170px; margin: 0; font-size: 64px; font-weight: 800; line-height: 1.25; letter-spacing: -0.035em; }
+.title { position: absolute; left: 150px; top: 170px; margin: 0; font-size: 64px; font-weight: 800; }
 .lead { font-size: 28px; color: var(--soft); font-weight: 400; }
 .lead b, .title b { font-weight: 800; }
 .pink { color: var(--pink); } .lime { color: var(--lime); } .cyan { color: var(--cyan); } .yellow { color: var(--yellow); }
