@@ -48,6 +48,17 @@ h1 em { font-style: normal; color: var(--acc); }
   </div>
   <span class="page">영업 저널 · 3</span>
 </div>
+<script><!-- include:morph.js --></script>
+<script>var T = Morph.text, F = Morph.frame, $ = Morph.$, B = Morph.box, C = Morph.css; function mid(el) { var b = B(el); return [b[0] + b[2] / 2, b[1] + b[3] / 2]; }
+window.FX = window.FX || {}; FX.asset = { n: 520, shape: 'glyph', chars: '타이밍시점신호고객제안', colors: ['acc', 'mute'], size: [4, 8], idle: 'drift', alpha: .22, formSize: 2.6, formAlpha: .9, path: 4, share: .9,
+  cam: [{}, { x: -60, rot: -.05 }, { x: 40, scale: 1.05 }],
+  forms: function (s) {
+    var e = B($('h1 em')[0]), it = [{ rect: [e[0], e[1] + e[3] - 18, e[2], 14, 4], color: C('acc') }];
+    if (s >= 1) it.push(F($('.vr')[0], C('acc'), 2, 0, 2));
+    if (s >= 2) $('.notes > div').forEach(function (d) { var r = B(d); it.push({ rect: [r[0], r[1] - 18, r[2] * .8, 8, 4], color: C('acc') }); });
+    return it;
+  } };</script>
 <script><!-- include:core.js --></script>
+<script><!-- include:templates/asset.js --></script>
 </body>
 </html>

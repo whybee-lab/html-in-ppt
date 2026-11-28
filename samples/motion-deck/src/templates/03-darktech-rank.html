@@ -82,6 +82,16 @@ window.onStep = function (n) {
 };
 window.FX = { steps: 2 };
 </script>
+<script><!-- include:morph.js --></script>
+<script>var T = Morph.text, F = Morph.frame, $ = Morph.$, B = Morph.box, C = Morph.css; function mid(el) { var b = B(el); return [b[0] + b[2] / 2, b[1] + b[3] / 2]; }
+window.FX = window.FX || {}; FX.asset = { n: 1600, shape: 'dash', colors: ['cy', 'vio'], size: [2, 5], idle: 'rain', alpha: .5, trail: .82, blend: 'lighter', formSize: 2.5, path: 3, after: '.gridl', share: .92,
+  cam: [{}, { scale: 1.1, rot: -.05 }, { scale: 1.1, rot: .05 }],
+  forms: function (s) {
+    var it = T($('#q')[0], C('cy'));
+    if (s >= 1) items.forEach(function (o) { var b = B(o.el.querySelector('.track')); b[1] = 370 + o['r' + (s === 2 ? 'b' : 'a')] * 102 + (b[1] - B(o.el)[1]); it.push({ rect: [b[0], b[1] - 4, b[2] * o[s === 2 ? 'b' : 'a'] / MAX, b[3] + 8, 8], color: C(o['r' + (s === 2 ? 'b' : 'a')] === 0 ? 'cy' : 'vio') }); });
+    return it;
+  } };</script>
 <script><!-- include:core.js --></script>
+<script><!-- include:templates/asset.js --></script>
 </body>
 </html>

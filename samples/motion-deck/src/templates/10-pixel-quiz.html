@@ -66,6 +66,17 @@ setInterval(function () {
 }, 700);
 window.FX = { steps: 2 };
 </script>
+<script><!-- include:morph.js --></script>
+<script>var T = Morph.text, F = Morph.frame, $ = Morph.$, B = Morph.box, C = Morph.css; function mid(el) { var b = B(el); return [b[0] + b[2] / 2, b[1] + b[3] / 2]; }
+window.FX = window.FX || {}; FX.asset = { n: 900, shape: 'pixel', colors: ['mint', 'pink', 'yel', 'cream'], size: [6, 6], idle: 'grid', gap: 54, area: [0, 0, 1920, 1080], alpha: .25, formSize: 8, formAlpha: 1, tint: false, path: 6, share: .9, top: true,
+  cam: [{}, { scale: 1.06 }, { scale: 1.12, rot: .04 }],
+  forms: function (s) {
+    if (s === 0) return [F($('.win')[0], C('mint'), 22, 12, 0)];
+    if (s === 1) return [F($('#b')[0], C('yel'), 16, 12, 0)];
+    return [F($('#b')[0], C('mint'), 16, 8, 0), F($('.res')[0], C('yel'), 14, 12, 0)];
+  },
+  burst: function (s) { return s === 2 ? mid($('.res .coin')[0]).concat(60) : null; } };</script>
 <script><!-- include:core.js --></script>
+<script><!-- include:templates/asset.js --></script>
 </body>
 </html>

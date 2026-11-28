@@ -53,12 +53,21 @@ body[data-now="2"] .wire path, body[data-now="3"] .wire path { stroke-dashoffset
   <div class="progress" style="--p:.2"></div>
   <div class="pager">02 <span>/ 10</span></div>
 </div>
+<script><!-- include:morph.js --></script>
 <script>
+// 나무의 잎이 단계마다 말풍선 틀 → 놓친 기회 두 상자 → 한 점으로 모이는 원이 된다
+window.onStep = function (s) {
+  var items = null;
+  if (s === 1) { var b = Morph.box(document.querySelector('.bubble')); items = [{ rect: [b[0] - 14, b[1] - 14, b[2] + 28, b[3] + 28, 50], width: 6, color: Morph.css('text') }]; }
+  if (s === 2) items = [].map.call(document.querySelectorAll('.hit'), function (h) { var b = Morph.box(h); return { rect: [b[0] - 12, b[1] - 12, b[2] + 24, b[3] + 24, 18], width: 6, color: Morph.css('pink') }; });
+  if (s === 3) items = [{ circle: [1360, 520, 150], color: Morph.css('lime') }, { circle: [1360, 520, 230], color: Morph.css('lime'), alpha: .3 }];
+  Morph.form(items, { share: .8 });
+};
 window.FX = {
   horizon: .55,
   ground: { r: 900, flat: .16, alpha: .3 },
   hero: { x: 1620, y: 1020, h: 880, seed: 21, colors: ['cyan', 'lime', 'pink'], depth: 5, leaves: 110, spin: .05, grow: false },
-  camera: [{ x: 1640, focus: 0 }, { x: 1600, scale: 1.04, focus: 150 }, { x: 1560, scale: 1.08, focus: 250 }, { x: 1700, scale: .95, focus: -300 }]
+  camera: [{ x: 1640, focus: 0 }, { x: 1600, scale: 1.1, rot: .8, focus: 150 }, { x: 1560, scale: 1.2, rot: -.5, tilt: .15, focus: 250 }, { x: 1700, scale: .85, rot: 2, focus: -300 }]
 };
 // 흩어진 고객 신호: 이름표와 문서 아이콘이 사방에서 날아와 오른쪽에 떠 있다
 (function () {

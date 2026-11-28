@@ -108,6 +108,23 @@
     }
     return out;
   };
+  // 모이는 궤적: 테마(장면)마다 Deck.formStyle 로 고른다. 장면 파일이 맨 앞에서 정한다.
+  // 0 호(기본) 1 나선(나뭇잎이 돌며 내려앉음) 2 소용돌이(은하가 화면 중심을 돌며) 3 물결(흐름선을 따라 출렁)
+  // 4 분수(먹물처럼 솟았다 떨어짐) 5 밀물(파도처럼 옆으로 쓸려 옴) 6 당김(별빛이 뒤로 당겼다 튕겨 감) 7 피어남(꽃잎이 위로 떠올랐다 내려앉음)
+  Deck.formStyle = 0;
+  Deck.formPath = function (fx, fy, tx, ty, k, sd, on) {
+    var b = Math.sin(k * Math.PI) * on, x = fx + (tx - fx) * k, y = fy + (ty - fy) * k, a = (sd * 3.7 % 1) * 6.2832, c, s, dx, dy, L;
+    switch (Deck.formStyle) {
+      case 1: c = Math.cos((1 - k) * 5 * on); s = Math.sin((1 - k) * 5 * on); dx = x - tx; dy = y - ty; return [tx + dx * c - dy * s, ty + dx * s + dy * c];
+      case 2: c = Math.cos(b * 1.4); s = Math.sin(b * 1.4); dx = x - W / 2; dy = y - H / 2; return [W / 2 + dx * c - dy * s, H / 2 + (dx * s + dy * c) * .7 + dy * .3 * (1 - c)];
+      case 3: dx = tx - fx; dy = ty - fy; L = Math.hypot(dx, dy) || 1; s = Math.sin(k * 9.42 + sd * 6) * 70 * b; return [x - dy / L * s, y + dx / L * s];
+      case 4: return [x + Math.cos(a) * 40 * b, y - b * (260 + (sd * 5.3 % 1) * 260)];
+      case 5: return [x - b * 320, y + Math.sin(k * 6.28 + tx * .01) * 60 * b];
+      case 6: return [x - (tx - fx) * .25 * b * (1 - k) * 2, y - (ty - fy) * .25 * b * (1 - k) * 2];
+      case 7: return [x + Math.sin(k * 6.28 + sd * 9) * 90 * b, y - b * 180];
+      default: return [x + Math.cos(a) * 140 * b, y + Math.sin(a) * 140 * b];
+    }
+  };
   // 장면 쪽 도우미: 이전 목표(from)와 새 목표(to)를 들고 있다가 점마다 조금씩 시차를 두고 옮긴다
   Deck.formTrack = function (n) {
     var tr = { ver: 0, from: new Float32Array(n * 6), to: new Float32Array(n * 6), a0: 0, a1: 0, t0: -10, changed: false };
@@ -122,21 +139,29 @@
       var k = Math.max(0, Math.min(1, (t - tr.t0 - (seed * 7.13 % 1) * .7) / 1.5)); k = k * k * (3 - 2 * k);
       var o = i * 6, w0 = tr.a0 * tr.from[o + 2], w1 = tr.a1 * tr.to[o + 2];
       var fx = x + (tr.from[o] - x) * w0, fy = y + (tr.from[o + 1] - y) * w0, tx = x + (tr.to[o] - x) * w1, ty = y + (tr.to[o + 1] - y) * w1;
-      var a = (seed * 3.7 % 1) * 6.2832, arc = Math.sin(k * Math.PI) * 140 * (w0 + w1 > 0 ? 1 : 0), amt = w0 + (w1 - w0) * k;
-      return [fx + (tx - fx) * k + Math.cos(a) * arc + Math.sin(t * 1.3 + seed * 9) * 2 * amt, fy + (ty - fy) * k + Math.sin(a) * arc + Math.cos(t * 1.1 + seed * 7) * 2 * amt, amt,
+      var amt = w0 + (w1 - w0) * k, q = Deck.formPath(fx, fy, tx, ty, k, seed, w0 + w1 > 0 ? 1 : 0);
+      return [q[0] + Math.sin(t * 1.3 + seed * 9) * 2 * amt, q[1] + Math.cos(t * 1.1 + seed * 7) * 2 * amt, amt,
         tr.to[o + 3], tr.to[o + 4], tr.to[o + 5]];
     };
     return tr;
   };
   // WebGL 장면용: 정점 셰이더에 붙일 함수들. formPos(원래 화면 위치, 씨앗, 참여 여부, 시간)
   Deck.FORM_GLSL = [
-    'attribute vec3 aT0, aT1, aC0, aC1; uniform float uFt, uA0, uTo;',
+    'attribute vec3 aT0, aT1, aC0, aC1; uniform float uFt, uA0, uTo, uSty;',
     'float formK(float sd){ float k = clamp((uFt - fract(sd * 7.13) * .7) / 1.5, 0., 1.); return k * k * (3. - 2. * k); }',
     'float formAmt(float sd, float el){ return mix(uA0 * aT0.z, uTo * aT1.z, formK(sd)) * el; }',
     'vec2 formPos(vec2 nat, float sd, float el, float t){',
     '  float k = formK(sd), w0 = uA0 * aT0.z * el, w1 = uTo * aT1.z * el;',
-    '  vec2 p = mix(mix(nat, aT0.xy, w0), mix(nat, aT1.xy, w1), k);',
-    '  float a = fract(sd * 3.7) * 6.2832; p += vec2(cos(a), sin(a)) * sin(k * 3.1416) * 140. * step(.001, w0 + w1);',
+    '  vec2 A = mix(nat, aT0.xy, w0), B = mix(nat, aT1.xy, w1), p = mix(A, B, k), d;',
+    '  float on = step(.001, w0 + w1), b = sin(k * 3.1416) * on, a = fract(sd * 3.7) * 6.2832, c, s, L;',
+    '  if (uSty < .5) p += vec2(cos(a), sin(a)) * 140. * b;',
+    '  else if (uSty < 1.5) { c = cos((1. - k) * 5. * on); s = sin((1. - k) * 5. * on); d = p - B; p = B + vec2(d.x * c - d.y * s, d.x * s + d.y * c); }',
+    '  else if (uSty < 2.5) { c = cos(b * 1.4); s = sin(b * 1.4); d = p - vec2(960., 540.); p = vec2(960., 540.) + vec2(d.x * c - d.y * s, (d.x * s + d.y * c) * .7 + d.y * .3 * (1. - c)); }',
+    '  else if (uSty < 3.5) { d = B - A; L = max(length(d), 1.); s = sin(k * 9.42 + sd * 6.) * 70. * b; p += vec2(-d.y, d.x) / L * s; }',
+    '  else if (uSty < 4.5) p += vec2(cos(a) * 40. * b, -b * (260. + fract(sd * 5.3) * 260.));',
+    '  else if (uSty < 5.5) p += vec2(-b * 320., sin(k * 6.28 + B.x * .01) * 60. * b);',
+    '  else if (uSty < 6.5) p -= (B - A) * .5 * b * (1. - k);',
+    '  else p += vec2(sin(k * 6.28 + sd * 9.) * 90. * b, -b * 180.);',
     '  return p + vec2(sin(t * 1.3 + sd * 9.), cos(t * 1.1 + sd * 7.)) * 2. * mix(w0, w1, k);',
     '}',
     'vec3 formCol(vec3 nat, float sd, float el){ float k = formK(sd); return mix(mix(nat, aC0, uA0 * aT0.z * el), mix(nat, aC1, uTo * aT1.z * el), k); }'
@@ -149,7 +174,7 @@
       var l = gl.getAttribLocation(prog, a[0]); if (l < 0) return;
       gl.enableVertexAttribArray(l); gl.vertexAttribPointer(l, 3, gl.FLOAT, false, 48, a[1] * 4);
     });
-    ['uFt', 'uA0', 'uTo'].forEach(function (u) { loc[u] = gl.getUniformLocation(prog, u); });
+    ['uFt', 'uA0', 'uTo', 'uSty'].forEach(function (u) { loc[u] = gl.getUniformLocation(prog, u); });
     return function sync(t) {
       tr.update();
       if (tr.changed) {
@@ -160,7 +185,7 @@
         }
         gl.bindBuffer(gl.ARRAY_BUFFER, buf); gl.bufferSubData(gl.ARRAY_BUFFER, 0, data);
       }
-      gl.uniform1f(loc.uFt, t - tr.t0); gl.uniform1f(loc.uA0, tr.a0); gl.uniform1f(loc.uTo, tr.a1);
+      gl.uniform1f(loc.uFt, t - tr.t0); gl.uniform1f(loc.uA0, tr.a0); gl.uniform1f(loc.uTo, tr.a1); gl.uniform1f(loc.uSty, Deck.formStyle);
     };
   };
 

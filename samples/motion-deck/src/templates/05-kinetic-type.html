@@ -41,6 +41,17 @@ body[data-now="1"] .rows { opacity: .12; filter: blur(6px); transform: scale(1.0
   <div class="msg" data-step="1"><h1>한 장에 한 메시지</h1><p>제안서의 첫 장에는 고객이 얻는 숫자 하나만 남깁니다</p></div>
   <div class="foot" data-step="0" style="--d:.8s"><span>영업전략그룹 · 제안서 원칙</span><span><b>01</b> / 05</span></div>
 </div>
+<script><!-- include:morph.js --></script>
+<script>var T = Morph.text, F = Morph.frame, $ = Morph.$, B = Morph.box, C = Morph.css; function mid(el) { var b = B(el); return [b[0] + b[2] / 2, b[1] + b[3] / 2]; }
+window.FX = window.FX || {}; FX.asset = { n: 900, shape: 'glyph', chars: '✦', colors: ['lime', 'ink'], size: [3, 6], idle: 'marquee', alpha: .5, trail: .75, formSize: 3, path: 5, top: false, share: .95,
+  rows: $('.rows .row').map(function (r) { var b = B(r); return b[1] + b[3] / 2; }),
+  cam: [{}, { scale: 1.15, rot: -.08 }],
+  forms: function (s) {
+    if (s < 1) return null;
+    var h = B($('.msg h1')[0]); return [{ rect: [h[0] - 20, h[1] + h[3] * .55, h[2] + 40, h[3] * .4, 6], color: C('lime') }];
+  },
+  burst: function (s) { return s === 1 ? [960, 540, 60] : null; } };</script>
 <script><!-- include:core.js --></script>
+<script><!-- include:templates/asset.js --></script>
 </body>
 </html>

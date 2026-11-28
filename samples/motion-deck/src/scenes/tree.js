@@ -1,5 +1,6 @@
 // 오로라 나무 장면: 밤하늘·지평선 빛·물결 링 + WebGL 파티클 나무(잎·반짝이·빛 먼지)
 (function () {
+  Deck.formStyle = 1; // 모이는 궤적: 나선 (core.js Deck.formPath)
   var W = Deck.W, H = Deck.H, cfg = Deck.cfg, ctx = Deck.ctx, gcv = Deck.glCanvas, cam = Deck.cam;
   var rng = Deck.rng, gauss = Deck.gauss, i;
   var COLORS = { pink: [255, 79, 134], lime: [184, 240, 74], cyan: [60, 196, 255], yellow: [255, 226, 110], white: [255, 248, 225] };

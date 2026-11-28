@@ -69,9 +69,10 @@ def include(m, theme):
     return re.sub(r'<!-- include:(\S+) -->', lambda m2: include(m2, theme), text)
 
 
-# python3 build.py aurora paper → 그 테마만 (템플릿은 건너뜀)
-ONLY = sys.argv[1:]
-for theme in (ONLY or THEMES):
+# python3 build.py aurora paper → 그 테마만 (템플릿은 건너뜀), python3 build.py templates → 템플릿만
+ARGS = sys.argv[1:]
+ONLY = [a for a in ARGS if a != 'templates']
+for theme in (ONLY if ARGS else THEMES):
     out_dir = DIST / theme
     out_dir.mkdir(parents=True, exist_ok=True)
     for page in sorted(SRC.glob('[0-9]*.html')):
@@ -82,7 +83,7 @@ for theme in (ONLY or THEMES):
         print(f'{out.relative_to(ROOT)}  {out.stat().st_size // 1024} KB')
 
 
-if ONLY:
+if ARGS and 'templates' not in ARGS:
     sys.exit()
 
 # 템플릿: src/templates/NN-*.html → dist/templates/ (테마 없이 각자 고유한 모양)

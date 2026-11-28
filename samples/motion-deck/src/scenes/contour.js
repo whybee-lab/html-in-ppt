@@ -1,5 +1,6 @@
 // 밝은 종이 장면: 회백색 바탕의 점 격자 + 천천히 흐르는 등고선(높은 곳일수록 포인트색)
 (function () {
+  Deck.formStyle = 4; // 모이는 궤적: 분수 (core.js Deck.formPath)
   var W = Deck.W, H = Deck.H, ctx = Deck.ctx, hero = Deck.hero, i, j;
   var css = getComputedStyle(document.documentElement);
   function rgb(name) { var c = document.createElement('canvas').getContext('2d'); c.fillStyle = css.getPropertyValue('--' + name).trim(); var h = c.fillStyle; return [parseInt(h.substr(1, 2), 16), parseInt(h.substr(3, 2), 16), parseInt(h.substr(5, 2), 16)]; }

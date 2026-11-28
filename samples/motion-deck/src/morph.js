@@ -106,7 +106,7 @@
 })();
 
 // ---- 배경 장면의 빛 점으로 모양 만들기 (core.js 의 Deck.setForm 과 함께)
-// items: { pts, color, open, width } 도형 / { text, x, y, size, color } 글자 / { circle: [x, y, r], color }
+// items: { pts, color, open, width } 도형 / { text, x, y, size, color, font, weight, align } 글자 / { circle: [x, y, r], color }
 // / { rect: [x, y, w, h, 둥글기], width(있으면 테두리만) }
 (function () {
   var M = window.Morph;
@@ -117,8 +117,8 @@
         g.fillStyle = g.strokeStyle = it.color || '#fff';
         g.globalAlpha = it.alpha == null ? 1 : it.alpha;
         if (it.text != null) {
-          g.font = '800 ' + it.size + 'px ' + M.css('font-title') + ', sans-serif'; g.textBaseline = 'top';
-          if ('letterSpacing' in g) g.letterSpacing = (it.size * -.06) + 'px';
+          g.font = (it.weight || 800) + ' ' + it.size + 'px ' + (it.font || M.css('font-title') || "'A2Z', 'Freesentation'") + ', sans-serif'; g.textBaseline = 'top'; g.textAlign = it.align || 'left';
+          if ('letterSpacing' in g) g.letterSpacing = (it.ls == null ? it.size * -.06 : it.ls) + 'px';
           g.fillText(it.text, it.x, it.y);
           if ('letterSpacing' in g) g.letterSpacing = '0px';
         } else if (it.rect) {
@@ -138,9 +138,38 @@
   // 요소의 무대(1920×1080) 위 자리 [x, y, 너비, 높이] — 등장 중인 transform 은 무시
   M.box = function (el) {
     var x = 0, y = 0, e = el;
-    while (e && !(e.classList && e.classList.contains('stage'))) { x += e.offsetLeft; y += e.offsetTop; e = e.offsetParent; }
+    // SVG 요소에는 offset 값이 없으니 화면 위 사각형을 무대 크기로 되돌려 쓴다
+    if (el.offsetWidth == null) {
+      var st = document.querySelector('.stage').getBoundingClientRect(), r = el.getBoundingClientRect(), k = st.width / 1920;
+      return [(r.left - st.left) / k, (r.top - st.top) / k, r.width / k, r.height / k];
+    }
+    while (e && !(e.classList && e.classList.contains('stage'))) {
+      x += e.offsetLeft; y += e.offsetTop;
+      // CSS translate 속성(가운데 맞춤 translate: -50% 0 등)은 자리 계산에 넣는다
+      var tr = (getComputedStyle(e).translate || 'none').split(' ');
+      if (tr[0] !== 'none') { x += /%$/.test(tr[0]) ? parseFloat(tr[0]) / 100 * e.offsetWidth : parseFloat(tr[0]) || 0; if (tr[1]) y += /%$/.test(tr[1]) ? parseFloat(tr[1]) / 100 * e.offsetHeight : parseFloat(tr[1]) || 0; }
+      e = e.offsetParent;
+    }
     return [x, y, el.offsetWidth, el.offsetHeight];
   };
+  // 화면에 있는 글자 요소를 그대로 덮는 글자 항목들 (줄마다 하나). 입자가 실제 글자 위에 겹쳐 모인다
+  M.text = function (el, color, o) {
+    var cs = getComputedStyle(el), b = M.box(el), size = parseFloat(cs.fontSize), lh = parseFloat(cs.lineHeight) || size * 1.2;
+    var mid = cs.textAlign === 'center', pl = parseFloat(cs.paddingLeft) || 0, pt = parseFloat(cs.paddingTop) || 0;
+    return el.innerText.split('\n').filter(function (s) { return s.trim(); }).map(function (s, i) {
+      var it = { text: s, x: mid ? b[0] + b[2] / 2 : b[0] + pl, y: b[1] + pt + i * lh + (lh - size) / 2, size: size, color: color, align: mid ? 'center' : 'left',
+        font: cs.fontFamily, weight: cs.fontWeight, ls: parseFloat(cs.letterSpacing) || 0 };
+      for (var k in o) it[k] = o[k];
+      return it;
+    });
+  };
+  // 요소 둘레 틀 (pad 만큼 바깥, 굵기 w, 둥글기 r). w 가 0 이면 속을 채운다
+  M.frame = function (el, color, pad, w, r, o) {
+    var b = M.box(el), p = pad || 0, it = { rect: [b[0] - p, b[1] - p, b[2] + p * 2, b[3] + p * 2, r == null ? 12 : r], width: w == null ? 5 : w, color: color };
+    for (var k in o) it[k] = o[k];
+    return it;
+  };
+  M.$ = function (sel) { return [].slice.call(document.querySelectorAll(sel)); };
   M.shift = function (pts, dx, dy) { return pts.map(function (p) { return [p[0] + dx, p[1] + dy]; }); };
   M.form = function (items, opts) { if (window.Deck && Deck.setForm) Deck.setForm(items ? M.paint(items) : null, opts); };
 })();

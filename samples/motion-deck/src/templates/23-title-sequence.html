@@ -46,11 +46,22 @@ body[data-now="1"] .lb { height: 60px; }
   <p class="tc" id="tc">00:00:00:00</p>
 </div>
 <script>window.FX = { steps: 1 };</script>
+<script><!-- include:morph.js --></script>
+<script>var T = Morph.text, F = Morph.frame, $ = Morph.$, B = Morph.box, C = Morph.css; function mid(el) { var b = B(el); return [b[0] + b[2] / 2, b[1] + b[3] / 2]; }
+window.FX = window.FX || {}; FX.asset = { n: 1300, shape: 'soft', colors: ['gold', '#fff3d6'], size: [2, 6], idle: 'drift', blend: 'lighter', alpha: .5, trail: .7, formSize: 2.2, formAlpha: .85, tint: false, path: 7, top: true, after: null, share: .8,
+  cam: [{ scale: 1.1 }, { scale: .9, rot: .1 }],
+  forms: function (s) {
+    var it = T($('.main h1')[0], C('gold'));
+    if (s >= 1) $('.credits b').forEach(function (b) { var r = B(b); it.push({ rect: [r[0], r[1] + r[3] + 4, r[2], 3], color: C('gold') }); });
+    return it;
+  },
+  burst: function (s) { return s === 1 ? mid($('.main h1')[0]).concat(55) : null; } };</script>
 <script><!-- include:core.js --></script>
 <script>
 // 타임코드: 시작부터 흐른 시간 (24fps)
 (function () { var el = document.getElementById('tc'); function p(n) { return ('0' + n).slice(-2); }
   setInterval(function () { var t = Deck.clock(); el.textContent = '00:' + p(Math.floor(t / 60)) + ':' + p(Math.floor(t) % 60) + ':' + p(Math.floor(t * 24) % 24); }, 42); })();
 </script>
+<script><!-- include:templates/asset.js --></script>
 </body>
 </html>

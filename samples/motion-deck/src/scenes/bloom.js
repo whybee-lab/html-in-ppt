@@ -2,6 +2,7 @@
 // 빛꽃 장면: 빛 점으로 된 꽃 한 송이. 꽃잎 네 겹이 봉오리에서 천천히 벌어지고(모핑), 꽃가루가 떠오른다.
 // 클릭하면 꽃 가운데서 빛이 번지고 꽃잎이 한 번 더 숨 쉬듯 열린다.
 (function () {
+  Deck.formStyle = 7; // 모이는 궤적: 피어남 (core.js Deck.formPath)
   var W = Deck.W, H = Deck.H, ctx = Deck.ctx, hero = Deck.hero, rng = Deck.rng, gauss = Deck.gauss, i, j;
   var bg = getComputedStyle(document.documentElement).getPropertyValue('--bg').trim();
   var cols = (hero.colors || ['pink', 'lime', 'cyan']).map(Deck.rgb), gold = Deck.rgb('yellow'), white = [255, 244, 240];

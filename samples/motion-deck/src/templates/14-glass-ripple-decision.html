@@ -45,6 +45,17 @@ body[data-now="1"] .ring { animation: rip 2.4s var(--ease) var(--w) infinite; }
     <div data-step="1" style="--d:.54s"><small>시작</small>2월 첫째 주부터</div>
   </div>
 </div>
+<script><!-- include:morph.js --></script>
+<script>var T = Morph.text, F = Morph.frame, $ = Morph.$, B = Morph.box, C = Morph.css; function mid(el) { var b = B(el); return [b[0] + b[2] / 2, b[1] + b[3] / 2]; }
+window.FX = window.FX || {}; FX.asset = { n: 800, shape: 'ring', colors: ['#ffffff', '#8fb4ff', '#c79bff'], size: [1.5, 4], idle: 'ripple', center: [960, 560], radius: 900, blend: 'lighter', alpha: .45, formSize: 2, path: 0, share: .9,
+  cam: [{}, { scale: 1.15 }],
+  forms: function (s) {
+    var it = [F($('.cap')[0], '#ffffff', 18, 5, 60)];
+    if (s >= 1) $('.opts > div').forEach(function (d) { it.push(F(d, '#8fb4ff', 12, 4, 26)); });
+    return it;
+  },
+  burst: function (s) { return s === 1 ? mid($('.cap')[0]).concat(45) : null; } };</script>
 <script><!-- include:core.js --></script>
+<script><!-- include:templates/asset.js --></script>
 </body>
 </html>

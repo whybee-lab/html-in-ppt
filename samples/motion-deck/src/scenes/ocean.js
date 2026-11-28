@@ -2,6 +2,7 @@
 // 입자 바다 장면: 지평선까지 펼쳐진 빛 점의 바다가 겹친 물결로 출렁이고, 수평선 위로 달빛이 번진다.
 // 클릭하면 주인공 위치에서 동그란 파문이 퍼져 나가고, 물 위로 빛 알갱이가 떠오른다.
 (function () {
+  Deck.formStyle = 5; // 모이는 궤적: 밀물 (core.js Deck.formPath)
   var W = Deck.W, H = Deck.H, ctx = Deck.ctx, hero = Deck.hero, cfg = Deck.cfg, rng = Deck.rng, gauss = Deck.gauss, i, j;
   var bg = getComputedStyle(document.documentElement).getPropertyValue('--bg').trim();
   var deep = Deck.rgb('cyan'), crest = Deck.rgb('lime'), warm = Deck.rgb('pink');

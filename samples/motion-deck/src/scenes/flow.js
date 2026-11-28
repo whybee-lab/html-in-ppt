@@ -1,5 +1,6 @@
 // 흐르는 물결 장면: WebGL로 번지는 그라데이션 바탕 + 위에 겹친 선 다발 리본이 물결친다
 (function () {
+  Deck.formStyle = 3; // 모이는 궤적: 물결 (core.js Deck.formPath)
   var W = Deck.W, H = Deck.H, ctx = Deck.ctx, hero = Deck.hero, gcv = Deck.glCanvas, i;
   var css = getComputedStyle(document.documentElement);
   function rgb(name) { var c = document.createElement('canvas').getContext('2d'); c.fillStyle = css.getPropertyValue('--' + name).trim(); var h = c.fillStyle; return [parseInt(h.substr(1, 2), 16), parseInt(h.substr(3, 2), 16), parseInt(h.substr(5, 2), 16)]; }

@@ -72,6 +72,18 @@
       <span class="arrow">플레이북 보기 →</span></div>
   </div>
 </div>
+<script><!-- include:morph.js --></script>
+<script>var T = Morph.text, F = Morph.frame, $ = Morph.$, B = Morph.box, C = Morph.css; function mid(el) { var b = B(el); return [b[0] + b[2] / 2, b[1] + b[3] / 2]; }
+window.FX = window.FX || {}; FX.asset = { n: 1300, colors: ['vio', 'vio2'], size: [2, 4], idle: 'swarm', center: [1300, 600], radius: 600, alpha: .35, formSize: 3, path: 1,
+  cam: [{ scale: .9 }, { rot: .4, scale: 1.2 }, { rot: -.3, scale: 1 }],
+  forms: function (s) {
+    if (s === 0) return [{ rect: (function (b) { return [b[0], b[1] + b[3] + 14, b[2] * .42, 10, 5]; })(B($('.head h2')[0])), color: C('vio') }];
+    var it = $('.grid .c:not(.cta)').map(function (c) { return F(c, C(s === 1 ? 'vio' : 'vio2'), 10, s === 1 ? 5 : 2, 34); });
+    if (s === 2) it.push(F($('.cta')[0], C('vio'), 16, 12, 40));
+    return it;
+  },
+  burst: function (s) { return s === 2 ? mid($('.cta')[0]).concat(40) : null; } };</script>
 <script><!-- include:core.js --></script>
+<script><!-- include:templates/asset.js --></script>
 </body>
 </html>

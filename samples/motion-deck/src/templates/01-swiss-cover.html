@@ -46,6 +46,16 @@ h1 { position: absolute; left: 76px; top: 235px; font-size: 230px; font-weight: 
     <div data-step="1" style="--d:.36s"><b>04</b>전사 확산<span>파트너·고객성공</span></div>
   </div>
 </div>
+<script><!-- include:morph.js --></script>
+<script>var T = Morph.text, F = Morph.frame, $ = Morph.$, B = Morph.box, C = Morph.css; function mid(el) { var b = B(el); return [b[0] + b[2] / 2, b[1] + b[3] / 2]; }
+window.FX = window.FX || {}; FX.asset = { n: 1100, shape: 'square', colors: ['ink'], size: [3, 5], idle: 'grid', gap: 48, area: [0, 0, 1920, 1080], alpha: .18, formSize: 6, formAlpha: 1, path: 6, share: .85,
+  cam: [{}, { rot: .09, scale: 1.08 }],
+  forms: function (s) {
+    var c = B($('.circle')[0]), it = [{ pts: Morph.poly(Array.from({ length: 90 }, function (_, i) { var a = i / 90 * 6.2832; return [c[0] + c[2] / 2 + Math.cos(a) * (c[2] / 2 + 40), c[1] + c[3] / 2 + Math.sin(a) * (c[3] / 2 + 40)]; })), open: true, width: 14, color: C('red') }];
+    if (s >= 1) $('.cols > div').forEach(function (d) { var b = B(d); it.push({ rect: [b[0], b[1] - 14, b[2] - 30, 10], color: C('red') }); });
+    return it;
+  } };</script>
 <script><!-- include:core.js --></script>
+<script><!-- include:templates/asset.js --></script>
 </body>
 </html>

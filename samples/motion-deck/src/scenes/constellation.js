@@ -1,5 +1,6 @@
 // 별자리 네트워크 장면: 남보라 우주와 성운 + 천천히 도는 3D 점·선 네트워크, 선을 따라 흐르는 빛 신호
 (function () {
+  Deck.formStyle = 6; // 모이는 궤적: 당김 (core.js Deck.formPath)
   var W = Deck.W, H = Deck.H, ctx = Deck.ctx, hero = Deck.hero, rng = Deck.rng, gauss = Deck.gauss, i, j;
   var css = getComputedStyle(document.documentElement);
   function rgb(name) { var c = document.createElement('canvas').getContext('2d'); c.fillStyle = css.getPropertyValue('--' + name).trim(); var h = c.fillStyle; return [parseInt(h.substr(1, 2), 16), parseInt(h.substr(3, 2), 16), parseInt(h.substr(5, 2), 16)]; }

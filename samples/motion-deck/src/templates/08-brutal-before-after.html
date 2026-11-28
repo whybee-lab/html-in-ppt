@@ -61,6 +61,18 @@ h2 mark { background: var(--yellow); padding: 0 12px; border: 4px solid var(--in
   </div>
   <div class="sticker" data-step="2" style="--d:.6s">NEW<br>룰!</div>
 </div>
+<script><!-- include:morph.js --></script>
+<script>var T = Morph.text, F = Morph.frame, $ = Morph.$, B = Morph.box, C = Morph.css; function mid(el) { var b = B(el); return [b[0] + b[2] / 2, b[1] + b[3] / 2]; }
+window.FX = window.FX || {}; FX.asset = { n: 420, shape: 'brutal', colors: ['pink', 'green', 'yellow', 'blue'], size: [14, 26], idle: 'confetti', alpha: .9, formSize: 13, formAlpha: 1, tint: false, path: 6, share: .9,
+  cam: [{}, { rot: -.06 }, { rot: .06, scale: 1.05 }],
+  forms: function (s) {
+    if (s < 1) return [{ rect: (function (b) { return [b[0] - 10, b[1] + b[3] - 6, b[2] + 20, 18]; })(B($('h2 mark')[0])), color: '#111' }];
+    var it = [F($('.card.l')[0], '#111', 24, 16, 0)];
+    if (s >= 2) { it = [F($('.card.r')[0], '#111', 24, 16, 0)]; var a = B($('.arrow')[0]); it.push({ rect: [a[0] - 10, a[1] - 10, a[2] + 20, a[3] + 20], color: '#111' }); }
+    return it;
+  },
+  burst: function (s) { return s === 2 ? mid($('.sticker')[0]).concat(70) : s === 1 ? mid($('.card.l')[0]).concat(30) : null; } };</script>
 <script><!-- include:core.js --></script>
+<script><!-- include:templates/asset.js --></script>
 </body>
 </html>

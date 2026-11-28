@@ -31,6 +31,15 @@
   <div class="side" data-step="1"><p>그중 계약으로 이어지는 문은 9번입니다. 여는 횟수보다 어떤 문을 여느냐가 중요해요.</p><small>2025년 영업 활동 기록 18,400건 분석</small></div>
 </div>
 <script>window.FX = { steps: 1 };</script>
+<script><!-- include:morph.js --></script>
+<script>var T = Morph.text, F = Morph.frame, $ = Morph.$, B = Morph.box, C = Morph.css; function mid(el) { var b = B(el); return [b[0] + b[2] / 2, b[1] + b[3] / 2]; }
+window.FX = window.FX || {}; FX.asset = { n: 900, shape: 'dash', colors: ['acc', '#fff0c8'], size: [2, 4], idle: 'swarm', center: [1500, 380], radius: 560, blend: 'lighter', alpha: .55, trail: .88, formSize: 2.4, path: 3, share: .92,
+  cam: [{ scale: .8 }, { scale: 1.3, rot: 1.2 }],
+  forms: function (s) {
+    if (s < 1) return [F($('.num')[0], C('acc'), 26, 5, 30)];
+    return [{ rect: [1430, 230, 140, 300, 70], width: 8, color: '#fff0c8' }, { text: '9', x: 1500, y: 300, size: 170, align: 'center', color: '#fff0c8' }];
+  },
+  burst: function (s) { return s === 1 ? [1500, 380, 60] : null; } };</script>
 <script><!-- include:core.js --></script>
 <script>
 // 실 배경: 가는 선들이 화면 오른쪽 한 점으로 모였다 흩어진다. 클릭하면 불꽃이 튄다
@@ -64,5 +73,6 @@
   } };
 })();
 </script>
+<script><!-- include:templates/asset.js --></script>
 </body>
 </html>

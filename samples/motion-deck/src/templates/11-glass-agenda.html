@@ -53,6 +53,16 @@ body[data-now="2"] .it:not(.now) { opacity: .55; }
   </div>
 </div>
 <script>window.FX = { steps: 2 };</script>
+<script><!-- include:morph.js --></script>
+<script>var T = Morph.text, F = Morph.frame, $ = Morph.$, B = Morph.box, C = Morph.css; function mid(el) { var b = B(el); return [b[0] + b[2] / 2, b[1] + b[3] / 2]; }
+window.FX = window.FX || {}; FX.asset = { n: 300, shape: 'bubble', colors: ['#ffffff', '#c9b8ff', '#8fe9ff'], size: [5, 16], idle: 'float', alpha: .55, formSize: 5, formAlpha: .9, tint: false, path: 7, share: .9,
+  cam: [{}, { scale: 1.08, y: -30 }, { scale: 1.08, rot: .05 }],
+  forms: function (s) {
+    var it = [F($('.main')[0], '#fff', 14, 6, 44)];
+    if (s >= 1) $('.list .it').forEach(function (e) { it.push(e.classList.contains('now') ? F(e, '#8fe9ff', 4, 0, 26) : F(e, '#fff', 10, 3, 26)); });
+    return it;
+  } };</script>
 <script><!-- include:core.js --></script>
+<script><!-- include:templates/asset.js --></script>
 </body>
 </html>

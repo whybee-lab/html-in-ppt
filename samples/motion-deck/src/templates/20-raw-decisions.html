@@ -42,6 +42,16 @@ td.st.ok { background: #00ff66; } td.st.go { background: #ffff00; } td.st.hold {
   </table>
   <p class="foot" data-step="1" style="--d:1s">다음 회의: 01/22 (목) 09:00 · <a>회의실 예약 링크</a></p>
 </div>
+<script><!-- include:morph.js --></script>
+<script>var T = Morph.text, F = Morph.frame, $ = Morph.$, B = Morph.box, C = Morph.css; function mid(el) { var b = B(el); return [b[0] + b[2] / 2, b[1] + b[3] / 2]; }
+window.FX = window.FX || {}; FX.asset = { n: 380, shape: 'glyph', chars: '01#_/[]<>', font: "ui-monospace, Menlo, monospace", colors: ['ink'], size: [4, 6], idle: 'rain', alpha: .13, formSize: 4, formAlpha: 1, tint: true, path: 6, share: .95, top: true,
+  cam: [{}, { x: 40 }],
+  forms: function (s) {
+    var h = B($('h1')[0]), it = [{ rect: [h[0], h[1] + h[3] - 4, h[2] - 40, 8], color: C('blue') }];
+    if (s >= 1) $('td.st').forEach(function (td) { it.push(F(td, td.classList.contains('hold') ? C('red') : C('blue'), -4, 3, 0)); });
+    return it;
+  } };</script>
 <script><!-- include:core.js --></script>
+<script><!-- include:templates/asset.js --></script>
 </body>
 </html>

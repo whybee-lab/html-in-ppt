@@ -48,6 +48,17 @@ body:not([data-now="0"]) .ttl { opacity: 0; }
 window.onStep = function (n) { [].forEach.call(document.getElementById('cols').children, function (c, i) { c.classList.toggle('on', i === n - 1); }); };
 window.FX = { steps: 5 };
 </script>
+<script><!-- include:morph.js --></script>
+<script>var T = Morph.text, F = Morph.frame, $ = Morph.$, B = Morph.box, C = Morph.css; function mid(el) { var b = B(el); return [b[0] + b[2] / 2, b[1] + b[3] / 2]; }
+window.FX = window.FX || {}; FX.asset = { n: 900, shape: 'square', colors: ['#0f2a4a', '#e8492f', '#f3c13a', '#7fc8a9', '#efe9df'], size: [5, 9], idle: 'drift', alpha: .5, formSize: 5, formAlpha: 1, tint: false, path: 1, wait: 900, share: .9, top: true,
+  cam: [{}, { rot: .3 }, { rot: -.3 }, { rot: .3 }, { rot: -.3 }, { rot: 0 }],
+  forms: function (s) {
+    if (s === 0) { var t = B($('.ttl h1')[0]); return [{ rect: [t[0], t[1] + t[3] + 8, t[2], 10, 5], color: '#efe9df' }]; }
+    var c = $('#cols .c')[s - 1], b = c.querySelector('.dt b'), fg = getComputedStyle(c).getPropertyValue('--fg').trim();
+    var h = B(c.querySelector('.dt h3'));
+    return [F(b, fg, 14, 6, 14), { rect: [h[0], h[1] + h[3] + 6, h[2], 6], color: fg }];
+  } };</script>
 <script><!-- include:core.js --></script>
+<script><!-- include:templates/asset.js --></script>
 </body>
 </html>

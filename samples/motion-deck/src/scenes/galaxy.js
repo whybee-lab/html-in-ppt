@@ -2,6 +2,7 @@
 // 은하 장면: 기울어진 원반 위로 빛 점 수천 개가 나선팔을 이루며 돈다(안쪽이 더 빨리).
 // 처음엔 가운데에서 바깥으로 팔이 풀려 나오고, 클릭하면 빛의 고리가 원반을 따라 퍼진다.
 (function () {
+  Deck.formStyle = 2; // 모이는 궤적: 소용돌이 (core.js Deck.formPath)
   var W = Deck.W, H = Deck.H, ctx = Deck.ctx, hero = Deck.hero, rng = Deck.rng, gauss = Deck.gauss, i;
   var bg = getComputedStyle(document.documentElement).getPropertyValue('--bg').trim();
   var cols = (hero.colors || ['pink', 'lime', 'cyan']).map(Deck.rgb), gold = Deck.rgb('yellow'), white = [255, 246, 232];

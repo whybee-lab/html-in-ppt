@@ -49,6 +49,16 @@ h1 { margin-top: 44px; font-size: 150px; font-weight: 700; }
     <div data-step="1" style="--d:.24s"><span>2-3</span>담당자 다시 배정</div>
   </div>
 </div>
+<script><!-- include:morph.js --></script>
+<script>var T = Morph.text, F = Morph.frame, $ = Morph.$, B = Morph.box, C = Morph.css; function mid(el) { var b = B(el); return [b[0] + b[2] / 2, b[1] + b[3] / 2]; }
+window.FX = window.FX || {}; FX.asset = { n: 160, shape: 'soft', colors: ['#ff6f61', '#7b5cff', '#ff8fd8', '#3fb8ff'], size: [30, 80], idle: 'float', alpha: .45, formSize: 16, formAlpha: .55, after: '.veil', tint: false, path: 7, share: .9,
+  cam: [{}, { scale: 1.1, y: -40 }],
+  forms: function (s) {
+    var it = T($('.c h1')[0], '#7b5cff');
+    if (s >= 1) $('.items span').forEach(function (e) { var m = mid(e); it.push({ circle: [m[0], m[1], 36], color: '#ff9a8b' }); });
+    return it;
+  } };</script>
 <script><!-- include:core.js --></script>
+<script><!-- include:templates/asset.js --></script>
 </body>
 </html>

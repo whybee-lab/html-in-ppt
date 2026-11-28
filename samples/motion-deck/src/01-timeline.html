@@ -37,19 +37,23 @@
   <div class="progress" style="--p:.2"></div>
   <div class="pager">01 <span>/ 10</span></div>
 </div>
+<script><!-- include:morph.js --></script>
 <script>
 window.FX = {
   steps: 3,
   horizon: .55,
   ground: { r: 900, flat: .16, alpha: .3 },
   hero: { x: 1640, y: 1010, h: 900, seed: 4, colors: ['cyan', 'lime', 'lime', 'cyan'], depth: 5, leaves: 120, spin: .05, grow: false },
-  camera: [{ x: 1700, scale: 1, focus: -150 }, { x: 1640, scale: 1.04, focus: 0 }, { x: 1580, scale: 1.08, focus: 120 }, { x: 1500, scale: 1.12, focus: 220 }]
+  camera: [{ x: 1700, scale: 1, focus: -150 }, { x: 1640, scale: 1.12, rot: .9, focus: 0 }, { x: 1560, scale: .92, rot: -.7, tilt: .1, focus: 120 }, { x: 1500, scale: 1.2, rot: 1.8, focus: 220 }]
 };
 // 클릭할 때마다 다음 시기로 넘어간다: 지금 시기는 또렷하게, 나머지는 흐리게
 window.onStep = function (s) {
   document.getElementById('list').style.transform = 'translateY(' + (460 - s * 280) + 'px)';
   [].forEach.call(document.querySelectorAll('.item'), function (el, i) { el.classList.toggle('on', i === s); });
   document.querySelector('.progress').style.setProperty('--p', .04 + s * .02);
+  // 나무의 잎이 날아가 지금 분기를 큰 글자로 쓴다 (나무에는 잎이 조금 남는다)
+  Morph.form([{ text: ['Q1', 'Q2', 'Q4', 'Q1'][s], x: 980, y: 250, size: 430, color: Morph.css(s % 2 ? 'lime' : 'cyan') },
+    { text: ['2025', '2025', '2025', '2026'][s], x: 1000, y: 690, size: 120, color: Morph.css('soft') }], { share: .75, delay: s === 0 ? 1.3 : 0 });
 };
 </script>
 <script><!-- include:core.js --></script>
