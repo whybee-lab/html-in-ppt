@@ -1,0 +1,147 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>HTML Slide</title>
+<script src="https://appsforoffice.microsoft.com/lib/1/hosted/office.js"></script>
+<style>
+  html, body { margin: 0; height: 100%; overflow: hidden; background: #fff; font: 14px/1.4 -apple-system, "Segoe UI", sans-serif; }
+  #stage { position: absolute; inset: 0; overflow: hidden; }
+  #view { position: absolute; left: 0; top: 0; border: 0; transform-origin: 0 0; background: #fff; display: none; }
+  #empty { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 12px;
+           border: 2px dashed #b8bcc4; color: #555; text-align: center; padding: 16px; box-sizing: border-box; }
+  #empty.drag { border-color: #2f6fed; background: #f0f5ff; }
+  #bar { position: absolute; top: 6px; right: 6px; display: flex; gap: 6px; padding: 6px; border-radius: 8px;
+         background: rgba(30,30,30,.85); opacity: 0; transition: opacity .15s; z-index: 2; }
+  body:hover #bar { opacity: 1; }
+  body.show #bar { display: none; }
+  button, select { font: inherit; font-size: 12px; padding: 4px 10px; border-radius: 6px; border: 1px solid #888; background: #fff; cursor: pointer; }
+  #empty button { font-size: 14px; padding: 8px 16px; background: #2f6fed; color: #fff; border: 0; }
+  #msg { font-size: 12px; color: #b00020; }
+</style>
+</head>
+<body>
+<div id="stage">
+  <iframe id="view" title="HTML" sandbox="allow-scripts allow-forms allow-modals allow-popups allow-pointer-lock"></iframe>
+  <div id="empty">
+    <div><b>HTML Slide</b><br>HTML 파일을 열거나 여기로 끌어다 놓으세요.<br>내용은 이 PPT 파일 안에 저장됩니다.</div>
+    <button id="open1">HTML 파일 열기</button>
+    <div id="msg"></div>
+  </div>
+</div>
+<div id="bar">
+  <button id="open2">HTML 바꾸기</button>
+  <select id="size" title="페이지 크기">
+    <option value="1920x1080">1920×1080</option>
+    <option value="1280x720">1280×720</option>
+    <option value="fit">창 크기에 맞춤</option>
+  </select>
+  <button id="clear">지우기</button>
+</div>
+<input id="file" type="file" accept=".html,.htm,text/html" hidden>
+<script>
+(function () {
+  var MAX = 2 * 1024 * 1024; // Office 문서 설정 저장 한도(약 2MB)
+  var view = document.getElementById('view');
+  var empty = document.getElementById('empty');
+  var msg = document.getElementById('msg');
+  var sizeSel = document.getElementById('size');
+  var fileInput = document.getElementById('file');
+  var store; // { get(key), set(key, value) -> Promise }
+
+  function officeStore() {
+    var s = Office.context.document.settings;
+    return {
+      get: function (k) { return s.get(k); },
+      set: function (k, v) {
+        if (v === null) s.remove(k); else s.set(k, v);
+        return new Promise(function (res, rej) {
+          s.saveAsync(function (r) { r.status === Office.AsyncResultStatus.Succeeded ? res() : rej(r.error); });
+        });
+      }
+    };
+  }
+
+  // Office 밖(일반 브라우저)에서 열었을 때 확인용
+  function browserStore() {
+    return {
+      get: function (k) { try { return localStorage.getItem('htmlslide:' + k); } catch (e) { return null; } },
+      set: function (k, v) {
+        try { v === null ? localStorage.removeItem('htmlslide:' + k) : localStorage.setItem('htmlslide:' + k, v); } catch (e) {}
+        return Promise.resolve();
+      }
+    };
+  }
+
+  function layout() {
+    var size = sizeSel.value;
+    if (size === 'fit') {
+      view.style.width = '100%'; view.style.height = '100%'; view.style.transform = 'none';
+      return;
+    }
+    var wh = size.split('x'), w = +wh[0], h = +wh[1];
+    var k = Math.min(innerWidth / w, innerHeight / h);
+    view.style.width = w + 'px'; view.style.height = h + 'px';
+    view.style.transform = 'translate(' + (innerWidth - w * k) / 2 + 'px,' + (innerHeight - h * k) / 2 + 'px) scale(' + k + ')';
+  }
+
+  function render() {
+    var html = store.get('html');
+    sizeSel.value = store.get('size') || '1920x1080';
+    if (html) {
+      view.srcdoc = html;
+      view.style.display = 'block'; empty.style.display = 'none';
+    } else {
+      view.removeAttribute('srcdoc');
+      view.style.display = 'none'; empty.style.display = 'flex';
+    }
+    layout();
+  }
+
+  function load(file) {
+    msg.textContent = '';
+    if (!file) return;
+    var reader = new FileReader();
+    reader.onload = function () {
+      var text = String(reader.result);
+      if (new Blob([text]).size > MAX) {
+        msg.textContent = '파일이 너무 큽니다(2MB 넘음). 이미지·글꼴을 줄여 주세요.';
+        return;
+      }
+      store.set('html', text).then(render, function (e) { msg.textContent = '저장 실패: ' + (e && e.message); });
+    };
+    reader.readAsText(file);
+  }
+
+  function watchView() {
+    // 슬라이드 쇼('read')에서는 도구 막대를 숨긴다
+    function apply(v) { document.body.classList.toggle('show', v === 'read'); }
+    Office.context.document.getActiveViewAsync(function (r) { apply(r.value); });
+    Office.context.document.addHandlerAsync(Office.EventType.ActiveViewChanged, function (e) { apply(e.activeView); });
+  }
+
+  document.getElementById('open1').onclick = document.getElementById('open2').onclick = function () { fileInput.click(); };
+  fileInput.onchange = function () { load(fileInput.files[0]); fileInput.value = ''; };
+  document.getElementById('clear').onclick = function () { store.set('html', null).then(render); };
+  sizeSel.onchange = function () { store.set('size', sizeSel.value).then(layout); };
+  empty.ondragover = function (e) { e.preventDefault(); empty.classList.add('drag'); };
+  empty.ondragleave = function () { empty.classList.remove('drag'); };
+  empty.ondrop = function (e) { e.preventDefault(); empty.classList.remove('drag'); load(e.dataTransfer.files[0]); };
+  addEventListener('resize', layout);
+
+  function start(inOffice) {
+    store = inOffice ? officeStore() : browserStore();
+    if (inOffice) watchView();
+    render();
+  }
+
+  if (window.Office) {
+    Office.onReady(function (info) { start(!!info.host); });
+  } else {
+    start(false);
+  }
+})();
+</script>
+</body>
+</html>
