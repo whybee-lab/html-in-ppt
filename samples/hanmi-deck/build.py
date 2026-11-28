@@ -1,7 +1,7 @@
 """src/ 의 한미약품 슬라이드를 애드인에 넣을 수 있는 HTML 한 파일씩으로 묶는다.
 
 - <!-- include:파일 -->  src/ 의 CSS·JS 를 그대로 넣는다
-- <!-- engine -->        기본 설정 + core.js + scene.js
+- <!-- engine -->        기본 설정 + core.js + scene.js  (<!-- core --> 는 core.js 만)
 - <!-- foot:NN -->       꼬리말(로고·문구), 쪽번호, 진행선
 - img:이름              img/이름.webp 를 data URI 로 바꾼다 (src="img:hq-street"). img/ 는 회사 사진이라 저장소에 없다
 - 글꼴은 그 슬라이드에 쓰인 글자만 남겨 woff2 로 넣는다 (제목 에이투지체, 본문 프리젠테이션체)
@@ -54,9 +54,11 @@ def img(m):
     return 'data:image/webp;base64,' + base64.b64encode(data).decode()
 
 
+CORE = '<script><!-- include:../../motion-deck/src/core.js --></script>'
+
 DIST.mkdir(exist_ok=True)
-for page in pages:
-    html = page.read_text(encoding='utf-8').replace('<!-- engine -->', ENGINE)
+for page in pages + sorted(SRC.glob('tower-*.html')):  # tower-*: 쪽번호 없는 단독 장면
+    html = page.read_text(encoding='utf-8').replace('<!-- engine -->', ENGINE).replace('<!-- core -->', CORE)
     html = re.sub(r'<!-- include:(\S+) -->', lambda m: (SRC / m.group(1)).read_text(encoding='utf-8'), html)
     html = re.sub(r'<!-- foot:(\d+) -->', foot, html)
     text = re.sub(r'data:[^"\')]+', '', html)
