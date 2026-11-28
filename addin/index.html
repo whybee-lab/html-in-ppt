@@ -69,7 +69,7 @@
   'use strict';
   // 저장 형식 v2: 페이지·그림·CSS를 한 묶음으로 만들어 gzip 압축 → base64 → 여러 설정 칸에 나눠 저장한다.
   // 예전 형식(설정 'html'에 HTML 원문)도 그대로 읽는다.
-  var VERSION = 'v1.02';
+  var VERSION = 'v1.01';
   var CHUNK = 500000;          // 설정 한 칸에 넣는 글자 수
   var SHRINK_OVER = 150000;    // 저장이 실패하면 이보다 큰 그림(data URI 글자 수)을 줄여 다시 시도
   var ADDIN = new URL('./', location.href).href;
@@ -466,17 +466,9 @@
 
   function slide(dir) {
     if (!document.body.classList.contains('show') || !window.Office || !Office.context || !Office.context.document) return;
-    var doc = Office.context.document;
-    function rel() { doc.goToByIdAsync(dir > 0 ? Office.Index.Next : Office.Index.Previous, Office.GoToType.Index, function () {}); }
-    // Next/Previous는 애드인이 놓인 슬라이드 기준이라, 넘어간 뒤 숨은 애드인이 키를 계속 받으면 제자리에 머문다.
-    // 지금 보이는 슬라이드 번호를 읽어 그 앞뒤로 간다.
     try {
-      doc.getSelectedDataAsync(Office.CoercionType.SlideRange, function (r) {
-        var s = r.status === Office.AsyncResultStatus.Succeeded && r.value && r.value.slides && r.value.slides[0];
-        if (s && s.index) doc.goToByIdAsync(s.index + dir, Office.GoToType.Index, function () {});
-        else rel();
-      });
-    } catch (e) { try { rel(); } catch (e2) {} }
+      Office.context.document.goToByIdAsync(dir > 0 ? Office.Index.Next : Office.Index.Previous, Office.GoToType.Index, function () {});
+    } catch (e) {}
   }
 
   var stored = 0; // 저장된 글자 수(압축 후)
