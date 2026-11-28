@@ -2,11 +2,11 @@
 <html lang="ko">
 <head>
 <meta charset="utf-8">
-<title>03 · 해결 과정</title>
+<title>03 · 영업 전략 실행</title>
 <style>
 /* @font */
 <!-- include:common.css -->
-#fx { filter: blur(10px); opacity: .32; }
+#bg { filter: blur(10px); opacity: .32; }
 .tabs { position: absolute; left: 150px; right: 150px; top: 330px; display: grid; grid-template-columns: repeat(4, 1fr); gap: 40px;
   border-bottom: 1px solid var(--line); }
 .tab { display: flex; align-items: center; gap: 14px; padding-bottom: 22px; font-size: 24px; font-weight: 700; color: #5b6270;
@@ -49,22 +49,22 @@
 <body>
 <div class="stage">
   <canvas id="fx"></canvas>
-  <div class="eyebrow" data-step="0">성과 2 · 해결 <span style="margin:0 6px">→</span> 결과</div>
-  <h1 class="title" data-step="0" style="--d:.15s">문서를 서로 이어, <span class="pink">AI가 읽는 지식으로</span></h1>
+  <div class="eyebrow" data-step="0">영업 전략 · 해결 <span style="margin:0 6px">→</span> 결과</div>
+  <h1 class="title split" data-step="0" style="--d:.15s">고객 신호를 이어, <span class="pink">이길 곳에 집중하는 영업</span>으로</h1>
 
   <div class="tabs" data-step="0" style="--d:.3s">
-    <div class="tab" style="--c:var(--pink)"><b>1</b>흩어진 개별 문서</div>
-    <div class="tab" style="--c:var(--lime)"><b>2</b>조항·별표·서식 잇기</div>
-    <div class="tab" style="--c:var(--yellow)"><b>3</b>AI가 쓰는 도구</div>
-    <div class="tab" style="--c:var(--cyan)"><b>4</b>AI 매뉴얼봇</div>
+    <div class="tab" style="--c:var(--pink)"><b>1</b>흩어진 고객 신호</div>
+    <div class="tab" style="--c:var(--lime)"><b>2</b>신호 통합·점수화</div>
+    <div class="tab" style="--c:var(--yellow)"><b>3</b>공략 플레이북</div>
+    <div class="tab" style="--c:var(--cyan)"><b>4</b>결과</div>
   </div>
 
   <div class="col c1" data-step="0" style="--d:.5s; height:330px">
-    <span class="chip" style="left:0;top:10px;rotate:-4deg">인사 규정</span><span class="chip" style="left:170px;top:20px;rotate:5deg">복무 규정</span>
-    <span class="chip" style="left:20px;top:70px;rotate:3deg">경비 지침</span><span class="chip" style="left:180px;top:80px;rotate:-6deg">회계 규정</span>
-    <span class="chip" style="left:0;top:135px;rotate:-2deg">출장 규정</span><span class="chip" style="left:160px;top:140px;rotate:4deg">보안 지침</span>
-    <span class="chip" style="left:30px;top:200px;rotate:6deg">계약 사무 규칙</span><span class="chip" style="left:200px;top:205px;rotate:-3deg">감사 규정</span>
-    <span class="chip" style="left:10px;top:265px;rotate:-5deg">법인카드 지침</span><span class="chip" style="left:190px;top:270px;rotate:2deg">구매 규정</span>
+    <span class="chip" style="left:0;top:10px;rotate:-4deg">CRM 리드</span><span class="chip" style="left:170px;top:20px;rotate:5deg">견적서</span>
+    <span class="chip" style="left:20px;top:70px;rotate:3deg">미팅 메모</span><span class="chip" style="left:180px;top:80px;rotate:-6deg">매출 엑셀</span>
+    <span class="chip" style="left:0;top:135px;rotate:-2deg">웹 문의</span><span class="chip" style="left:160px;top:140px;rotate:4deg">전시회 명함</span>
+    <span class="chip" style="left:30px;top:200px;rotate:6deg">계약 갱신일</span><span class="chip" style="left:200px;top:205px;rotate:-3deg">콜 기록</span>
+    <span class="chip" style="left:10px;top:265px;rotate:-5deg">사용량 리포트</span><span class="chip" style="left:190px;top:270px;rotate:2deg">입찰 공고</span>
   </div>
 
   <div class="col c2" data-step="1">
@@ -72,28 +72,28 @@
       <path d="M70 70 Q 187 0 300 70"/>
       <line x1="187" y1="170" x2="70" y2="70"/><line x1="187" y1="170" x2="300" y2="70"/><line x1="187" y1="170" x2="340" y2="190"/>
       <line x1="187" y1="170" x2="210" y2="290"/><line x1="187" y1="170" x2="40" y2="210"/>
-      <circle cx="70" cy="70" r="34"/><text x="70" y="70">조항</text>
-      <circle cx="300" cy="70" r="34"/><text x="300" y="70">별표</text>
-      <circle cx="340" cy="190" r="30"/><text x="340" y="190">서식</text>
-      <circle cx="210" cy="290" r="34"/><text x="210" y="290">세칙</text>
-      <circle cx="40" cy="210" r="34"/><text x="40" y="210">지침</text>
-      <circle class="hub" cx="187" cy="170" r="58"/><text x="187" y="152" style="font-size:15px; fill:#b8f04a">사내 문서</text><text class="big" x="187" y="183">86건</text>
+      <circle cx="70" cy="70" r="34"/><text x="70" y="70">CRM</text>
+      <circle cx="300" cy="70" r="34"/><text x="300" y="70">견적</text>
+      <circle cx="340" cy="190" r="30"/><text x="340" y="190">미팅</text>
+      <circle cx="210" cy="290" r="34"/><text x="210" y="290">계약</text>
+      <circle cx="40" cy="210" r="34"/><text x="40" y="210">웹</text>
+      <circle class="hub" cx="187" cy="170" r="58"/><text x="187" y="150" style="font-size:15px; fill:#b8f04a">고객사</text><text class="big" x="187" y="183" data-count="1240">0</text>
     </svg>
-    <p class="cap">조항이 가리키는 <b>별표·서식·세칙</b>까지<br>서로 이어 붙였습니다</p>
+    <p class="cap">고객별로 <b>견적·미팅·계약·방문 기록</b>을<br>하나로 모아 구매 가능성 점수를 매겼습니다</p>
   </div>
 
   <ul class="col c3 list" data-step="2">
-    <li>문서 검색<small>질문으로 조항 찾기</small></li>
-    <li>조항 조회<small>가리키는 별표까지</small></li>
-    <li>별표 조회<small>금액·기준표</small></li>
-    <li>서식 찾기<small>신청서·확인서</small></li>
+    <li>우선순위 점수<small>구매 가능성 상위 20%부터</small></li>
+    <li>맞춤 제안 자동화<small>업종별 제안서 템플릿</small></li>
+    <li>갱신 선제 접촉<small>만료 60일 전 알림</small></li>
+    <li>주간 파이프라인 리뷰<small>단계별 전환율 추적</small></li>
   </ul>
 
   <div class="col c4" data-step="3">
-    <div class="prod">AI 매뉴얼봇</div>
-    <p>경영지원본부와 함께 만든 사내 AI</p>
-    <span class="bubble">“출장비 영수증, 원본도 내야 하나요?”</span>
-    <div class="answer"><h4>✔ 전자 사본이면 충분</h4><p>경비 지침 제12조 → 회계 세칙 제8조<br>원본은 부서에서 5년 보관</p></div>
+    <div class="prod">수주율 +<span data-count="38">0</span>%</div>
+    <p>점수 상위 고객에 영업 시간의 70% 집중</p>
+    <span class="bubble">“이번 주, 누구부터 만날까요?”</span>
+    <div class="answer"><h4>✔ A사 · C사 먼저 방문</h4><p>갱신 D-21 · 견적서 3회 열람<br>수주 가능성 82% → 담당자 미팅 제안</p></div>
   </div>
 
   <div class="progress" style="--p:.6"></div>
@@ -103,7 +103,7 @@
 window.FX = {
   horizon: .55,
   ground: { r: 1000, flat: .18, alpha: .3 },
-  tree: { x: 960, y: 1000, h: 820, seed: 11, colors: ['pink', 'lime', 'cyan'], depth: 5, leaves: 36, spin: .05, grow: false }
+  tree: { x: 960, y: 1000, h: 820, seed: 11, colors: ['pink', 'lime', 'cyan'], depth: 5, leaves: 80, spin: .05, grow: false }
 };
 window.onStep = function (s) {
   [].forEach.call(document.querySelectorAll('.tab'), function (el, i) { el.classList.toggle('on', i <= s); });

@@ -1,8 +1,10 @@
-// 공용 연출: 화면 맞춤, 클릭 단계, 배경(별·지평선 빛·물결 링·파티클 나무)
-// 각 슬라이드는 이 스크립트 앞에서 window.FX = { tree: {...}, ground: {...} } 로 설정한다.
+// 공용 연출: 화면 맞춤, 클릭 단계, 글자·숫자 등장, 배경(별·지평선 빛·물결 링·파티클 나무)
+// 각 슬라이드는 이 스크립트 앞에서 window.FX = { tree, ground, camera, ... } 로 설정한다.
+// 배경은 두 겹이다: 2D 캔버스(하늘·바닥·가지) 위에 WebGL 캔버스(잎·반짝이·빛 먼지 수만 개).
 (function () {
   var W = 1920, H = 1080;
-  var COLORS = { pink: [255, 79, 134], lime: [184, 240, 74], cyan: [60, 196, 255], yellow: [242, 225, 76], white: [255, 250, 220] };
+  var COLORS = { pink: [255, 79, 134], lime: [184, 240, 74], cyan: [60, 196, 255], yellow: [255, 226, 110], white: [255, 248, 225] };
+  var cfg = window.FX || {};
 
   // ---- 1920×1080 무대를 창에 맞춘다 (애드인 기본 크기에서는 1배)
   var stage = document.querySelector('.stage');
@@ -12,14 +14,48 @@
   }
   addEventListener('resize', fit); fit();
 
+  // ---- 제목 글자를 한 글자씩 쪼갠다 (class="split")
+  [].forEach.call(document.querySelectorAll('.split'), function (el) {
+    var i = 0;
+    (function walk(node) {
+      [].slice.call(node.childNodes).forEach(function (c) {
+        if (c.nodeType === 3) {
+          var frag = document.createDocumentFragment();
+          c.textContent.split('').forEach(function (ch) {
+            if (/\s/.test(ch)) { frag.appendChild(document.createTextNode(ch)); return; }
+            var s = document.createElement('span'); s.className = 'ch'; s.textContent = ch; s.style.setProperty('--i', i++); frag.appendChild(s);
+          });
+          node.replaceChild(frag, c);
+        } else if (c.nodeType === 1 && c.tagName !== 'BR') walk(c);
+      });
+    })(el);
+  });
+
+  // ---- 숫자 카운트업 (data-count="128" data-dec="0")
+  function countUp(el) {
+    if (el._done) return; el._done = true;
+    var to = +el.dataset.count, dec = +(el.dataset.dec || 0), t0 = performance.now(), dur = 1600;
+    (function tick(now) {
+      var k = Math.min(1, (now - t0) / dur), e = 1 - Math.pow(1 - k, 4);
+      el.textContent = (to * e).toLocaleString('ko-KR', { minimumFractionDigits: dec, maximumFractionDigits: dec });
+      if (k < 1) requestAnimationFrame(tick);
+    })(t0);
+  }
+
   // ---- 클릭 단계: 클릭·→·스페이스 = 다음, 우클릭·← = 이전
   var els = [].slice.call(document.querySelectorAll('[data-step]'));
-  var max = (window.FX || {}).steps || Math.max.apply(null, [0].concat(els.map(function (e) { return +e.dataset.step; })));
-  var step = -1;
+  var max = cfg.steps || Math.max.apply(null, [0].concat(els.map(function (e) { return +e.dataset.step; })));
+  var step = -1, pulseAt = -10;
   function go(n) {
-    step = Math.max(0, Math.min(max, n));
+    n = Math.max(0, Math.min(max, n));
+    if (n > step) pulseAt = clock();
+    step = n;
     document.body.dataset.now = step;
-    els.forEach(function (e) { e.classList.toggle('in', +e.dataset.step <= step); });
+    els.forEach(function (e) {
+      var on = +e.dataset.step <= step;
+      e.classList.toggle('in', on);
+      if (on) setTimeout(function () { [].forEach.call(e.querySelectorAll('[data-count]'), countUp); if (e.dataset.count) countUp(e); }, 300);
+    });
     if (window.onStep) window.onStep(step);
   }
   addEventListener('click', function () { go(step + 1); });
@@ -31,162 +67,203 @@
   var q = /[?&]step=(\d+)/.exec(location.search);
   requestAnimationFrame(function () { go(q ? +q[1] : 0); });
 
-  // ---- 배경 캔버스
-  var cfg = window.FX || {};
+  // ---- 배경 캔버스 두 겹
   var cv = document.getElementById('fx'), ctx = cv.getContext('2d');
   cv.width = W; cv.height = H;
+  var bg = document.createElement('div'); bg.id = 'bg';
+  cv.parentNode.insertBefore(bg, cv); bg.appendChild(cv);
+  var gcv = document.createElement('canvas'); gcv.width = W; gcv.height = H; gcv.className = 'gl'; bg.appendChild(gcv);
 
   function rng(seed) { return function () { seed |= 0; seed = seed + 0x6D2B79F5 | 0; var t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
-  function gauss(R) { return (R() + R() + R() - 1.5) / 1.5; }
+  function gauss(R) { return (R() + R() + R() + R() - 2) / 2; }
   var R0 = rng(99);
+  var stars = []; for (var i = 0; i < 260; i++) stars.push({ x: R0() * W, y: R0() * H * .6, r: R0() * 1.6 + .3, p: R0() * 6 });
 
-  // 빛 번짐용 스프라이트
-  function glowSprite(c, core) {
-    var s = document.createElement('canvas'); s.width = s.height = 64;
-    var g = s.getContext('2d'), gr = g.createRadialGradient(32, 32, 0, 32, 32, 32);
-    gr.addColorStop(0, core ? 'rgba(255,255,255,1)' : 'rgba(' + c + ',.5)'); gr.addColorStop(.15, 'rgba(' + c + ',' + (core ? .9 : .35) + ')'); gr.addColorStop(1, 'rgba(' + c + ',0)');
-    g.fillStyle = gr; g.fillRect(0, 0, 64, 64); return s;
-  }
-  var GLOW = {}, HAZE = {}; Object.keys(COLORS).forEach(function (k) { GLOW[k] = glowSprite(COLORS[k].join(','), true); HAZE[k] = glowSprite(COLORS[k].join(','), false); });
-
-  var stars = []; for (var i = 0; i < 220; i++) stars.push({ x: R0() * W, y: R0() * H * .62, r: R0() * 1.4 + .3, p: R0() * 6 });
-
-  // ---- 파티클 나무 (3D 가지를 재귀로 만들고 잎은 점 구름)
+  // ---- 나무 모양: 3D 가지를 재귀로 만들고, 가지 끝마다 잎 점 구름을 붙인다
   function buildTree(o) {
-    var R = rng(o.seed || 7), segs = [], leaves = [], sparks = [], glows = [], depthMax = o.depth || 5;
+    var R = rng(o.seed || 7), segs = [], pts = [], depthMax = o.depth || 5, n0 = o.leaves || 110;
     function norm(v) { var l = Math.hypot(v[0], v[1], v[2]); return [v[0] / l, v[1] / l, v[2] / l]; }
     function branch(p, dir, len, d, t0, limb) {
-      var e = [p[0] + dir[0] * len, p[1] + dir[1] * len, p[2] + dir[2] * len], dur = .32;
-      segs.push({ a: p, b: e, d: d, t0: t0, t1: t0 + dur });
-      if (d >= depthMax) { tip(e, t0 + dur, limb); return; }
-      if (d >= depthMax - 1 && R() < .5) tip(e, t0 + dur, limb);
+      // 가지를 세 마디로 나눠 살짝 휘게 한다
+      var bend = [gauss(R) * .18, 0, gauss(R) * .18], a = p, dur = .3;
+      for (var k = 1; k <= 3; k++) {
+        var dd = norm([dir[0] + bend[0] * k, dir[1], dir[2] + bend[2] * k]);
+        var b = [a[0] + dd[0] * len / 3, a[1] + dd[1] * len / 3, a[2] + dd[2] * len / 3];
+        segs.push({ a: a, b: b, d: d + (k - 1) / 3, t0: t0 + dur * (k - 1) / 3, t1: t0 + dur * k / 3 });
+        a = b;
+      }
+      var e = a; t0 += dur;
+      if (d >= depthMax) { tip(e, t0, limb, 1); return; }
+      if (d >= depthMax - 2) tip(e, t0, limb, .35);
       var n = d === 0 ? o.colors.length : (R() < .45 ? 3 : 2), off = R() * Math.PI * 2;
       for (var i = 0; i < n; i++) {
-        // 자식 가지는 방위를 고르게 나눠 겹치지 않게, 위로 갈수록 옆으로 퍼지게
-        var az = off + (i + R() * .5) / n * Math.PI * 2, spread = d === 0 ? 1.1 + R() * .3 : .55 + R() * .4;
+        var az = off + (i + R() * .5) / n * Math.PI * 2, spread = d === 0 ? 1.1 + R() * .3 : .55 + R() * .45;
         var nd = norm([dir[0] + Math.cos(az) * spread, dir[1] + .2, dir[2] + Math.sin(az) * spread]);
-        branch(e, nd, len * (.7 + R() * .14), d + 1, t0 + dur, d === 0 ? i : limb);
+        branch(e, nd, len * (.7 + R() * .14), d + 1, t0, d === 0 ? i : limb);
       }
     }
-    function tip(p, t, limb) {
-      var col = o.colors[limb % o.colors.length];
-      var r = o.h * .09, n = o.leaves || 44;
-      glows.push({ p: p, c: col, t: t, r: r });
+    function tip(p, t, limb, amt) {
+      var col = COLORS[o.colors[limb % o.colors.length]], r = o.h * .1, n = Math.round(n0 * amt);
       for (var i = 0; i < n; i++) {
-        var lp = [p[0] + gauss(R) * r, p[1] + gauss(R) * r * .8, p[2] + gauss(R) * r];
-        var far = [lp[0] + gauss(R) * o.h * 1.4, lp[1] + R() * o.h * .8 - o.h * .2, lp[2] + gauss(R) * o.h];
-        leaves.push({ p: lp, f: far, c: col, t: t + R() * .5, s: 2 + R() * 4, a: .25 + R() * .45, ph: R() * 7 });
+        var lp = [p[0] + gauss(R) * r, p[1] + gauss(R) * r * .75 + r * .2, p[2] + gauss(R) * r];
+        var far = [lp[0] + gauss(R) * o.h * 1.6, lp[1] + (R() - .3) * o.h, lp[2] + gauss(R) * o.h * 1.2];
+        // 0: 잎(작고 선명), 1: 반짝이(밝은 흰 점)
+        var spark = R() < .012;
+        pts.push(lp, far, spark ? COLORS.white : col, [t + R() * .7, spark ? 7 + R() * 6 : 2.2 + R() * 4.2, spark ? 1 : .22 + R() * .4, R() * 6.28], spark ? 1 : 0);
       }
-      if (R() < .35) sparks.push({ p: [p[0] + gauss(R) * r, p[1] + gauss(R) * r, p[2] + gauss(R) * r], t: t + .6, ph: R() * 7 });
     }
     branch([0, 0, 0], [0, 1, 0], o.h * .3, 0, 0, 0);
-    var byCol = {}; leaves.forEach(function (l) { (byCol[l.c] = byCol[l.c] || []).push(l); });
-    return { o: o, segs: segs, byCol: byCol, sparks: sparks, glows: glows, depthMax: depthMax };
+    // 2: 나무 주위를 떠오르는 빛 먼지(카메라 앞쪽은 크게 흐려져 보케가 된다)
+    var nm = o.motes || 260;
+    for (i = 0; i < nm; i++) {
+      var mp = [gauss(R) * o.h * .9, R() * o.h * 1.2, gauss(R) * o.h * .9 - (R() < .25 ? o.h * .9 : 0)];
+      pts.push(mp, mp, R() < .7 ? COLORS.yellow : COLORS[o.colors[i % o.colors.length]], [0, 2 + R() * 4, .3 + R() * .5, R() * 6.28], 2);
+    }
+    return { o: o, segs: segs, pts: pts, depthMax: depthMax };
   }
 
   var tree = cfg.tree ? buildTree(cfg.tree) : null;
-  var flies = []; for (i = 0; i < 46; i++) flies.push({ x: gauss(R0), y: R0(), z: gauss(R0), sp: .02 + R0() * .04, ph: R0() * 7 });
+
+  // ---- WebGL 점 렌더러 (가산 혼합, 깊이에 따른 흐림)
+  var gl = gcv.getContext('webgl', { premultipliedAlpha: true, antialias: false, alpha: true }), prog, count = 0, U = {};
+  if (gl && tree) {
+    var vs = [
+      'attribute vec3 aP; attribute vec3 aF; attribute vec3 aC; attribute vec4 aM; attribute float aK;',
+      'uniform float uT, uG, uRot, uScale, uH, uFocus, uPulse; uniform vec2 uO;',
+      'varying vec3 vC; varying float vA; varying float vBlur;',
+      'void main(){',
+      '  float k = clamp((uG - aM.x) / 1.6, 0., 1.); k = 1. - pow(1. - k, 3.);',
+      '  vec3 p = mix(aF, aP, k);',
+      '  if (aK > 1.5) { p.y = mod(aP.y + uT * (12. + aM.y * 6.), uH * 1.25); p.x += sin(uT * .5 + aM.w) * 24.; k = 1.; }',
+      '  else { float sway = p.y / uH; p.x += sin(uT * .9 + aM.w + p.y * .004) * 7. * sway; p.z += cos(uT * .7 + aM.w) * 5. * sway; }',
+      '  float c = cos(uRot), s = sin(uRot);',
+      '  float x = p.x * c - p.z * s, z = p.x * s + p.z * c;',
+      '  float persp = 2200. / (2200. + z) * uScale;',
+      '  vec2 sc = vec2(uO.x + x * persp, uO.y - p.y * persp);',
+      '  gl_Position = vec4(sc.x / 960. - 1., 1. - sc.y / 540., 0., 1.);',
+      '  float blur = clamp(abs(z - uFocus) / 520., 0., 1.6);',
+      '  float tw = .62 + .38 * sin(uT * (aK > .5 ? 3.1 : 1.7) + aM.w * 3.);',
+      '  gl_PointSize = aM.y * persp * (1. + blur * 3.2) * (1. + uPulse * .35);',
+      '  vA = aM.z * k * tw / (1. + blur * blur * 6.) * (1. + uPulse * .8);',
+      '  if (aK > 1.5) vA *= sin(clamp(p.y / (uH * 1.25), 0., 1.) * 3.1416);',
+      '  vBlur = blur; vC = aC / 255.;',
+      '}'].join('\n');
+    var fs = [
+      'precision mediump float; varying vec3 vC; varying float vA; varying float vBlur;',
+      'void main(){',
+      '  vec2 d = gl_PointCoord * 2. - 1.;',
+      // 초점이 맞은 점은 네모난 픽셀 잎처럼, 흐린 점은 둥근 빛망울처럼
+      '  float sq = max(abs(d.x), abs(d.y)), rd = length(d);',
+      '  float m = mix(sq, rd, clamp(vBlur * 1.5, 0., 1.));',
+      '  float a = (1. - smoothstep(.55 - vBlur * .3, 1., m)) * vA;',
+      '  float core = (1. - smoothstep(0., .5, rd)) * .35;',
+      '  gl_FragColor = vec4((vC + core) * a, a);',
+      '}'].join('\n');
+    function sh(type, src) { var s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s); if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(s)); return s; }
+    prog = gl.createProgram(); gl.attachShader(prog, sh(gl.VERTEX_SHADER, vs)); gl.attachShader(prog, sh(gl.FRAGMENT_SHADER, fs)); gl.linkProgram(prog); gl.useProgram(prog);
+    var P = tree.pts, n = P.length / 5, data = new Float32Array(n * 17);
+    for (i = 0; i < n; i++) {
+      var o = i * 17, b = i * 5;
+      data.set(P[b], o); data.set(P[b + 1], o + 3); data.set(P[b + 2], o + 6); data.set(P[b + 3], o + 9); data[o + 13] = P[b + 4];
+    }
+    count = n;
+    gl.bindBuffer(gl.ARRAY_BUFFER, gl.createBuffer()); gl.bufferData(gl.ARRAY_BUFFER, data, gl.STATIC_DRAW);
+    [['aP', 3, 0], ['aF', 3, 3], ['aC', 3, 6], ['aM', 4, 9], ['aK', 1, 13]].forEach(function (a) {
+      var loc = gl.getAttribLocation(prog, a[0]); gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc, a[1], gl.FLOAT, false, 17 * 4, a[2] * 4);
+    });
+    ['uT', 'uG', 'uRot', 'uScale', 'uH', 'uFocus', 'uPulse', 'uO'].forEach(function (u) { U[u] = gl.getUniformLocation(prog, u); });
+    gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE); gl.viewport(0, 0, W, H);
+  }
+
+  // ---- 카메라: 단계마다 window.FX.camera[step] = {x, y, scale, focus} 로 천천히 옮겨 간다
+  var cam = { x: tree ? tree.o.x : W / 2, y: tree ? tree.o.y : H * .85, scale: (tree && tree.o.scale) || 1, focus: 0 };
+  function camTarget() { var c = (cfg.camera || [])[Math.max(0, step)] || (cfg.camera || [])[0] || {}; return c; }
+
   var start = performance.now();
-  var easeOut = function (x) { x = Math.max(0, Math.min(1, x)); return 1 - Math.pow(1 - x, 3); };
+  function clock() { return Math.max(0, performance.now() - start) / 1000; }
 
   function drawSky(t) {
     ctx.globalCompositeOperation = 'source-over';
     ctx.fillStyle = '#04070d'; ctx.fillRect(0, 0, W, H);
     var hz = (cfg.horizon || .5) * H;
-    var g = ctx.createLinearGradient(0, hz - 260, 0, hz + 200);
-    g.addColorStop(0, 'rgba(20,40,70,0)'); g.addColorStop(.55, 'rgba(36,78,120,.32)'); g.addColorStop(.62, 'rgba(70,120,160,.22)'); g.addColorStop(1, 'rgba(4,7,13,0)');
-    ctx.fillStyle = g; ctx.fillRect(0, hz - 260, W, 460);
+    var g = ctx.createLinearGradient(0, hz - 300, 0, hz + 220);
+    g.addColorStop(0, 'rgba(20,40,70,0)'); g.addColorStop(.55, 'rgba(36,82,128,.36)'); g.addColorStop(.6, 'rgba(90,140,180,.26)'); g.addColorStop(1, 'rgba(4,7,13,0)');
+    ctx.fillStyle = g; ctx.fillRect(0, hz - 300, W, 520);
     ctx.globalCompositeOperation = 'lighter';
+    ctx.fillStyle = '#cfe3ff';
     stars.forEach(function (s) {
-      ctx.globalAlpha = .25 + .35 * (.5 + .5 * Math.sin(t * 1.3 + s.p));
-      ctx.fillStyle = '#cfe3ff'; ctx.fillRect(s.x, s.y, s.r, s.r);
+      ctx.globalAlpha = .2 + .4 * (.5 + .5 * Math.sin(t * 1.3 + s.p));
+      ctx.fillRect(s.x, s.y, s.r, s.r);
     });
     ctx.globalAlpha = 1;
   }
 
-  function drawGround(t, cx, cy) {
+  function drawGround(t, cx, cy, sc) {
     var gnd = cfg.ground; if (!gnd) return;
-    var n = gnd.rings || 42, maxR = gnd.r || 1100, flat = gnd.flat || .2;
+    var n = gnd.rings || 46, maxR = (gnd.r || 1100) * sc, flat = gnd.flat || .2, i, u, r, a;
     ctx.globalCompositeOperation = 'lighter';
-    for (var i = 0; i < n; i++) {
-      var u = ((i / n) + t * .018) % 1, r = u * maxR;
-      var a = Math.pow(1 - u, 1.6) * Math.min(1, u * 10) * (gnd.alpha || .45);
-      ctx.strokeStyle = 'rgba(150,215,170,' + a + ')'; ctx.lineWidth = 1.6;
+    for (i = 0; i < n; i++) {
+      u = ((i / n) + t * .02) % 1; r = u * maxR;
+      a = Math.pow(1 - u, 1.8) * Math.min(1, u * 12) * (gnd.alpha || .5);
+      ctx.strokeStyle = 'rgba(150,220,175,' + a + ')'; ctx.lineWidth = 1.4 + (1 - u) * 1.2;
       ctx.beginPath(); ctx.ellipse(cx, cy, r, r * flat, 0, 0, Math.PI * 2); ctx.stroke();
     }
-    var g = ctx.createRadialGradient(cx, cy, 0, cx, cy, 160);
-    g.addColorStop(0, 'rgba(200,255,200,.25)'); g.addColorStop(1, 'rgba(200,255,200,0)');
-    ctx.fillStyle = g; ctx.beginPath(); ctx.ellipse(cx, cy, 160, 160 * flat, 0, 0, Math.PI * 2); ctx.fill();
+    // 클릭할 때 바닥에서 밝은 파동이 퍼진다
+    var pt = t - pulseAt;
+    if (pt >= 0 && pt < 2.4) {
+      u = pt / 2.4; r = (1 - Math.pow(1 - u, 2)) * maxR;
+      ctx.strokeStyle = 'rgba(210,255,200,' + (1 - u) * .8 + ')'; ctx.lineWidth = 3 * (1 - u) + 1;
+      ctx.beginPath(); ctx.ellipse(cx, cy, r, r * flat, 0, 0, Math.PI * 2); ctx.stroke();
+    }
+    var g = ctx.createRadialGradient(cx, cy, 0, cx, cy, 220 * sc);
+    g.addColorStop(0, 'rgba(210,255,210,.3)'); g.addColorStop(1, 'rgba(210,255,210,0)');
+    ctx.fillStyle = g; ctx.beginPath(); ctx.ellipse(cx, cy, 220 * sc, 220 * sc * flat, 0, 0, Math.PI * 2); ctx.fill();
   }
 
-  function drawTree(t) {
-    var o = tree.o, F = 2200, rot = (o.rot || 0) + t * (o.spin == null ? .06 : o.spin);
-    var cs = Math.cos(rot), sn = Math.sin(rot);
-    var g = o.grow === false ? 99 : t * (o.speed || 1.1);
-    var scale = o.scale || 1;
+  function drawBranches(t, g, rot) {
+    var o = tree.o, cs = Math.cos(rot), sn = Math.sin(rot);
     function P(p) {
-      var x = p[0] * cs - p[2] * sn, z = p[0] * sn + p[2] * cs, s = F / (F + z) * scale;
-      return [o.x + x * s, o.y - p[1] * s, s];
+      var sway = p[1] / o.h, px = p[0] + Math.sin(t * .9 + p[1] * .004) * 5 * sway;
+      var x = px * cs - p[2] * sn, z = px * sn + p[2] * cs, s = 2200 / (2200 + z) * cam.scale;
+      return [cam.x + x * s, cam.y - p[1] * s, s];
     }
-    // 가지
     ctx.globalCompositeOperation = 'source-over'; ctx.lineCap = 'round';
     tree.segs.forEach(function (sg) {
       var k = (g - sg.t0) / (sg.t1 - sg.t0); if (k <= 0) return; k = Math.min(1, k);
       var b = [sg.a[0] + (sg.b[0] - sg.a[0]) * k, sg.a[1] + (sg.b[1] - sg.a[1]) * k, sg.a[2] + (sg.b[2] - sg.a[2]) * k];
-      var A = P(sg.a), B = P(b), w = Math.pow(tree.depthMax + 1.2 - sg.d, 1.6) * 1.5 * A[2];
-      ctx.strokeStyle = 'rgba(52,78,84,.8)'; ctx.lineWidth = w;
+      var A = P(sg.a), B = P(b), w = Math.pow(tree.depthMax + 1.3 - sg.d, 1.65) * 1.45 * A[2];
+      ctx.strokeStyle = 'rgb(40,64,72)'; ctx.lineWidth = w;
       ctx.beginPath(); ctx.moveTo(A[0], A[1]); ctx.lineTo(B[0], B[1]); ctx.stroke();
-      ctx.strokeStyle = 'rgba(160,205,190,.22)'; ctx.lineWidth = Math.max(1, w * .3);
-      ctx.beginPath(); ctx.moveTo(A[0] - w * .2, A[1]); ctx.lineTo(B[0] - w * .2, B[1]); ctx.stroke();
+      // 왼쪽 위에서 빛을 받은 듯한 테두리
+      ctx.strokeStyle = 'rgb(84,122,120)'; ctx.lineWidth = Math.max(.8, w * .28);
+      ctx.beginPath(); ctx.moveTo(A[0] - w * .25, A[1]); ctx.lineTo(B[0] - w * .25, B[1]); ctx.stroke();
     });
-    // 잎 (가산 혼합 점 구름) — 아래에 큰 빛 번짐을 깔아 부피감을 준다
-    ctx.globalCompositeOperation = 'lighter';
-    tree.glows.forEach(function (gl) {
-      var k = easeOut((g - gl.t) / 1.6); if (k <= 0) return;
-      var Q = P(gl.p), s = gl.r * 3.2 * Q[2];
-      ctx.globalAlpha = .1 * k; ctx.drawImage(HAZE[gl.c], Q[0] - s / 2, Q[1] - s / 2, s, s);
-    });
-    ctx.globalAlpha = 1;
-    Object.keys(tree.byCol).forEach(function (c) {
-      var rgb = COLORS[c].join(',');
-      tree.byCol[c].forEach(function (l) {
-        var k = easeOut((g - l.t) / 1.4); if (k <= 0) return;
-        var p = [l.f[0] + (l.p[0] - l.f[0]) * k, l.f[1] + (l.p[1] - l.f[1]) * k + Math.sin(t * 1.2 + l.ph) * 3, l.f[2] + (l.p[2] - l.f[2]) * k];
-        var Q = P(p), s = l.s * Q[2];
-        ctx.fillStyle = 'rgba(' + rgb + ',' + (l.a * k * (.65 + .35 * Math.sin(t * 2 + l.ph))) + ')';
-        ctx.fillRect(Q[0] - s / 2, Q[1] - s / 2, s, s);
-      });
-    });
-    // 반짝이
-    tree.sparks.forEach(function (sp) {
-      var k = easeOut((g - sp.t) / .8); if (k <= 0) return;
-      var Q = P(sp.p), s = (18 + 10 * Math.sin(t * 3 + sp.ph)) * Q[2];
-      ctx.globalAlpha = k * .9; ctx.drawImage(GLOW.white, Q[0] - s / 2, Q[1] - s / 2, s, s);
-    });
-    ctx.globalAlpha = 1;
-    return P([0, 0, 0]);
   }
 
-  function drawFlies(t, cx, cy) {
-    if (!tree) return;
-    var h = tree.o.h;
-    flies.forEach(function (f) {
-      var y = ((f.y + t * f.sp) % 1);
-      var x = cx + f.x * h * .7 + Math.sin(t * .7 + f.ph) * 20, yy = cy - y * h * 1.1;
-      ctx.globalAlpha = Math.sin(y * Math.PI) * .8;
-      ctx.drawImage(GLOW.yellow, x - 7, yy - 7, 14, 14);
-    });
-    ctx.globalAlpha = 1;
-  }
-
-  function frame(now) {
-    var t = Math.max(0, now - start) / 1000;
+  function frame() {
+    var t = clock(), o = tree && tree.o;
+    // 카메라를 목표로 부드럽게
+    var tg = camTarget(), e = .035;
+    if (tree) {
+      cam.x += ((tg.x == null ? o.x : tg.x) - cam.x) * e;
+      cam.y += ((tg.y == null ? o.y : tg.y) - cam.y) * e;
+      cam.scale += ((tg.scale == null ? (o.scale || 1) : tg.scale) - cam.scale) * e;
+      cam.focus += ((tg.focus == null ? 0 : tg.focus) - cam.focus) * e;
+    }
     drawSky(t);
-    var base = tree ? [tree.o.x, tree.o.y] : [W / 2, H * .85];
-    drawGround(t, base[0], base[1]);
-    if (tree) drawTree(t);
-    drawFlies(t, base[0], base[1]);
-    if (window.onFrame) window.onFrame(t, ctx);
+    drawGround(t, cam.x, cam.y, cam.scale);
+    var pulse = Math.max(0, 1 - (t - pulseAt) / 1.2);
+    if (tree) {
+      var g = o.grow === false ? 99 : t * (o.speed || 1);
+      var rot = (o.rot || 0) + t * (o.spin == null ? .06 : o.spin) + Math.sin(t * .23) * .08;
+      drawBranches(t, g, rot);
+      if (gl && count) {
+        gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT);
+        gl.uniform1f(U.uT, t); gl.uniform1f(U.uG, g); gl.uniform1f(U.uRot, rot); gl.uniform1f(U.uScale, cam.scale);
+        gl.uniform1f(U.uH, o.h); gl.uniform1f(U.uFocus, cam.focus); gl.uniform1f(U.uPulse, pulse); gl.uniform2f(U.uO, cam.x, cam.y);
+        gl.drawArrays(gl.POINTS, 0, count);
+      }
+    }
     requestAnimationFrame(frame);
   }
   requestAnimationFrame(frame);
