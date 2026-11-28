@@ -1,0 +1,16 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>페이지 없음</title>
+<script>
+  // HTML Slide 애드인 안에서 페이지 스크립트가 다른 파일로 이동하면 여기로 온다.
+  // 애드인(부모 창)에게 가려던 주소를 알려 주면, 애드인이 PPT 안에 저장된 그 페이지를 띄운다.
+  if (window.parent !== window) window.parent.postMessage({ hs: 'v404', url: location.href }, '*');
+</script>
+<style>body{margin:0;height:100vh;display:grid;place-items:center;font:15px -apple-system,"Segoe UI",sans-serif;color:#555;background:#fff}</style>
+</head>
+<body>
+  <p>페이지를 찾을 수 없습니다.</p>
+</body>
+</html>
