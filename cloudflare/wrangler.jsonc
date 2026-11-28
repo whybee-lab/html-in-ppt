@@ -1,0 +1,7 @@
+{
+  // HTML Slide PowerPoint 애드인 정적 호스팅 (회사 PC에서 github.io가 막혀 있어 별도 운영). 업무일지 Worker와 무관.
+  "name": "html-slide",
+  "compatibility_date": "2026-11-01",
+  "assets": { "directory": "./public", "not_found_handling": "404-page", "html_handling": "none" },
+  "workers_dev": true
+}

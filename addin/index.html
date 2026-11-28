@@ -19,6 +19,7 @@
   body:hover #bar { opacity: 1; }
   body.show #bar { display: none; }
   #bar [hidden] { display: none; }
+  #info { align-self: center; color: #ddd; font-size: 11px; padding: 0 4px; white-space: nowrap; }
   button, select, input { font: inherit; font-size: 12px; padding: 4px 10px; border-radius: 6px; border: 1px solid #888; background: #fff; }
   button, select { cursor: pointer; }
   #empty button { font-size: 14px; padding: 8px 16px; background: #2f6fed; color: #fff; border: 0; }
@@ -56,7 +57,9 @@
     <option value="1280x720">1280×720</option>
     <option value="fit">창 크기에 맞춤</option>
   </select>
+  <button id="export" title="이 페이지를 HTML 파일로 내려받기">내보내기</button>
   <button id="clear">지우기</button>
+  <span id="info"></span>
 </div>
 <div id="msg"></div>
 <input id="file" type="file" accept=".html,.htm,text/html,image/*,.css,.js,.svg,.json,.woff,.woff2,.ttf,.otf" multiple hidden>
@@ -66,6 +69,7 @@
   'use strict';
   // 저장 형식 v2: 페이지·그림·CSS를 한 묶음으로 만들어 gzip 압축 → base64 → 여러 설정 칸에 나눠 저장한다.
   // 예전 형식(설정 'html'에 HTML 원문)도 그대로 읽는다.
+  var VERSION = 'v1.01';
   var CHUNK = 500000;          // 설정 한 칸에 넣는 글자 수
   var SHRINK_OVER = 150000;    // 저장이 실패하면 이보다 큰 그림(data URI 글자 수)을 줄여 다시 시도
   var ADDIN = new URL('./', location.href).href;
@@ -135,14 +139,17 @@
     if (meta && meta.v === 2) {
       var parts = [];
       for (var i = 0; i < meta.n; i++) parts.push(store.get('c' + i) || '');
+      stored = meta.len || parts.join('').length;
       return decode(meta.enc, parts.join(''));
     }
     var deck = store.get('deck'); // 78241fd 판 형식: 'z:'+gzip base64 또는 'j:'+JSON, { start, files }
     if (deck) {
+      stored = deck.length;
       var d = deck.slice(0, 2) === 'j:' ? Promise.resolve(JSON.parse(deck.slice(2))) : decode('gz', deck.slice(2));
       return d.then(function (o) { return { start: o.start, pages: o.files }; });
     }
     var html = store.get('html'); // 예전 형식
+    if (html) stored = html.length;
     if (html) return Promise.resolve({ start: 'index.html', pages: { 'index.html': html } });
     return Promise.resolve(null);
   }
@@ -402,6 +409,15 @@
         if (/^([a-z][a-z0-9+.\-]*:|\/\/)/i.test(h)) { go({ hs: 'open', url: a.href || h }); return; }
         go({ hs: 'nav', from: CUR, href: h });
       }
+      // 슬라이드 쇼에서 HTML 안을 클릭한 뒤에도 → · Space · PageDown 으로 다음 슬라이드로 넘어가게 부모에 알린다
+      function editable(t) { return t && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName)); }
+      function onKey(e) {
+        if (e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey || editable(e.target)) return;
+        var dir = { ArrowRight: 1, PageDown: 1, ArrowLeft: -1, PageUp: -1 }[e.key];
+        var scrollable = document.documentElement.scrollHeight > innerHeight + 2;
+        if (!dir && !scrollable) dir = { ' ': e.shiftKey ? -1 : 1, ArrowDown: 1, ArrowUp: -1 }[e.key];
+        if (dir) go({ hs: 'key', dir: dir });
+      }
       function onSubmit(e) {
         if (e.defaultPrevented) return;
         var act = (e.target.getAttribute('action') || '').trim();
@@ -412,6 +428,7 @@
         // 페이지 스크립트가 먼저 처리하도록 가장 나중에 등록한다
         window.addEventListener('click', onClick);
         window.addEventListener('submit', onSubmit);
+        window.addEventListener('keydown', onKey);
         if (HASH) scrollToId(HASH.slice(1));
       });
     }.toString() + ')(' + JSON.stringify(path) + ',' + JSON.stringify(hash || '') + ');';
@@ -447,6 +464,33 @@
     if (!pageSel.hidden) pageSel.value = path;
   }
 
+  function slide(dir) {
+    if (!document.body.classList.contains('show') || !window.Office || !Office.context || !Office.context.document) return;
+    try {
+      Office.context.document.goToByIdAsync(dir > 0 ? Office.Index.Next : Office.Index.Previous, Office.GoToType.Index, function () {});
+    } catch (e) {}
+  }
+
+  var stored = 0; // 저장된 글자 수(압축 후)
+  function showInfo() {
+    var t = VERSION;
+    if (store && store.get('url')) t += ' · 주소';
+    else if (pkg) t += ' · ' + mb(stored) + ' · ' + Object.keys(pkg.pages).length + '쪽';
+    $('info').textContent = t;
+    $('export').hidden = !pkg;
+  }
+
+  function exportPage() {
+    if (!pkg || !cur) return;
+    var name = cur.split('/').pop() || 'page.html';
+    var a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([pkg.pages[cur]], { type: 'text/html' }));
+    a.download = name;
+    document.body.appendChild(a); a.click();
+    setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 60000);
+    toast('"' + name + '" 를 내려받았습니다(그림·CSS가 안에 들어간 한 파일).');
+  }
+
   function fillPages() {
     var keys = pkg ? Object.keys(pkg.pages).sort() : [];
     pageSel.innerHTML = '';
@@ -464,7 +508,7 @@
       view.removeAttribute('srcdoc');
       view.src = url;
       view.style.display = 'block'; empty.style.display = 'none';
-      layout();
+      layout(); showInfo();
       return Promise.resolve();
     }
     return readPkg().then(function (p) {
@@ -477,7 +521,7 @@
         view.removeAttribute('srcdoc'); view.removeAttribute('src');
         view.style.display = 'none'; empty.style.display = 'flex';
       }
-      layout();
+      layout(); showInfo();
     }, function (e) { toast('저장된 HTML을 읽지 못했습니다: ' + (e && e.message), true); });
   }
 
@@ -559,6 +603,7 @@
   addEventListener('message', function (e) {
     var d = e.data;
     if (!d || typeof d !== 'object' || !d.hs) return;
+    if (d.hs === 'key') { if (e.source === view.contentWindow) slide(d.dir); return; }
     if (d.hs === 'open') {
       if (e.source !== view.contentWindow) return;
       if (/^(https?|mailto|tel):/i.test(d.url)) openExternal(d.url);
@@ -593,6 +638,13 @@
   };
   $('urlIn').onkeydown = function (e) { if (e.key === 'Enter') $('urlGo').click(); };
   $('clear').onclick = function () { clearAll().then(render); };
+  $('export').onclick = exportPage;
+  // 애드인 바깥 틀에 포커스가 있을 때도 같은 키로 슬라이드를 넘긴다
+  addEventListener('keydown', function (e) {
+    if (e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey || /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)) return;
+    var dir = { ArrowRight: 1, PageDown: 1, ' ': e.shiftKey ? -1 : 1, ArrowDown: 1, ArrowLeft: -1, PageUp: -1, ArrowUp: -1 }[e.key];
+    if (dir) slide(dir);
+  });
   backBtn.onclick = function () { if (hist.length) { var p = hist.pop(); showPage(p, '', false); } };
   pageSel.onchange = function () { hist = []; showPage(pageSel.value, '', false); store.put('start', pageSel.value); store.save(); };
   sizeSel.onchange = function () { store.put('size', sizeSel.value); store.save().then(layout); };
