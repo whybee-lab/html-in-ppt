@@ -6,7 +6,8 @@
 <style>
 /* @font */
 <!-- include:common.css -->
-.stage { background: radial-gradient(120% 90% at 70% 100%, #10306b 0%, #071533 45%, #030816 100%); }
+.stage { background: #071533; }
+.shade { position: absolute; inset: 0; pointer-events: none; background: linear-gradient(90deg, rgba(3,9,26,.82) 0, rgba(3,9,26,.55) 36%, rgba(3,9,26,0) 60%), linear-gradient(0deg, rgba(3,9,26,.5) 0, rgba(3,9,26,0) 22%); }
 #tower { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; }
 #fx { display: none; }
 .cap { position: absolute; left: 140px; top: 330px; width: 900px; }
@@ -28,9 +29,10 @@
 <div class="stage">
   <canvas id="fx"></canvas>
   <canvas id="tower"></canvas>
+  <div class="shade"></div>
   <div class="brand" data-step="0"><span class="logo">Hanmi</span>한미약품</div>
 
-  <div class="cap" data-step="0" data-until="0" style="--d:.4s"><div class="k">HANMI TOWER</div><h1 class="split" data-step="0" style="--d:.5s">빛의 입자로<br><span class="red">한미</span>를 짓다</h1><p>본사 타워를 코드로 모델링한 3D 장면입니다</p></div>
+  <div class="cap" data-step="0" data-until="0" style="--d:.4s"><div class="k">HANMI TOWER</div><h1 class="split" data-step="0" style="--d:.5s">빛의 입자로<br><span class="red">한미</span>를 짓다</h1><p>송파 본사 타워를 실제 비율로 모델링한 3D 장면입니다</p></div>
   <div class="cap" data-step="1" data-until="1"><div class="k">처방 시장의 신뢰</div><h1><span class="num" data-count="9">0</span>년 연속<br><span class="red">원외처방 1위</span></h1><p>2018년부터, 올해도 유력</p></div>
   <div class="cap" data-step="2" data-until="2"><div class="k">R&amp;D 파이프라인</div><h1><span class="num">30</span><span class="red">+</span><br>혁신신약 과제</h1><p>비만·대사, 희귀질환, 항암</p></div>
   <div class="cap" data-step="3" data-until="3"><div class="k">비만·대사 혁신</div><h1>국산 첫<br><span class="red">GLP-1 비만약</span></h1><p>에페, 2026년 10월 식약처 허가</p></div>
@@ -41,13 +43,14 @@
 <script>window.FX = { steps: 5 };</script>
 <!-- core -->
 <script>
-// 한미타워 3D: 층마다 따로 움직이는 유리 타워 + 같은 모양을 이루는 빛 입자
+// 한미타워 3D: 실제 본사(송파 한미타워) 비율로 만든 유리 타워 + 같은 모양을 이루는 빛 입자
+// 넓은 면(로고 면) 1 : 좁은 면 .6 : 높이 3.25, 층마다 흰 수평 띠, 꼭대기 왼쪽에 로고와 입체 글자
 (function () {
-  var cv = document.getElementById('tower'), gl = cv.getContext('webgl', { antialias: true, alpha: true, premultipliedAlpha: false });
+  var cv = document.getElementById('tower'), gl = cv.getContext('webgl', { antialias: true, alpha: false });
   if (!gl) return;
-  var N = 28, FH = .12, W = 1.06, D = .8, H = N * FH;
+  var DER = gl.getExtension('OES_standard_derivatives');
+  var N = 36, FH = .09, W = 1, D = .6, C = .018, H = N * FH;
 
-  // ---- 해상도: 무대 배율 × 화면 배율 (최대 2.5배)
   function res() { var k = Math.min(innerWidth / 1920, innerHeight / 1080), r = Math.min(2.5, Math.max(1, k * (devicePixelRatio || 1)));
     cv.width = Math.round(1920 * r); cv.height = Math.round(1080 * r); gl.viewport(0, 0, cv.width, cv.height); Tw.r = r; }
   var Tw = {}; addEventListener('resize', res); res();
@@ -57,127 +60,190 @@
     if (!gl.getProgramParameter(p, gl.LINK_STATUS)) throw new Error(gl.getProgramInfoLog(p)); return p; }
   function buf(data, idx) { var b = gl.createBuffer(), t = idx ? gl.ELEMENT_ARRAY_BUFFER : gl.ARRAY_BUFFER; gl.bindBuffer(t, b); gl.bufferData(t, data, gl.STATIC_DRAW); return b; }
 
-  // 층을 옮기는 공통 함수 (유리와 입자가 같은 모양으로 움직이도록)
   var MOVE = [
     'uniform float uSpread, uTwist, uN, uFH;',
     'vec3 moveFloor(vec3 p, float f){',
     '  float a = uTwist * f / uN * 2.4 + uSpread * sin(f * 1.7) * .22;',
     '  float c = cos(a), s = sin(a);',
     '  p.xz = mat2(c, -s, s, c) * p.xz;',
-    '  p.y += uSpread * f * .055;',
+    '  p.y += uSpread * f * .05;',
     '  return p; }',
     'vec3 moveNrm(vec3 n, float f){ float a = uTwist * f / uN * 2.4 + uSpread * sin(f * 1.7) * .22; float c = cos(a), s = sin(a); n.xz = mat2(c, -s, s, c) * n.xz; return n; }'].join('\n');
 
-  // ---- 유리 타워 (층마다 상자 하나)
-  var pos = [], nrm = [], flo = [], uv = [], face = [], idx = [];
-  var faces = [ // [법선, u축, 원점 모서리, 폭]
-    [[0, 0, 1], [1, 0, 0], [-W / 2, D / 2], W], [[1, 0, 0], [0, 0, -1], [W / 2, D / 2], D],
-    [[0, 0, -1], [-1, 0, 0], [W / 2, -D / 2], W], [[-1, 0, 0], [0, 0, 1], [-W / 2, -D / 2], D]];
-  for (var f = 0; f < N; f++) {
-    faces.forEach(function (F, k) {
-      var b = pos.length / 3;
-      [[0, 0], [1, 0], [1, 1], [0, 1]].forEach(function (q) {
-        pos.push(F[2][0] + F[1][0] * F[3] * q[0], q[1] * FH, F[2][1] + F[1][2] * F[3] * q[0]);
-        nrm.push.apply(nrm, F[0]); flo.push(f); uv.push(q[0], q[1]); face.push(k);
-      });
-      idx.push(b, b + 1, b + 2, b, b + 2, b + 3);
-    });
-    [[1, 0], [-1, 0]].forEach(function (tb) { // 바닥·천장 슬래브 (층이 벌어질 때 보인다)
-      var y = tb[0] > 0 ? FH : 0, b = pos.length / 3;
-      [[-1, -1], [1, -1], [1, 1], [-1, 1]].forEach(function (q) { pos.push(q[0] * W / 2, y, q[1] * D / 2 * tb[0]); nrm.push(0, tb[0], 0); flo.push(f); uv.push(0, 0); face.push(4); });
-      idx.push(b, b + 1, b + 2, b, b + 2, b + 3);
-    });
-  }
-  var meshP = prog([
-    'precision highp float;', MOVE,
-    'attribute vec3 aPos, aNrm; attribute float aFloor, aFace; attribute vec2 aUV;',
-    'uniform mat4 uVP; uniform float uShift;',
-    'varying vec3 vW, vN; varying vec2 vUV; varying float vFloor, vFace, vH; varying vec2 vF;',
-    'void main(){',
-    '  vec3 p = moveFloor(aPos + vec3(0., aFloor * uFH, 0.), aFloor);',
-    '  vW = p; vN = moveNrm(aNrm, aFloor); vUV = aUV; vFloor = aFloor; vFace = aFace; vH = aFloor * uFH + aPos.y; vF = aPos.xz;',
-    '  gl_Position = uVP * vec4(p, 1.); gl_Position.x += uShift * gl_Position.w; }'].join('\n'), [
-    'precision highp float;',
-    'uniform vec3 uCam, uSun; uniform float uT, uRise, uH, uN, uFH, uLogoA; uniform sampler2D uLogo;',
-    'varying vec3 vW, vN; varying vec2 vUV; varying float vFloor, vFace, vH; varying vec2 vF;',
+  // 하늘·도시·땅 (배경과 유리 반사가 같은 세상을 쓴다)
+  var ENV = [
+    'uniform float uDay, uT; uniform vec3 uSun;',
     'float h1(float n){ return fract(sin(n) * 43758.5453); }',
     'float h2(vec2 p){ return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }',
     'float ns(vec2 p){ vec2 i = floor(p), f = fract(p); f = f * f * (3. - 2. * f); return mix(mix(h2(i), h2(i + vec2(1, 0)), f.x), mix(h2(i + vec2(0, 1)), h2(i + vec2(1, 1)), f.x), f.y); }',
     'float fbm(vec2 p){ float v = 0., a = .5; for (int k = 0; k < 5; k++) { v += a * ns(p); p *= 2.03; a *= .5; } return v; }',
-    'vec3 sky(vec3 d){',
-    '  float t = clamp(d.y * .5 + .5, 0., 1.);',
-    '  vec3 c = mix(vec3(.62, .74, .9), vec3(.1, .3, .68), pow(t, .55));',
-    '  vec2 p = d.xz / (abs(d.y) + .22) * .9 + vec2(uT * .012, 0.);',
-    '  float cl = fbm(p * 1.6);',
-    '  c = mix(c, vec3(.97, .98, 1.), smoothstep(.5, .82, cl) * smoothstep(-.02, .25, d.y));',
-    '  float city = step(d.y, .04 + .06 * ns(vec2(atan(d.z, d.x) * 14., 0.)));',
-    '  c = mix(c, vec3(.06, .1, .18) + .05 * h2(floor(d.xz * 80.)), city * smoothstep(.12, -.05, d.y));',
-    '  c += vec3(1., .9, .75) * pow(max(dot(d, uSun), 0.), 180.) * 2.;',
-    '  return c; }',
+    'vec3 sunCol(){ return mix(vec3(1., .55, .3), vec3(1., .96, .88), uDay); }',
+    'vec3 skyCol(vec3 d){',
+    '  float y = max(d.y, 0.);',
+    '  vec3 zen = mix(vec3(.02, .035, .11), vec3(.09, .3, .72), uDay);',
+    '  vec3 hor = mix(vec3(.55, .3, .3), vec3(.66, .8, .95), uDay);',
+    '  vec3 c = mix(hor, zen, pow(y, mix(.35, .5, uDay)));',
+    '  float sd = max(dot(d, uSun), 0.);',
+    '  c += sunCol() * (pow(sd, 8.) * mix(.3, .18, uDay) + pow(sd, 1500.) * 3.);',
+    '  vec2 p = d.xz / (y + .1) * .55 + vec2(uT * .008, 0.);',
+    '  float cl = smoothstep(.5, .85, fbm(p * 1.2)) * smoothstep(.0, .18, y);',
+    '  vec3 cc = mix(vec3(.28, .2, .3) + vec3(.6, .3, .15) * pow(sd, 3.), vec3(.97, .98, 1.) - .12 * fbm(p * 3.), uDay);',
+    '  c = mix(c, cc, cl * .9);',
+    '  float st = step(.997, h2(floor(d.xz / (y + .3) * 220.))) * (1. - uDay) * smoothstep(.1, .4, y);',
+    '  return c + st * .8; }',
+    'vec3 env(vec3 d, float k){',
+    '  vec3 c = skyCol(d);',
+    '  float az = atan(d.z, d.x) * 22., cell = floor(az);',
+    '  float hb = (.008 + .045 * pow(h1(cell * 1.31), 2.) + .015 * h1(cell * .71 + 3.)) * k;',
+    '  if (d.y < hb) {',
+    '    vec3 b = mix(vec3(.025, .03, .06), vec3(.3, .36, .46), uDay) * (.7 + .3 * h1(cell));',
+    '    vec2 g = vec2(az * 5., d.y * 300. / k), w = fract(g);',
+    '    float win = step(.3, w.x) * step(.4, w.y), lit = step(.5, h2(floor(g)));',
+    '    b += win * lit * vec3(1., .78, .45) * .5 * (1. - uDay);',
+    '    b *= 1. - .25 * uDay * step(.5, fract(az * 2.5)) * h1(cell + 9.);',
+    '    c = mix(b, skyCol(vec3(d.x, .02, d.z)), mix(.35, .5, uDay));',
+    '  }',
+    '  if (d.y < 0.) c = mix(mix(vec3(.015, .02, .035), vec3(.2, .22, .25), uDay), c, exp(d.y * 25.) * .5);',
+    '  return c; }'].join('\n');
+
+  // ---- 배경: 화면 전체에 하늘·도시·광장 (타워 그림자 포함)
+  var bgP = prog([
+    'attribute vec2 aQ; varying vec2 vQ; void main(){ vQ = aQ; gl_Position = vec4(aQ, .999, 1.); }'].join('\n'), [
+    'precision highp float;', ENV,
+    'uniform vec3 uEye, uF, uRt, uUp; uniform float uTx, uTy, uShift, uW, uD, uHs;',
+    'varying vec2 vQ;',
+    'float boxHit(vec3 o, vec3 d){',
+    '  vec3 lo = vec3(-uW * .5, 0., -uD * .5), hi = vec3(uW * .5, uHs, uD * .5);',
+    '  vec3 a = (lo - o) / d, b = (hi - o) / d, mn = min(a, b), mx = max(a, b);',
+    '  float t0 = max(max(mn.x, mn.y), mn.z), t1 = min(min(mx.x, mx.y), mx.z);',
+    '  return step(max(t0, 0.), t1); }',
+    'void main(){',
+    '  vec3 d = normalize(uF + (vQ.x - uShift) * uTx * uRt + vQ.y * uTy * uUp);',
+    '  vec3 col;',
+    '  if (d.y < -.001) {',
+    '    float t = -uEye.y / d.y; vec3 p = uEye + d * t; vec2 g = p.xz;',
+    '    vec3 base = mix(vec3(.02, .025, .04), vec3(.42, .43, .45), uDay) * (.88 + .12 * h2(floor(g * 3.)));',
+    '    vec2 f = abs(fract(g * 3.) - .5); base *= 1. - .18 * step(.47, max(f.x, f.y));',
+    '    base = mix(base, base * .55, smoothstep(2.3, 2.35, p.z) * (1. - smoothstep(4., 4.05, p.z)));',
+    '    float shd = uHs > .01 ? boxHit(p + vec3(0., .001, 0.), uSun) : 0.;',
+    '    base *= mix(1., .42, shd * uDay);',
+    '    vec2 q = max(abs(g) - vec2(uW, uD) * .5, 0.); float dd = length(q);',
+    '    base *= mix(1., .45 + .55 * smoothstep(0., .4, dd), step(.01, uHs));',
+    '    base += vec3(.2, .4, 1.) * .25 * exp(-dd * 2.) * (1. - uDay) * step(.01, uHs);',
+    '    col = mix(base, env(vec3(d.x, .0, d.z), 1.), 1. - exp(-t * .045));',
+    '  } else col = env(d, 1.);',
+    '  gl_FragColor = vec4(col, 1.); }'].join('\n'));
+  var bgB = { aQ: [buf(new Float32Array([-1, -1, 3, -1, -1, 3])), 2] };
+
+  // ---- 유리 타워: 층마다 모서리를 살짝 깎은 팔각 슬래브
+  var O = [[-W / 2 + C, D / 2], [W / 2 - C, D / 2], [W / 2, D / 2 - C], [W / 2, -D / 2 + C], [W / 2 - C, -D / 2], [-W / 2 + C, -D / 2], [-W / 2, -D / 2 + C], [-W / 2, D / 2 - C]];
+  var pos = [], nrm = [], flo = [], uu = [], face = [], idx = [], per = 0;
+  var E = O.map(function (a, k) { var b = O[(k + 1) % 8], dx = b[0] - a[0], dz = b[1] - a[1], l = Math.hypot(dx, dz), n = [dz / l, 0, -dx / l];
+    var mx = (a[0] + b[0]) / 2, mz = (a[1] + b[1]) / 2; if (n[0] * mx + n[2] * mz < 0) n = [-n[0], 0, -n[2]];
+    var e = { a: a, b: b, n: n, u0: per, l: l }; per += l; return e; });
+  for (var f = 0; f < N; f++) {
+    E.forEach(function (e, k) {
+      var b0 = pos.length / 3;
+      [[0, 0], [1, 0], [1, 1], [0, 1]].forEach(function (q) {
+        pos.push(e.a[0] + (e.b[0] - e.a[0]) * q[0], q[1] * FH, e.a[1] + (e.b[1] - e.a[1]) * q[0]);
+        nrm.push.apply(nrm, e.n); flo.push(f); uu.push(e.u0 + e.l * q[0]); face.push(k);
+      });
+      idx.push(b0, b0 + 1, b0 + 2, b0, b0 + 2, b0 + 3);
+    });
+    [0, FH].forEach(function (y) { var b0 = pos.length / 3;
+      O.forEach(function (p) { pos.push(p[0], y, p[1]); nrm.push(0, y ? 1 : -1, 0); flo.push(f); uu.push(0); face.push(8); });
+      for (var k = 1; k < 7; k++) idx.push(b0, b0 + k, b0 + k + 1); });
+  }
+  var meshP = prog([
+    'precision highp float;', MOVE,
+    'attribute vec3 aPos, aNrm; attribute float aFloor, aFace, aU;',
+    'uniform mat4 uVP; uniform float uShift;',
+    'varying vec3 vW, vN; varying float vFloor, vFace, vH, vU; varying vec2 vF;',
+    'void main(){',
+    '  vec3 p = moveFloor(aPos + vec3(0., aFloor * uFH, 0.), aFloor);',
+    '  vW = p; vN = moveNrm(aNrm, aFloor); vU = aU; vFloor = aFloor; vFace = aFace; vH = aFloor * uFH + aPos.y; vF = aPos.xz;',
+    '  gl_Position = uVP * vec4(p, 1.); gl_Position.x += uShift * gl_Position.w; }'].join('\n'), [
+    DER ? '#extension GL_OES_standard_derivatives : enable' : '',
+    'precision highp float;', ENV,
+    'uniform vec3 uCam; uniform float uRise, uH, uFH, uLogoA; uniform sampler2D uLogo;',
+    'varying vec3 vW, vN; varying float vFloor, vFace, vH, vU; varying vec2 vF;',
+    'float aa(float x, float w){ ' + (DER ? 'float fw = fwidth(x);' : 'float fw = .02;') + ' float d = min(fract(x), 1. - fract(x)); return 1. - smoothstep(w - fw, w + fw, d); }',
     'void main(){',
     '  if (vH > uRise * uH) discard;',
-    '  vec3 N = normalize(vN), V = normalize(uCam - vW);',
-    '  vec3 col;',
-    '  if (vFace > 3.5) { col = vec3(.55, .6, .68) * (.55 + .45 * abs(N.y)); }',
+    '  vec3 N = normalize(vN), V = normalize(uCam - vW), col;',
+    '  if (vFace > 7.5) { col = mix(vec3(.04, .05, .07), vec3(.5, .53, .58), uDay) * (.5 + .5 * abs(N.y)); }',
     '  else {',
-    '    float fc = floor(vFace + .5), cols = (fc == 1. || fc == 3.) ? 7. : 10.;',
-    '    float pn = floor(vUV.x * cols);',
-    '    vec3 Np = normalize(N + vec3(h1(pn * 7.1 + vFloor * 13.3) - .5, h1(pn + vFloor * 3.7) - .5, 0.) * .02);',
-    '    vec3 R = reflect(-V, Np);',
-    '    vec3 refl = sky(R);',
-    '    float fr = .2 + .8 * pow(1. - max(dot(N, V), 0.), 4.);',
-    '    vec3 glass = vec3(.03, .2, .52) * (.75 + .35 * vH / uH) + vec3(.0, .02, .06) * h1(pn + vFloor * 5.);',
-    '    col = mix(glass, refl * vec3(.7, .86, 1.1), .5 + .45 * fr);',
-    '    float band = 1. - smoothstep(.07, .09, vUV.y);',
-    '    col = mix(col, vec3(.82, .88, .95) * (.55 + .45 * refl.b), band * .9);',
-    '    float m = 1. - smoothstep(.0, .035, abs(fract(vUV.x * cols) - .5) - .465);',
-    '    col = mix(col, vec3(.5, .62, .78), m * .18);',
-    '    col += vec3(1., .95, .85) * pow(max(dot(R, uSun), 0.), 400.) * 3.;',
-    '    if (fc == 0.) {',
-    '      vec2 q = vec2((vF.x + .5) / 1., (uH - .08 - vH) / .33);',
-    '      if (q.x > 0. && q.x < 1. && q.y > 0. && q.y < 1.) { vec4 L = texture2D(uLogo, q); col = mix(col, L.rgb, L.a * uLogoA); }',
+    '    float row = floor(vH / uFH), lp = fract(vH / uFH), pn = floor(vU / .1);',
+    '    vec2 id = vec2(pn, row);',
+    '    vec3 T = normalize(cross(vec3(0., 1., 0.), N));',
+    '    vec3 Np = normalize(N + T * ((h2(id) - .5) * .025 + (fract(vU / .1) - .5) * .012) + vec3(0., 1., 0.) * ((h2(id + 7.) - .5) * .02 + (lp - .5) * .03));',
+    '    vec3 R = reflect(-V, Np), refl = env(R, 2.6);',
+    '    float F = .3 + .7 * pow(1. - max(dot(Np, V), 0.), 5.);',
+    '    float hh = vH / uH;',
+    '    vec3 body = mix(vec3(.01, .05, .16), vec3(.06, .25, .56), uDay) * (.8 + .35 * hh);',
+    '    float lit = step(.6, h2(vec2(floor(vU / .2) + vFace * 17., row))) * (1. - uDay);',
+    '    body += lit * vec3(1., .85, .6) * (.25 + .25 * h2(id + 3.));',
+    '    col = mix(body, refl * vec3(.46, .68, .98), .42 + .5 * F);',
+    '    col += sunCol() * pow(max(dot(R, uSun), 0.), 300.) * 2.;',
+    '    float band = aa(vH / uFH, .045);',
+    '    vec3 metal = mix(vec3(.25, .27, .32), vec3(.86, .9, .95), uDay) * (.7 + .3 * max(dot(N, uSun), 0.)) + env(reflect(-V, N), 1.) * .15;',
+    '    col = mix(col, metal, band);',
+    '    col = mix(col, metal * .7, aa(vU / .1, .03) * .22);',
+    '    if (vFace < .5) {',
+    '      vec2 q = vec2((vF.x + .48) / .96, (uH - .015 - vH) / .24);',
+    '      if (q.x > 0. && q.x < 1. && q.y > 0. && q.y < 1.) { vec4 L = texture2D(uLogo, q);',
+    '        col = mix(col, L.rgb * mix(1.35, 1., uDay), L.a * uLogoA); }',
     '    }',
     '  }',
     '  float edge = exp(-abs(vH - uRise * uH) * 60.) * step(uRise, .999);',
     '  col += vec3(.45, .75, 1.) * edge * 2.5;',
     '  gl_FragColor = vec4(col, 1.); }'].join('\n'));
-  var mB = { aPos: [buf(new Float32Array(pos)), 3], aNrm: [buf(new Float32Array(nrm)), 3], aFloor: [buf(new Float32Array(flo)), 1], aFace: [buf(new Float32Array(face)), 1], aUV: [buf(new Float32Array(uv)), 2] };
+  var mB = { aPos: [buf(new Float32Array(pos)), 3], aNrm: [buf(new Float32Array(nrm)), 3], aFloor: [buf(new Float32Array(flo)), 1], aFace: [buf(new Float32Array(face)), 1], aU: [buf(new Float32Array(uu)), 1] };
   var mIdx = buf(new Uint16Array(idx), true), mCount = idx.length;
 
-  // ---- 로고 텍스처 (글꼴을 받은 뒤 고해상도로 그린다)
+  // ---- 로고: 흰 테 빨간 타원 + 회색 옆면이 보이는 입체 글자 (4096×1024 = 폭 .96, 높이 .24)
   var tex = gl.createTexture(), logoReady = 0;
   function drawLogo() {
-    var c = document.createElement('canvas'); c.width = 2048; c.height = 668; var g = c.getContext('2d');
-    g.fillStyle = '#d7101c'; g.beginPath(); g.ellipse(330, 334, 300, 140, 0, 0, Math.PI * 2); g.fill();
-    g.lineWidth = 22; g.strokeStyle = '#fff'; g.stroke();
-    g.fillStyle = '#fff'; g.textAlign = 'center'; g.textBaseline = 'middle';
-    g.font = 'italic 800 150px A2Z, sans-serif'; g.fillText('Hanmi', 330, 340);
-    g.textAlign = 'left'; g.font = '800 300px A2Z, sans-serif'; g.fillText('한미약품', 700, 350);
+    var c = document.createElement('canvas'); c.width = 4096; c.height = 1024; var g = c.getContext('2d');
+    var ox = 620, oy = 360, rx = 560, ry = 290;
+    g.save(); g.shadowColor = 'rgba(0,0,0,.45)'; g.shadowBlur = 40; g.shadowOffsetX = 18; g.shadowOffsetY = 26;
+    g.fillStyle = '#fff'; g.beginPath(); g.ellipse(ox, oy, rx, ry, 0, 0, Math.PI * 2); g.fill(); g.restore();
+    var gr = g.createLinearGradient(0, oy - ry, 0, oy + ry); gr.addColorStop(0, '#f2343f'); gr.addColorStop(.55, '#d8121e'); gr.addColorStop(1, '#a80b15');
+    g.fillStyle = gr; g.beginPath(); g.ellipse(ox, oy, rx - 34, ry - 34, 0, 0, Math.PI * 2); g.fill();
+    g.fillStyle = 'rgba(255,255,255,.18)'; g.beginPath(); g.ellipse(ox - 40, oy - 120, rx - 160, ry - 200, -.08, 0, Math.PI * 2); g.fill();
+    g.fillStyle = '#fff'; g.textAlign = 'center'; g.textBaseline = 'middle'; g.font = 'italic 800 250px A2Z, sans-serif'; g.fillText('Hanmi', ox, oy + 14);
+    var tx = 1330, ty = 560, fs = 520; g.font = '800 ' + fs + 'px A2Z, sans-serif';
+    var w = g.measureText('한미약품').width; fs = Math.min(560, fs * 2300 / w); g.font = '800 ' + fs + 'px A2Z, sans-serif';
+    g.textAlign = 'left';
+    for (var i = 22; i > 0; i--) { var v = 70 + i * 2.5 | 0; g.fillStyle = 'rgb(' + v + ',' + (v + 4) + ',' + (v + 10) + ')'; g.fillText('한미약품', tx + i * .9, ty + i * 1.3); }
+    var gw = g.createLinearGradient(0, ty - fs / 2, 0, ty + fs / 2); gw.addColorStop(0, '#ffffff'); gw.addColorStop(1, '#dde3ea');
+    g.fillStyle = gw; g.fillText('한미약품', tx, ty);
     gl.bindTexture(gl.TEXTURE_2D, tex); gl.pixelStorei(gl.UNPACK_FLIP_Y_WEBGL, false);
-    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, c);
-    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
+    gl.texImage2D(gl.TEXTURE_2D, 0, gl.RGBA, gl.RGBA, gl.UNSIGNED_BYTE, c); gl.generateMipmap(gl.TEXTURE_2D);
+    gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MIN_FILTER, gl.LINEAR_MIPMAP_LINEAR); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_MAG_FILTER, gl.LINEAR);
     gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_S, gl.CLAMP_TO_EDGE); gl.texParameteri(gl.TEXTURE_2D, gl.TEXTURE_WRAP_T, gl.CLAMP_TO_EDGE);
+    var an = gl.getExtension('EXT_texture_filter_anisotropic'); if (an) gl.texParameterf(gl.TEXTURE_2D, an.TEXTURE_MAX_ANISOTROPY_EXT, 8);
     logoReady = 1;
   }
   (document.fonts && document.fonts.load ? document.fonts.load('800 100px A2Z').catch(function () {}) : Promise.resolve()).then(drawLogo);
 
-  // ---- 빛 입자: 타워 외벽 위 위치 / 흩어진 위치 / 이중 나선 위치
+  // ---- 빛 입자: 외벽(층 띠에 몰림) / 흩어진 구름 / 이중 나선
   var R = Deck.rng(2026), P = 90000, G = 9000, aB = [], aS = [], aX = [], aK = [];
   for (var i = 0; i < P + G; i++) {
     if (i < P) {
       var fl = Math.floor(R() * N), side = R() * (2 * W + 2 * D), x, z;
       if (side < W) { x = -W / 2 + side; z = D / 2; } else if (side < W + D) { x = W / 2; z = D / 2 - (side - W); }
       else if (side < 2 * W + D) { x = W / 2 - (side - W - D); z = -D / 2; } else { x = -W / 2; z = -D / 2 + (side - 2 * W - D); }
-      var yy = R() < .25 ? 0 : R() * FH; // 층 띠에 더 몰리게
+      var yy = R() < .35 ? 0 : R() * FH;
       aB.push(x, fl * FH + yy, z, fl);
       var th = R() * 6.283, ph = Math.acos(2 * R() - 1), rr = 2.2 + R() * 2.8;
       aS.push(Math.sin(ph) * Math.cos(th) * rr, H / 2 + Math.cos(ph) * rr * .8, Math.sin(ph) * Math.sin(th) * rr);
       var u = R(), strand = R() < .5 ? 0 : Math.PI, ang = u * 6.283 * 3.2 + strand, rung = R() < .18;
-      var hr = rung ? (R() * 2 - 1) * .62 : .62 + Deck.gauss(R) * .05;
-      if (rung) { var aa = Math.floor(u * 40) / 40 * 6.283 * 3.2; aX.push(Math.cos(aa) * hr, Math.floor(u * 40) / 40 * H * 1.1 - .1, Math.sin(aa) * hr); }
+      var hr = rung ? (R() * 2 - 1) * .6 : .6 + Deck.gauss(R) * .05;
+      if (rung) { var a0 = Math.floor(u * 40) / 40 * 6.283 * 3.2; aX.push(Math.cos(a0) * hr, Math.floor(u * 40) / 40 * H * 1.1 - .1, Math.sin(a0) * hr); }
       else aX.push(Math.cos(ang) * hr, u * H * 1.1 - .1, Math.sin(ang) * hr);
       aK.push(R() < .12 ? 1 : 0);
-    } else { // 바닥 원반
+    } else {
       var a2 = R() * 6.283, r2 = Math.sqrt(R()) * 3.4;
       aB.push(Math.cos(a2) * r2, 0, Math.sin(a2) * r2, -1); aS.push(Math.cos(a2) * r2, 0, Math.sin(a2) * r2); aX.push(Math.cos(a2) * r2, 0, Math.sin(a2) * r2); aK.push(2);
     }
@@ -212,27 +278,26 @@
   function bind(p, B) { Object.keys(B).forEach(function (k) { var l = gl.getAttribLocation(p, k); if (l < 0) return; gl.bindBuffer(gl.ARRAY_BUFFER, B[k][0]); gl.enableVertexAttribArray(l); gl.vertexAttribPointer(l, B[k][1], gl.FLOAT, false, 0, 0); }); }
   function unbind(p, B) { Object.keys(B).forEach(function (k) { var l = gl.getAttribLocation(p, k); if (l >= 0) gl.disableVertexAttribArray(l); }); }
   function U(p, n) { return gl.getUniformLocation(p, n); }
+  function env(p, t, day, sun) { gl.uniform1f(U(p, 'uT'), t); gl.uniform1f(U(p, 'uDay'), day); gl.uniform3fv(U(p, 'uSun'), sun); }
 
-  // ---- 행렬
   function persp(fov, asp, n, f) { var t = 1 / Math.tan(fov / 2); return [t / asp, 0, 0, 0, 0, t, 0, 0, 0, 0, (f + n) / (n - f), -1, 0, 0, 2 * f * n / (n - f), 0]; }
-  function look(e, c) { var z = norm(sub(e, c)), x = norm(cross([0, 1, 0], z)), y = cross(z, x);
-    return [x[0], y[0], z[0], 0, x[1], y[1], z[1], 0, x[2], y[2], z[2], 0, -dot(x, e), -dot(y, e), -dot(z, e), 1]; }
   function mul(a, b) { var o = []; for (var c = 0; c < 4; c++) for (var r = 0; r < 4; r++) { var s = 0; for (var k = 0; k < 4; k++) s += a[k * 4 + r] * b[c * 4 + k]; o[c * 4 + r] = s; } return o; }
   function sub(a, b) { return [a[0] - b[0], a[1] - b[1], a[2] - b[2]]; }
   function dot(a, b) { return a[0] * b[0] + a[1] * b[1] + a[2] * b[2]; }
   function cross(a, b) { return [a[1] * b[2] - a[2] * b[1], a[2] * b[0] - a[0] * b[2], a[0] * b[1] - a[1] * b[0]]; }
   function norm(a) { var l = Math.hypot(a[0], a[1], a[2]); return [a[0] / l, a[1] / l, a[2] / l]; }
+  function lerp(a, b, t) { return [a[0] + (b[0] - a[0]) * t, a[1] + (b[1] - a[1]) * t, a[2] + (b[2] - a[2]) * t]; }
 
-  // ---- 단계별 목표값: A 입자 모임, rise 유리 올라감, spread 층 분리, twist 비틀림, X 나선, R 입자 흐려짐, dist·ang·ty 카메라
+  // 단계별 목표: A 입자 모임, rise 유리, spread 층 분리, twist 비틀림, X 나선, R 입자 흐림, day 낮(1)·저녁(0), 카메라 dist·ang·ty(바라보는 높이)·ey(눈높이)
   var ST = [
-    { A: 1, rise: 0, spread: 0, twist: 0, X: 0, R: 0, dist: 7.4, ang: .55, ty: 1.75, el: .06, logo: 0 },
-    { A: 1, rise: 1, spread: 0, twist: 0, X: 0, R: .9, dist: 7, ang: .35, ty: 1.75, el: .02, logo: 1 },
-    { A: 1, rise: 1, spread: 1, twist: 0, X: 0, R: .9, dist: 8.8, ang: .9, ty: 2.5, el: .12, logo: 1 },
-    { A: 1, rise: 1, spread: .35, twist: 1, X: 0, R: .9, dist: 8, ang: 1.6, ty: 2.1, el: .08, logo: 1 },
-    { A: 1, rise: 0, spread: 0, twist: 0, X: 1, R: 0, dist: 7.2, ang: 2.4, ty: 1.9, el: .05, logo: 0 },
-    { A: 1, rise: 1, spread: 0, twist: 0, X: 0, R: .9, dist: 7, ang: .25, ty: 2.25, el: -.03, logo: 1 }];
-  var cur = { A: 0, rise: 0, spread: 0, twist: 0, X: 0, R: 0, dist: 11, ang: -.6, ty: 1.75, el: .2, logo: 0 };
-  var speed = { A: .012, rise: .014, spread: .03, twist: .03, X: .025, R: .03, dist: .03, ang: .025, ty: .03, el: .03, logo: .04 };
+    { A: 1, rise: 0, spread: 0, twist: 0, X: 0, R: 0, day: .12, dist: 7.6, ang: .55, ty: 1.8, ey: 1.3, logo: 0 },
+    { A: 1, rise: 1, spread: 0, twist: 0, X: 0, R: .95, day: 1, dist: 6.4, ang: .42, ty: 1.95, ey: .35, logo: 1 },
+    { A: 1, rise: 1, spread: 1, twist: 0, X: 0, R: .95, day: 1, dist: 8.8, ang: .95, ty: 2.5, ey: 1.7, logo: 1 },
+    { A: 1, rise: 1, spread: .35, twist: 1, X: 0, R: .95, day: 1, dist: 8, ang: 1.5, ty: 2.1, ey: .9, logo: 1 },
+    { A: 1, rise: 0, spread: 0, twist: 0, X: 1, R: 0, day: .15, dist: 7.2, ang: 2.4, ty: 1.9, ey: 1.5, logo: 0 },
+    { A: 1, rise: 1, spread: 0, twist: 0, X: 0, R: .95, day: 1, dist: 5.4, ang: .3, ty: 2.05, ey: .3, logo: 1 }];
+  var cur = { A: 0, rise: 0, spread: 0, twist: 0, X: 0, R: 0, day: 0, dist: 11, ang: -.6, ty: 1.8, ey: 3, logo: 0 };
+  var speed = { A: .012, rise: .014, spread: .03, twist: .03, X: .025, R: .03, day: .02, dist: .03, ang: .025, ty: .03, ey: .03, logo: .04 };
 
   var caps = [].slice.call(document.querySelectorAll('.cap')), dots = [].slice.call(document.querySelectorAll('.dots i'));
   window.onStep = function (s) {
@@ -240,31 +305,38 @@
     dots.forEach(function (d, i) { d.classList.toggle('on', i === s); });
   };
 
-  gl.enable(gl.DEPTH_TEST);
-  var t0 = performance.now();
+  var FOV = .62, ASP = 1920 / 1080, SHIFT = .3, t0 = performance.now(), last = t0;
   function frame(now) {
-    var t = (now - t0) / 1000, tg = ST[Math.max(0, Deck.step)] || ST[0];
-    Object.keys(cur).forEach(function (k) { var d = tg[k] - cur[k]; cur[k] += k === 'rise' ? Math.sign(d) * Math.min(Math.abs(d), speed[k]) : d * speed[k] * 2.2; });
-    var ang = cur.ang + t * .04, eye = [Math.sin(ang) * cur.dist, cur.ty + cur.el * cur.dist, Math.cos(ang) * cur.dist], ctr = [0, cur.ty, 0];
-    var VP = mul(persp(.62, 1920 / 1080, .1, 100), look(eye, ctr)), shift = .3;
-    var sun = norm([-.5, .55, .7]);
-    gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
+    var t = (now - t0) / 1000, tg = ST[Math.max(0, Deck.step)] || ST[0], n = Math.min(10, Math.max(0, (now - last) / 16.7)); last = now;
+    Object.keys(cur).forEach(function (k) { var d = tg[k] - cur[k]; cur[k] += k === 'rise' ? Math.sign(d) * Math.min(Math.abs(d), speed[k] * n) : d * (1 - Math.pow(1 - speed[k] * 2.2, n)); });
+    var ang = cur.ang + Math.sin(t * .06) * .12, eye = [Math.sin(ang) * cur.dist, cur.ey, Math.cos(ang) * cur.dist], ctr = [0, cur.ty, 0];
+    var z = norm(sub(eye, ctr)), xr = norm(cross([0, 1, 0], z)), yu = cross(z, xr);
+    var V = [xr[0], yu[0], z[0], 0, xr[1], yu[1], z[1], 0, xr[2], yu[2], z[2], 0, -dot(xr, eye), -dot(yu, eye), -dot(z, eye), 1];
+    var VP = mul(persp(FOV, ASP, .1, 100), V);
+    var sun = norm(lerp([.95, .08, .05], [-.5, .62, .6], cur.day));
 
+    gl.disable(gl.DEPTH_TEST); gl.disable(gl.BLEND); gl.depthMask(false);
+    gl.useProgram(bgP); bind(bgP, bgB); env(bgP, t, cur.day, sun);
+    gl.uniform3fv(U(bgP, 'uEye'), eye); gl.uniform3fv(U(bgP, 'uF'), [-z[0], -z[1], -z[2]]); gl.uniform3fv(U(bgP, 'uRt'), xr); gl.uniform3fv(U(bgP, 'uUp'), yu);
+    gl.uniform1f(U(bgP, 'uTy'), Math.tan(FOV / 2)); gl.uniform1f(U(bgP, 'uTx'), Math.tan(FOV / 2) * ASP); gl.uniform1f(U(bgP, 'uShift'), SHIFT);
+    gl.uniform1f(U(bgP, 'uW'), W); gl.uniform1f(U(bgP, 'uD'), D); gl.uniform1f(U(bgP, 'uHs'), cur.rise * H * (1 - cur.spread * .3));
+    gl.drawArrays(gl.TRIANGLES, 0, 3); unbind(bgP, bgB);
+
+    gl.enable(gl.DEPTH_TEST); gl.depthMask(true); gl.clear(gl.DEPTH_BUFFER_BIT);
     if (cur.rise > .002) {
-      gl.useProgram(meshP); gl.disable(gl.BLEND); gl.depthMask(true); bind(meshP, mB); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, mIdx);
-      gl.uniformMatrix4fv(U(meshP, 'uVP'), false, VP); gl.uniform1f(U(meshP, 'uShift'), shift);
-      gl.uniform3fv(U(meshP, 'uCam'), eye); gl.uniform3fv(U(meshP, 'uSun'), sun);
-      gl.uniform1f(U(meshP, 'uT'), t); gl.uniform1f(U(meshP, 'uRise'), cur.rise); gl.uniform1f(U(meshP, 'uH'), H);
+      gl.useProgram(meshP); bind(meshP, mB); gl.bindBuffer(gl.ELEMENT_ARRAY_BUFFER, mIdx); env(meshP, t, cur.day, sun);
+      gl.uniformMatrix4fv(U(meshP, 'uVP'), false, VP); gl.uniform1f(U(meshP, 'uShift'), SHIFT); gl.uniform3fv(U(meshP, 'uCam'), eye);
+      gl.uniform1f(U(meshP, 'uRise'), cur.rise); gl.uniform1f(U(meshP, 'uH'), H);
       gl.uniform1f(U(meshP, 'uN'), N); gl.uniform1f(U(meshP, 'uFH'), FH); gl.uniform1f(U(meshP, 'uSpread'), cur.spread); gl.uniform1f(U(meshP, 'uTwist'), cur.twist);
       gl.uniform1f(U(meshP, 'uLogoA'), cur.logo * logoReady);
       gl.activeTexture(gl.TEXTURE0); gl.bindTexture(gl.TEXTURE_2D, tex); gl.uniform1i(U(meshP, 'uLogo'), 0);
       gl.drawElements(gl.TRIANGLES, mCount, gl.UNSIGNED_SHORT, 0); unbind(meshP, mB);
     }
     gl.useProgram(ptP); gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE); gl.depthMask(false); bind(ptP, pB);
-    gl.uniformMatrix4fv(U(ptP, 'uVP'), false, VP); gl.uniform1f(U(ptP, 'uShift'), shift);
+    gl.uniformMatrix4fv(U(ptP, 'uVP'), false, VP); gl.uniform1f(U(ptP, 'uShift'), SHIFT);
     gl.uniform1f(U(ptP, 'uN'), N); gl.uniform1f(U(ptP, 'uFH'), FH); gl.uniform1f(U(ptP, 'uSpread'), cur.spread); gl.uniform1f(U(ptP, 'uTwist'), cur.twist);
     gl.uniform1f(U(ptP, 'uA'), cur.A); gl.uniform1f(U(ptP, 'uX'), cur.X); gl.uniform1f(U(ptP, 'uT'), t); gl.uniform1f(U(ptP, 'uR'), cur.R);
-    gl.uniform1f(U(ptP, 'uPx'), 7 * Tw.r); gl.uniform1f(U(ptP, 'uAlpha'), .9);
+    gl.uniform1f(U(ptP, 'uPx'), 7 * Tw.r); gl.uniform1f(U(ptP, 'uAlpha'), .9 - .5 * cur.day);
     gl.drawArrays(gl.POINTS, 0, P + G); unbind(ptP, pB); gl.depthMask(true);
     requestAnimationFrame(frame);
   }
