@@ -15,10 +15,10 @@
 .badge { position: absolute; left: 120px; top: 92px; display: inline-flex; gap: 10px; align-items: center; padding: 10px 18px; border: 1px solid var(--line); border-radius: 30px;
   font-size: 19px; color: #c9c4ff; background: rgba(139,123,255,.08); }
 .badge::before { content: ''; width: 8px; height: 8px; border-radius: 50%; background: var(--cy); box-shadow: 0 0 10px var(--cy); }
-h2 { position: absolute; left: 120px; top: 160px; font-size: 76px; }
+h2 { position: absolute; left: 120px; top: 145px; font-size: 72px; }
 h2 em { font-style: normal; background: linear-gradient(90deg, var(--vio), var(--cy)); -webkit-background-clip: text; background-clip: text; color: transparent; }
 .q { position: absolute; right: 120px; top: 110px; font-family: 'A2Z'; font-size: 120px; font-weight: 800; color: transparent; -webkit-text-stroke: 1.5px rgba(200,195,255,.5); transition: opacity .5s; }
-.board { position: absolute; left: 120px; right: 120px; top: 330px; height: 640px; }
+.board { position: absolute; left: 120px; right: 120px; top: 370px; height: 640px; }
 .row { position: absolute; left: 0; right: 0; height: 84px; display: grid; grid-template-columns: 90px 260px 1fr 180px; align-items: center;
   transition: top 1.3s var(--ease); border-top: 1px solid var(--line); }
 .rk { font-family: 'A2Z'; font-size: 44px; font-weight: 800; color: var(--mute); transition: color .6s; }
@@ -62,7 +62,7 @@ items.forEach(function (it) {
 function layout(key) {
   var order = items.slice().sort(function (x, y) { return y[key] - x[key]; });
   order.forEach(function (it, k) {
-    it.el.style.top = k * 104 + 'px';
+    it.el.style.top = k * 102 + 'px';
     it.el.querySelector('.rk').textContent = k + 1;
     it.el.querySelector('.fill').style.width = it[key] / MAX * 100 + '%';
     it.el.querySelector('b').textContent = it[key];

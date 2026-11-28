@@ -3,10 +3,10 @@
 * { box-sizing: border-box; }
 html, body { margin: 0; height: 100%; overflow: hidden; background: var(--bg); }
 body { font-family: 'Freesentation', -apple-system, 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif;
-  color: var(--ink); letter-spacing: -0.04em; line-height: 1; cursor: default; user-select: none; -webkit-font-smoothing: antialiased; word-break: keep-all; }
+  color: var(--ink); letter-spacing: -0.04em; line-height: 1.45; cursor: default; user-select: none; -webkit-font-smoothing: antialiased; word-break: keep-all; }
 .stage { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; overflow: hidden; transform-origin: 0 0; background: var(--bg); }
-/* 제목은 에이투지체, 본문은 프리젠테이션체. 자간 좁게, 행간 1배 */
-h1, h2, h3, h4, .disp { font-family: 'A2Z', 'Freesentation', sans-serif; letter-spacing: -0.05em; line-height: 1; margin: 0; font-weight: 800; }
+/* 제목은 에이투지체, 본문은 프리젠테이션체. 자간 좁게, 행간은 제목 1.15 · 본문 1.45 */
+h1, h2, h3, h4, .disp { font-family: 'A2Z', 'Freesentation', sans-serif; letter-spacing: -0.05em; line-height: 1.15; margin: 0; font-weight: 800; }
 p { margin: 0; }
 #bg, #bg canvas { position: absolute; inset: 0; width: 1920px; height: 1080px; }
 #bg { pointer-events: none; }

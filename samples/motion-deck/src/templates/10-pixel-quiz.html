@@ -22,10 +22,10 @@
 .timer b { display: block; height: 100%; width: 100%; background: var(--mint); transform-origin: left; }
 body[data-now="0"] .timer b { animation: drain 12s steps(24) forwards; }
 @keyframes drain { to { transform: scaleX(0); } }
-.qn { padding: 70px 60px 0; font-family: 'A2Z'; font-size: 34px; font-weight: 800; color: var(--pink); }
+.qn { padding: 50px 60px 0; font-family: 'A2Z'; font-size: 34px; font-weight: 800; color: var(--pink); }
 h2 { padding: 30px 60px 0; font-size: 72px; color: var(--ink); }
-.opts { display: grid; grid-template-columns: repeat(3, 1fr); gap: 36px; padding: 90px 60px 0; }
-.op { position: relative; padding: 56px 36px; background: #fff; font-size: 48px; font-weight: 800; color: var(--ink); transition: background .3s, transform .3s; }
+.opts { display: grid; grid-template-columns: repeat(3, 1fr); gap: 36px; padding: 50px 60px 0; }
+.op { position: relative; padding: 40px 36px; background: #fff; font-size: 46px; font-weight: 800; color: var(--ink); transition: background .3s, transform .3s; }
 .op b { display: inline-block; margin-right: 16px; padding: 6px 14px; background: var(--ink); color: var(--cream); font-family: 'A2Z'; }
 .cur { position: absolute; left: -46px; top: 60px; font-size: 40px; color: var(--pink); animation: blink .6s steps(2) infinite; opacity: 0; }
 @keyframes blink { 50% { visibility: hidden; } }
