@@ -69,7 +69,7 @@
   'use strict';
   // 저장 형식 v2: 페이지·그림·CSS를 한 묶음으로 만들어 gzip 압축 → base64 → 여러 설정 칸에 나눠 저장한다.
   // 예전 형식(설정 'html'에 HTML 원문)도 그대로 읽는다.
-  var VERSION = 'v1.02d';
+  var VERSION = 'v1.02';
   var CHUNK = 500000;          // 설정 한 칸에 넣는 글자 수
   var SHRINK_OVER = 150000;    // 저장이 실패하면 이보다 큰 그림(data URI 글자 수)을 줄여 다시 시도
   var ADDIN = new URL('./', location.href).href;
@@ -467,22 +467,19 @@
 
   // 키로 넘어간 뒤에도 숨은 애드인이 키를 계속 받는다. Next/Previous는 애드인이 놓인 슬라이드 기준이라 제자리에 머무르므로,
   // 처음 넘길 때 지금 슬라이드 번호를 읽어 두고 그 뒤로는 번호를 세어 직접 간다. 애드인을 다시 누르면 처음부터 센다.
-  var pos = 0, dbg = [];
-  function D(x) { dbg.push(x); if (dbg.length > 12) dbg.shift(); var el = document.getElementById('info'); if (el) el.textContent = VERSION + ' ' + dbg.join(' '); }
+  var pos = 0;
   function slide(dir) {
-    D('k' + dir + (document.body.classList.contains('show') ? 'S' : 'E') + document.visibilityState.charAt(0));
     if (!document.body.classList.contains('show') || !window.Office || !Office.context || !Office.context.document) return;
     var doc = Office.context.document;
-    function rel() { doc.goToByIdAsync(dir > 0 ? Office.Index.Next : Office.Index.Previous, Office.GoToType.Index, function (r) { D('r' + r.status.charAt(0)); }); }
+    function rel() { doc.goToByIdAsync(dir > 0 ? Office.Index.Next : Office.Index.Previous, Office.GoToType.Index, function () {}); }
     function to(n) {
       pos = n;
-      doc.goToByIdAsync(n, Office.GoToType.Index, function (r) { D('g' + n + r.status.charAt(0)); if (r.status !== Office.AsyncResultStatus.Succeeded) pos = n - dir; });
+      doc.goToByIdAsync(n, Office.GoToType.Index, function (r) { if (r.status !== Office.AsyncResultStatus.Succeeded) pos = n - dir; });
     }
     if (pos) { to(pos + dir); return; }
     try {
       doc.getSelectedDataAsync(Office.CoercionType.SlideRange, function (r) {
         var s = r.status === Office.AsyncResultStatus.Succeeded && r.value && r.value.slides && r.value.slides[0];
-        D('s' + r.status.charAt(0) + (s ? s.index : '-'));
         if (s && s.index) to(s.index + dir); else rel();
       });
     } catch (e) { try { rel(); } catch (e2) {} }
