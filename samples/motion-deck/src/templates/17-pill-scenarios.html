@@ -64,16 +64,6 @@ window.onStep = function (n) {
 };
 window.FX = { steps: 3 };
 </script>
-<script><!-- include:morph.js --></script>
-<script>var T = Morph.text, F = Morph.frame, $ = Morph.$, B = Morph.box, C = Morph.css; function mid(el) { var b = B(el); return [b[0] + b[2] / 2, b[1] + b[3] / 2]; }
-window.FX = window.FX || {}; FX.asset = { n: 1100, colors: ['#7fb4ff', '#ff7a45', '#c8ff3d'], size: [2, 4], idle: 'swarm', center: [960, 640], radius: 640, blend: 'lighter', alpha: .4, formSize: 3, path: 5, wait: 500, share: .9,
-  cam: [{}, { rot: -.4 }, { rot: .2, scale: 1.1 }, { rot: .6, scale: 1.25 }],
-  forms: function (s) {
-    var k = [1, 0, 1, 2][Math.min(s, 3)], col = S[k].c, nb = B($('#nav')[0]), it = [{ rect: [nb[0] + 6 + k * 230, nb[1] + 6, 220, nb[3] - 12, 40], color: col }];
-    var big = $('#body .sc')[k].querySelector('.big'); it.push(F(big, col, 20, 6, 28));
-    return it;
-  } };</script>
 <script><!-- include:core.js --></script>
-<script><!-- include:templates/asset.js --></script>
 </body>
 </html>

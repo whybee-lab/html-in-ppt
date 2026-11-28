@@ -74,21 +74,6 @@ svg.line text { font-size: 18px; fill: var(--mute); }
       <div class="labels"><span>발굴</span><span>미팅</span><span>견적</span><span>협상</span><span>계약</span></div></div>
   </div>
 </div>
-<script><!-- include:morph.js --></script>
-<script>var T = Morph.text, F = Morph.frame, $ = Morph.$, B = Morph.box, C = Morph.css; function mid(el) { var b = B(el); return [b[0] + b[2] / 2, b[1] + b[3] / 2]; }
-window.FX = window.FX || {}; FX.asset = { n: 1500, colors: ['acc', 'ok'], size: [2, 3], idle: 'grid', gap: 34, area: [0, 0, 1920, 1080], alpha: .14, formSize: 3, formAlpha: .9, path: 3, share: .92, top: true, wait: 1200,
-  cam: [{}, { scale: 1.04 }, { scale: 1.04, rot: -.03 }],
-  forms: function (s) {
-    var it = $('.kpis .box').map(function (b) { var r = B(b); return { rect: [r[0] + 30, r[1] + r[3] - 14, r[2] - 60, 6, 3], color: C('acc') }; });
-    if (s >= 1) {
-      var svg = $('svg.line')[0], path = svg.querySelector('.p'), b = B(svg), L = path.getTotalLength(), pts = [];
-      for (var i = 0; i <= 120; i++) { var q = path.getPointAtLength(L * i / 120); pts.push([b[0] + q.x / 1000 * b[2], b[1] + q.y / 360 * b[3]]); }
-      it.push({ pts: pts, open: true, width: 12, color: C('acc') });
-    }
-    if (s >= 2) $('.bars span').forEach(function (sp) { var q = B(sp); it.push({ rect: [q[0] - 6, q[1] + q[3] - Math.max(q[3], 10) - 6, q[2] + 12, Math.max(q[3], 10) + 12, 10], color: C(sp.parentNode.classList.contains('hi') ? 'ok' : 'acc'), alpha: .9 }); });
-    return it;
-  } };</script>
 <script><!-- include:core.js --></script>
-<script><!-- include:templates/asset.js --></script>
 </body>
 </html>

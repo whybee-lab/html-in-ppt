@@ -33,16 +33,6 @@ h1 b { font-weight: 800; }
   </div>
   <p class="foot" data-step="0" style="--d:1.4s">답을 먼저 생각해 보고 넘겨 주세요</p>
 </div>
-<script><!-- include:morph.js --></script>
-<script>var T = Morph.text, F = Morph.frame, $ = Morph.$, B = Morph.box, C = Morph.css; function mid(el) { var b = B(el); return [b[0] + b[2] / 2, b[1] + b[3] / 2]; }
-window.FX = window.FX || {}; FX.asset = { n: 260, colors: ['ink'], size: [2, 3], idle: 'swarm', center: mid($('.dot')[0]), radius: 90, alpha: .35, formSize: 2.6, path: 6, share: .95,
-  cam: [{}, { scale: 1.6 }],
-  forms: function (s) {
-    var d = B($('.dot')[0]), it = [{ circle: [d[0] + d[2] / 2, d[1] + d[3] / 2, d[2] / 2 + 14], color: C('ink') }];
-    if (s >= 1) { it = [F($('.ln')[0], C('ink'), 1, 0, 2)]; $('.ans b').forEach(function (b) { var r = B(b); it.push({ rect: [r[0], r[1] + r[3] + 6, r[2], 4], color: C('ink') }); }); }
-    return it;
-  } };</script>
 <script><!-- include:core.js --></script>
-<script><!-- include:templates/asset.js --></script>
 </body>
 </html>

@@ -63,17 +63,8 @@ h1 { margin-top: 18px; font-size: 150px; color: #fff; -webkit-text-stroke: 5px v
 </div>
 <script><!-- include:morph.js --></script>
 <script>var T = Morph.text, F = Morph.frame, $ = Morph.$, B = Morph.box, C = Morph.css; function mid(el) { var b = B(el); return [b[0] + b[2] / 2, b[1] + b[3] / 2]; }
-window.FX = window.FX || {}; FX.asset = { n: 900, shape: 'confetti', colors: ['yel', 'cy', 'pink', 'pur', '#ffffff'], size: [5, 10], idle: 'confetti', alpha: .95, formSize: 5, formAlpha: 1, tint: false, path: 4, share: .9, after: '.chk',
-  cam: [{}, { rot: .25, scale: 1.1 }, { rot: -.15, scale: .95 }],
-  forms: function (s) {
-    if (s < 1) return [F($('.panel')[0], '#1a0b2e', 18, 10, 30)];
-    var b = B($('.burst')[0]), cx = b[0] + b[2] / 2, cy = b[1] + b[3] / 2, R = b[2] / 2 + 60, st = [];
-    for (var i = 0; i < 24; i++) { var r = i % 2 ? R * .72 : R, a = i / 24 * 6.2832; st.push([cx + Math.sin(a) * r, cy - Math.cos(a) * r]); }
-    var it = [{ pts: Morph.poly(st), open: false, color: '#1a0b2e', alpha: 0 }, { pts: Morph.poly(st).concat([Morph.poly(st)[0]]), open: true, width: 16, color: '#1a0b2e' }];
-    if (s >= 2) $('.can').forEach(function (c) { it.push(F(c, '#1a0b2e', 14, 10, 24)); });
-    return it;
-  },
-  burst: function (s) { return s === 1 ? mid($('.burst')[0]).concat(80) : s === 2 ? [960, 800, 50] : null; } };</script>
+window.FX = window.FX || {}; FX.asset = { n: 900, calm: .5, from: 1, shape: 'confetti', colors: ['yel', 'cy', 'pink', 'pur', '#ffffff'], size: [5, 10], idle: 'confetti', alpha: 1.6, tint: false, after: '.chk',
+  burst: function (s) { return s === 1 ? mid($('.burst')[0]).concat(60) : null; } };</script>
 <script><!-- include:core.js --></script>
 <script><!-- include:templates/asset.js --></script>
 </body>

@@ -53,19 +53,6 @@
   </div>
   <span class="btn" data-step="1" style="--d:.4s">자리 예약하기 ✦</span>
 </div>
-<script><!-- include:morph.js --></script>
-<script>var T = Morph.text, F = Morph.frame, $ = Morph.$, B = Morph.box, C = Morph.css; function mid(el) { var b = B(el); return [b[0] + b[2] / 2, b[1] + b[3] / 2]; }
-window.FX = window.FX || {}; FX.asset = { n: 520, shape: 'star', colors: ['#ffffff', 'lime', '#b8a6ff', '#ff9ee8'], size: [2, 5], idle: 'orbit', center: [960, 520], radius: 420, alpha: .9, formSize: 3, path: 2, share: .85,
-  cam: [{ rot: -.15 }, { rot: .2, scale: 1.1 }],
-  forms: function (s) {
-    var h = B($('.chrome')[0]), cx = h[0] + h[2] / 2, cy = h[1] + h[3] / 2, ring = [];
-    for (var i = 0; i <= 120; i++) { var a = i / 120 * 6.2832; ring.push([cx + Math.cos(a) * (h[2] / 2 + 120), cy + Math.sin(a) * (h[3] / 2 + 70)]); }
-    var it = [{ pts: ring, open: true, width: 8, color: '#ffffff' }];
-    if (s >= 1) { $('.cd > div').forEach(function (d) { it.push(F(d, C('lime'), 12, 6, 30)); }); it.push(F($('.btn')[0], '#ffffff', 10, 6, 40)); }
-    return it;
-  },
-  burst: function (s) { return s === 1 ? mid($('.btn')[0]).concat(50) : null; } };</script>
 <script><!-- include:core.js --></script>
-<script><!-- include:templates/asset.js --></script>
 </body>
 </html>

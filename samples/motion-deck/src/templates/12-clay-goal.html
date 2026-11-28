@@ -60,18 +60,6 @@ body[data-now="1"] .mark, body[data-now="2"] .mark { opacity: 1; }
   </div>
   <div class="side clay" data-step="2"><small>남은 석 달, 한 달에</small><b>93<i>억</i></b><p>지난 석 달 평균은 78억이었어요</p></div>
 </div>
-<script><!-- include:morph.js --></script>
-<script>var T = Morph.text, F = Morph.frame, $ = Morph.$, B = Morph.box, C = Morph.css; function mid(el) { var b = B(el); return [b[0] + b[2] / 2, b[1] + b[3] / 2]; }
-window.FX = window.FX || {}; FX.asset = { n: 700, colors: ['vio', 'mint', 'peach', 'yel'], size: [8, 16], idle: 'swarm', center: [1570, 310], radius: 320, alpha: .75, formSize: 7, tint: false, path: 1, share: .9, top: true,
-  cam: [{}, { x: -300, y: 260, scale: 1.1 }, { x: -200, y: 350, scale: .9 }],
-  forms: function (s) {
-    var c = B($('.coin')[0]), it = [{ circle: [c[0] + c[2] / 2, c[1] + c[3] / 2, c[2] / 2 + 34], color: C('yel') }];
-    if (s >= 1) { var t = B($('.tube')[0]); it = [{ rect: [t[0] + 10, t[1] + 10, (t[2] - 20) * .685, t[3] - 20, 40], color: C('vio') }]; }
-    if (s >= 2) it.push(F($('.side')[0], C('mint'), 14, 10, 40));
-    return it;
-  },
-  burst: function (s) { return s >= 1 ? mid($('.coin')[0]).concat(40) : null; } };</script>
 <script><!-- include:core.js --></script>
-<script><!-- include:templates/asset.js --></script>
 </body>
 </html>

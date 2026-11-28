@@ -58,19 +58,6 @@ h2 { position: absolute; left: 116px; top: 150px; font-size: 80px; }
   </div>
   <i class="arr a1" data-step="2"></i><i class="arr a2" data-step="3"></i>
 </div>
-<script><!-- include:morph.js --></script>
-<script>var T = Morph.text, F = Morph.frame, $ = Morph.$, B = Morph.box, C = Morph.css; function mid(el) { var b = B(el); return [b[0] + b[2] / 2, b[1] + b[3] / 2]; }
-window.FX = window.FX || {}; FX.asset = { n: 1100, colors: ['acc', 'blue'], size: [2, 4], idle: 'drift', alpha: .28, formSize: 3, path: 5, share: .92,
-  cam: [{}, { x: -200, rot: -.1 }, { rot: 0 }, { x: 200, rot: .1 }],
-  forms: function (s) {
-    if (s === 0) return [{ rect: (function (b) { return [b[0], b[1] + b[3] + 10, b[2], 8, 4]; })(B($('h2')[0])), color: C('acc') }];
-    var it = [], ph = $('.ph');
-    ph.forEach(function (p, i) { if (i < s) it.push(F(p, i === s - 1 ? C('acc') : C('blue'), 14, i === s - 1 ? 7 : 3, 50)); });
-    $('.arr').forEach(function (a, i) { if (i < s - 1) it.push(F(a, C('blue'), 2, 0, 2)); });
-    if (s >= 3) $('.todo i').forEach(function (e) { it.push(F(e, C('acc'), 2, 0, 6)); });
-    return it;
-  } };</script>
 <script><!-- include:core.js --></script>
-<script><!-- include:templates/asset.js --></script>
 </body>
 </html>

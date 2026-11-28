@@ -10,6 +10,7 @@
 //   wait    단계가 바뀐 뒤 모양을 재기까지 기다릴 ms   path  모이는 궤적 번호 (core.js Deck.formPath)
 //   forms   function (step) { return Morph 항목 배열 또는 null }   share  모양에 참여하는 비율
 //   burst   function (step) { return [x, y, 세기] 또는 null }  단계가 넘어갈 때 그 점에서 입자가 터져 나간다
+//   from    이 단계부터 보인다(축하 순간에만 쓰는 색종이 등)
 //   trail   0~1  잔상 길이 (0 이면 매 프레임 지운다)
 //   cam     [{ scale, rot, x, y }, …] 단계마다 평소 입자 무리를 확대·회전·이동
 (function () {
@@ -77,6 +78,7 @@
     else g.clearRect(0, 0, W, H);
     g.globalCompositeOperation = A.blend || 'source-over';
     form.update();
+    if (A.from && Deck.step < A.from) { requestAnimationFrame(loop); return; } // from 단계 전에는 숨긴다
     for (var k = 0; k < n; k++) {
       var p = P[k], q = idle(p, t), dx = q[0] - ctr[0], dy = q[1] - ctr[1];
       // 터진 뒤 튕겨 나간 만큼(ox, oy)은 용수철처럼 제자리로 돌아온다

@@ -64,17 +64,6 @@ window.onStep = function (n) {
 };
 window.FX = { steps: 5 };
 </script>
-<script><!-- include:morph.js --></script>
-<script>var T = Morph.text, F = Morph.frame, $ = Morph.$, B = Morph.box, C = Morph.css; function mid(el) { var b = B(el); return [b[0] + b[2] / 2, b[1] + b[3] / 2]; }
-window.FX = window.FX || {}; FX.asset = { n: 900, shape: 'square', colors: ['#3b6cff', '#7a4dff', '#ff6a3d', '#12b886', '#f2a900'], size: [4, 7], idle: 'swarm', center: [960, 900], radius: 520, alpha: .4, formSize: 4.5, path: 1, wait: 650, share: .9,
-  cam: [{ scale: .8 }, { rot: .3 }, { rot: -.3 }, { rot: .5 }, { rot: -.5 }, { rot: 0, scale: 1.2 }],
-  forms: function (s) {
-    if (s === 0) return $('#dock .d').map(function (d, i) { return F(d, TOOLS[i][1], 8, 4, 22); });
-    var k = s - 1, c = $('#panel .card')[k], d = $('#dock .d')[k];
-    return [F(c, TOOLS[k][1], 16, 8, 36), F(d, TOOLS[k][1], 6, 0, 22), F(c.querySelector('.ic'), TOOLS[k][1], 6, 0, 26)];
-  },
-  burst: function (s) { return s >= 1 ? mid($('#dock .d')[s - 1]).concat(35) : null; } };</script>
 <script><!-- include:core.js --></script>
-<script><!-- include:templates/asset.js --></script>
 </body>
 </html>

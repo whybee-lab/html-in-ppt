@@ -33,15 +33,6 @@ h2 b { color: var(--ink); }
   <p class="hint" data-step="1" style="--d:.6s">점 하나가 거래처 열 곳입니다</p>
 </div>
 <script>window.FX = { steps: 1 };</script>
-<script><!-- include:morph.js --></script>
-<script>var T = Morph.text, F = Morph.frame, $ = Morph.$, B = Morph.box, C = Morph.css; function mid(el) { var b = B(el); return [b[0] + b[2] / 2, b[1] + b[3] / 2]; }
-window.FX = window.FX || {}; FX.asset = { n: 1400, colors: ['#6ff0ff', '#5d8bff', '#a98bff', '#ff8bd0'], size: [1.5, 3], idle: 'orbit', center: [1250, 560], radius: 380, blend: 'lighter', alpha: .7, formSize: 2.4, path: 2,
-  cam: [{ rot: -.2 }, { x: 90, scale: 1.12, rot: .15 }],
-  forms: function (s) {
-    if (s < 1) return null;
-    return $('.it').map(function (e) { return F(e, getComputedStyle(e).getPropertyValue('--c').trim(), 12, 3, 18); });
-  },
-  burst: function (s) { return s === 1 ? [1250, 560, 30] : null; } };</script>
 <script><!-- include:core.js --></script>
 <script>
 // 철사 구체: 위도·경도 선 + 권역별 빛 점. 단계 1에서 오른쪽으로 비켜 서며 크게 돈다
@@ -92,6 +83,5 @@ window.FX = window.FX || {}; FX.asset = { n: 1400, colors: ['#6ff0ff', '#5d8bff'
   } };
 })();
 </script>
-<script><!-- include:templates/asset.js --></script>
 </body>
 </html>

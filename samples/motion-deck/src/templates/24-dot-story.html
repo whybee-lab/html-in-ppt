@@ -39,17 +39,6 @@ body[data-now="2"] .note { opacity: 1; transform: none; }
   <p class="src">2025년 거래처 412곳 · 매출 기준</p>
 </div>
 <script>window.FX = { steps: 2 };</script>
-<script><!-- include:morph.js --></script>
-<script>var T = Morph.text, F = Morph.frame, $ = Morph.$, B = Morph.box, C = Morph.css; function mid(el) { var b = B(el); return [b[0] + b[2] / 2, b[1] + b[3] / 2]; }
-window.FX = window.FX || {}; FX.asset = { n: 500, shape: 'ring', colors: ['hot', 'mid'], size: [2, 4], idle: 'ripple', center: [960, 560], radius: 1000, alpha: .25, formSize: 2.4, formAlpha: .9, path: 1, share: .9,
-  cam: [{}, { scale: 1.1 }, { scale: 1.2 }],
-  forms: function (s) {
-    if (s < 1) return null;
-    var it = $('.lab').map(function (l, i) { return F(l, C(['hot', 'mid', 'low'][i]), 12, 3, 18); });
-    if (s >= 2) { var ring = []; for (var i = 0; i <= 120; i++) { var a = i / 120 * 6.2832; ring.push([450 + Math.cos(a) * 300, 760 + Math.sin(a) * 170]); } it = [it[0], { pts: ring, open: true, width: 8, color: C('hot') }]; }
-    return it;
-  },
-  burst: function (s) { return s === 2 ? [450, 760, 40] : null; } };</script>
 <script><!-- include:core.js --></script>
 <script>
 // 412개 점: 0단계 격자 → 1단계 세 무리로 이동 → 2단계 상위 무리만 강조
@@ -79,6 +68,5 @@ window.FX = window.FX || {}; FX.asset = { n: 500, shape: 'ring', colors: ['hot',
   } };
 })();
 </script>
-<script><!-- include:templates/asset.js --></script>
 </body>
 </html>
