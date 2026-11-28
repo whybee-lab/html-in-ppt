@@ -1,0 +1,70 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>04 · 함께 확산</title>
+<style>
+/* @font */
+<!-- include:common.css -->
+body[data-now="1"] #fx, body[data-now="2"] #fx { filter: blur(8px); opacity: .35; }
+.cards { position: absolute; left: 150px; right: 150px; top: 340px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 44px; }
+.card { border-top: 3px solid var(--c); padding-top: 22px; }
+.card:nth-child(2) { --d: .15s; } .card:nth-child(3) { --d: .3s; }
+.card h3 { margin: 0 0 22px; font-size: 32px; font-weight: 800; color: var(--c); }
+.card h3 small { margin-left: 12px; font-size: 20px; font-weight: 500; color: var(--muted); }
+.shot { height: 250px; border-radius: 10px; background: #f4f6f9; padding: 18px; display: grid; gap: 10px; align-content: start; box-shadow: 0 20px 60px rgba(0,0,0,.5); }
+.shot i { display: block; height: 14px; border-radius: 4px; background: #dfe3ea; }
+.shot i.b { height: 40px; background: #e9edf3; }
+.shot i.hl { background: color-mix(in srgb, var(--c) 35%, #fff); }
+.shot i.s { width: 60%; }
+.card h4 { margin: 30px 0 12px; font-size: 30px; font-weight: 800; }
+.card p { margin: 0; font-size: 24px; line-height: 1.55; color: #c9ced6; }
+.card p b { color: var(--c); }
+.more { position: absolute; left: 150px; bottom: 150px; display: flex; align-items: center; gap: 16px; font-size: 24px; font-weight: 700; }
+.more .pill { --d: .1s; }
+</style>
+</head>
+<body>
+<div class="stage">
+  <canvas id="fx"></canvas>
+  <div class="eyebrow" data-step="0">성과 3 · 확산</div>
+  <h1 class="title" data-step="0" style="--d:.2s">AI 전환, 한 팀에서 <span class="pink">전사로</span></h1>
+
+  <div class="cards">
+    <div class="card" data-step="1" style="--c:var(--cyan)">
+      <h3>영업지원팀 <small>우리 팀 · 고객 대상</small></h3>
+      <div class="shot"><i class="s"></i><i class="b"></i><i class="b hl"></i><i></i><i class="s"></i></div>
+      <h4>제안서 초안 AI</h4>
+      <p>지난 제안서 1,200건을 학습해<br>고객별 초안을 바로 · <b>작성 시간 70% 단축</b></p>
+    </div>
+    <div class="card" data-step="1" style="--c:var(--lime)">
+      <h3>경영지원본부 <small>협업 · 전 직원 대상</small></h3>
+      <div class="shot"><i class="s"></i><i class="b hl"></i><i></i><i class="b"></i><i class="s"></i></div>
+      <h4>AI 매뉴얼봇</h4>
+      <p>흩어진 사내 문서 86건을 이어<br>근거 조항으로 답하는 <b>사내 AI</b></p>
+    </div>
+    <div class="card" data-step="1" style="--c:var(--pink)">
+      <h3>고객성공본부 <small>협업 · 파트너 대상</small></h3>
+      <div class="shot"><i class="b hl"></i><i class="s"></i><i></i><i class="b"></i><i></i></div>
+      <h4>파트너 문의 자동 분류</h4>
+      <p>전국 파트너사 문의를 AI가 분류해<br>담당자에게 바로 · <b>약 300곳 사용</b></p>
+    </div>
+  </div>
+
+  <div class="more" data-step="2">같은 방식으로 이어서
+    <span class="pill">회의록 요약</span><span class="pill">보고서 검토</span><span class="pill">계약서 점검</span><span class="pill">데이터 리포트</span>
+  </div>
+
+  <div class="progress" style="--p:.82"></div>
+  <div class="pager">04 <span>/ 04</span></div>
+</div>
+<script>
+window.FX = {
+  horizon: .5,
+  ground: { r: 1150, flat: .2 },
+  tree: { x: 960, y: 940, h: 600, seed: 11, colors: ['pink', 'lime', 'cyan'], depth: 5, leaves: 50, spin: .07, scale: 1 }
+};
+</script>
+<script><!-- include:fx.js --></script>
+</body>
+</html>

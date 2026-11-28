@@ -1,0 +1,114 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>03 · 해결 과정</title>
+<style>
+/* @font */
+<!-- include:common.css -->
+#fx { filter: blur(10px); opacity: .32; }
+.tabs { position: absolute; left: 150px; right: 150px; top: 330px; display: grid; grid-template-columns: repeat(4, 1fr); gap: 40px;
+  border-bottom: 1px solid var(--line); }
+.tab { display: flex; align-items: center; gap: 14px; padding-bottom: 22px; font-size: 24px; font-weight: 700; color: #5b6270;
+  position: relative; transition: color .6s; }
+.tab b { width: 32px; height: 32px; border-radius: 50%; display: grid; place-items: center; font-size: 17px; color: #0b0e14; background: #3a4150; transition: background .6s, box-shadow .6s; }
+.tab::after { content: ''; position: absolute; left: 0; bottom: -1px; height: 3px; width: 0; background: var(--c); transition: width .9s var(--ease); }
+.tab.on { color: var(--text); }
+.tab.on b { background: var(--c); box-shadow: 0 0 18px var(--c); }
+.tab.on::after { width: 100%; }
+.col { position: absolute; top: 410px; width: 375px; }
+.c1 { left: 150px; } .c2 { left: 565px; } .c3 { left: 980px; } .c4 { left: 1395px; }
+/* 1. 흩어진 파일 */
+.c1 .chip { position: absolute; }
+/* 2. 연결 그래프 */
+.graph { width: 375px; height: 330px; }
+.graph line { stroke: rgba(60,196,255,.7); stroke-width: 2; stroke-dasharray: 200; stroke-dashoffset: 200; transition: stroke-dashoffset 1.2s var(--ease) .3s; }
+.graph path { fill: none; stroke: rgba(60,196,255,.5); stroke-width: 2; stroke-dasharray: 400; stroke-dashoffset: 400; transition: stroke-dashoffset 1.6s var(--ease) .6s; }
+.c2.in .graph line, .c2.in .graph path { stroke-dashoffset: 0; }
+.graph circle { fill: #0b1420; stroke: var(--cyan); stroke-width: 2; }
+.graph circle.hub { fill: #102a1a; stroke: var(--lime); stroke-width: 3; filter: drop-shadow(0 0 14px rgba(184,240,74,.6)); }
+.graph text { fill: #fff; font-size: 17px; font-weight: 700; text-anchor: middle; dominant-baseline: middle; font-family: inherit; }
+.graph text.big { font-size: 34px; font-weight: 800; }
+.cap { margin: 16px 0 0; font-size: 22px; line-height: 1.55; color: #c9ced6; }
+.cap b { color: #fff; }
+/* 3. 기능 목록 */
+.list { margin: 0; padding: 0; list-style: none; }
+.list li { padding: 18px 0 18px 30px; border-bottom: 1px solid var(--line); position: relative; font-size: 28px; font-weight: 800; }
+.list li::before { content: ''; position: absolute; left: 4px; top: 30px; width: 10px; height: 10px; border-radius: 50%; background: var(--lime); box-shadow: 0 0 10px var(--lime); }
+.list small { display: block; margin-top: 4px; font-size: 20px; font-weight: 400; color: var(--muted); }
+/* 4. 결과 */
+.prod { font-size: 44px; font-weight: 800; color: var(--lime); }
+.c4 > p { margin: 6px 0 22px; font-size: 20px; color: var(--muted); }
+.c4 .bubble { font-size: 19px; padding: 12px 20px; }
+.answer { margin-top: 22px; padding: 20px 22px; border-radius: 12px; border: 1.5px solid var(--lime); background: rgba(30,48,10,.6);
+  box-shadow: 0 0 34px rgba(184,240,74,.25); }
+.answer h4 { margin: 0 0 10px; font-size: 30px; color: var(--lime); }
+.answer p { margin: 0; font-size: 19px; line-height: 1.6; color: #dfe6cf; }
+</style>
+</head>
+<body>
+<div class="stage">
+  <canvas id="fx"></canvas>
+  <div class="eyebrow" data-step="0">성과 2 · 해결 <span style="margin:0 6px">→</span> 결과</div>
+  <h1 class="title" data-step="0" style="--d:.15s">문서를 서로 이어, <span class="pink">AI가 읽는 지식으로</span></h1>
+
+  <div class="tabs" data-step="0" style="--d:.3s">
+    <div class="tab" style="--c:var(--pink)"><b>1</b>흩어진 개별 문서</div>
+    <div class="tab" style="--c:var(--lime)"><b>2</b>조항·별표·서식 잇기</div>
+    <div class="tab" style="--c:var(--yellow)"><b>3</b>AI가 쓰는 도구</div>
+    <div class="tab" style="--c:var(--cyan)"><b>4</b>AI 매뉴얼봇</div>
+  </div>
+
+  <div class="col c1" data-step="0" style="--d:.5s; height:330px">
+    <span class="chip" style="left:0;top:10px;rotate:-4deg">인사 규정</span><span class="chip" style="left:170px;top:20px;rotate:5deg">복무 규정</span>
+    <span class="chip" style="left:20px;top:70px;rotate:3deg">경비 지침</span><span class="chip" style="left:180px;top:80px;rotate:-6deg">회계 규정</span>
+    <span class="chip" style="left:0;top:135px;rotate:-2deg">출장 규정</span><span class="chip" style="left:160px;top:140px;rotate:4deg">보안 지침</span>
+    <span class="chip" style="left:30px;top:200px;rotate:6deg">계약 사무 규칙</span><span class="chip" style="left:200px;top:205px;rotate:-3deg">감사 규정</span>
+    <span class="chip" style="left:10px;top:265px;rotate:-5deg">법인카드 지침</span><span class="chip" style="left:190px;top:270px;rotate:2deg">구매 규정</span>
+  </div>
+
+  <div class="col c2" data-step="1">
+    <svg class="graph" viewBox="0 0 375 330">
+      <path d="M70 70 Q 187 0 300 70"/>
+      <line x1="187" y1="170" x2="70" y2="70"/><line x1="187" y1="170" x2="300" y2="70"/><line x1="187" y1="170" x2="340" y2="190"/>
+      <line x1="187" y1="170" x2="210" y2="290"/><line x1="187" y1="170" x2="40" y2="210"/>
+      <circle cx="70" cy="70" r="34"/><text x="70" y="70">조항</text>
+      <circle cx="300" cy="70" r="34"/><text x="300" y="70">별표</text>
+      <circle cx="340" cy="190" r="30"/><text x="340" y="190">서식</text>
+      <circle cx="210" cy="290" r="34"/><text x="210" y="290">세칙</text>
+      <circle cx="40" cy="210" r="34"/><text x="40" y="210">지침</text>
+      <circle class="hub" cx="187" cy="170" r="58"/><text x="187" y="152" style="font-size:15px; fill:#b8f04a">사내 문서</text><text class="big" x="187" y="183">86건</text>
+    </svg>
+    <p class="cap">조항이 가리키는 <b>별표·서식·세칙</b>까지<br>서로 이어 붙였습니다</p>
+  </div>
+
+  <ul class="col c3 list" data-step="2">
+    <li>문서 검색<small>질문으로 조항 찾기</small></li>
+    <li>조항 조회<small>가리키는 별표까지</small></li>
+    <li>별표 조회<small>금액·기준표</small></li>
+    <li>서식 찾기<small>신청서·확인서</small></li>
+  </ul>
+
+  <div class="col c4" data-step="3">
+    <div class="prod">AI 매뉴얼봇</div>
+    <p>경영지원본부와 함께 만든 사내 AI</p>
+    <span class="bubble">“출장비 영수증, 원본도 내야 하나요?”</span>
+    <div class="answer"><h4>✔ 전자 사본이면 충분</h4><p>경비 지침 제12조 → 회계 세칙 제8조<br>원본은 부서에서 5년 보관</p></div>
+  </div>
+
+  <div class="progress" style="--p:.6"></div>
+  <div class="pager">03 <span>/ 04</span></div>
+</div>
+<script>
+window.FX = {
+  horizon: .55,
+  ground: { r: 1000, flat: .18, alpha: .3 },
+  tree: { x: 960, y: 1000, h: 820, seed: 11, colors: ['pink', 'lime', 'cyan'], depth: 5, leaves: 36, spin: .05, grow: false }
+};
+window.onStep = function (s) {
+  [].forEach.call(document.querySelectorAll('.tab'), function (el, i) { el.classList.toggle('on', i <= s); });
+};
+</script>
+<script><!-- include:fx.js --></script>
+</body>
+</html>

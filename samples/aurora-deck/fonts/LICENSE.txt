@@ -1,0 +1,4 @@
+Pretendard-VF.subset.ttf  (Pretendard Variable, 글자 수를 줄인 판)
+  Copyright © 2023 Kil Hyung-jin
+  This Font Software is licensed under the SIL Open Font License, Version 1.1.
+  https://github.com/orioncactus/pretendard  ·  http://scripts.sil.org/OFL
