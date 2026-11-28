@@ -1,0 +1,674 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>HTML Slide</title>
+<script src="https://appsforoffice.microsoft.com/lib/1/hosted/office.js"></script>
+<style>
+  html, body { margin: 0; height: 100%; overflow: hidden; background: #fff; font: 14px/1.4 -apple-system, "Segoe UI", sans-serif; }
+  #stage { position: absolute; inset: 0; overflow: hidden; }
+  #view { position: absolute; left: 0; top: 0; border: 0; transform-origin: 0 0; background: #fff; display: none; }
+  #empty { position: absolute; inset: 0; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 10px;
+           border: 2px dashed #b8bcc4; color: #555; text-align: center; padding: 16px; box-sizing: border-box; }
+  #empty.drag { border-color: #2f6fed; background: #f0f5ff; }
+  #empty .row { display: flex; gap: 8px; flex-wrap: wrap; justify-content: center; }
+  #empty .hint { font-size: 12px; color: #777; }
+  #bar { position: absolute; top: 6px; right: 6px; display: flex; gap: 6px; padding: 6px; border-radius: 8px;
+         background: rgba(30,30,30,.85); opacity: 0; transition: opacity .15s; z-index: 2; }
+  body:hover #bar { opacity: 1; }
+  body.show #bar { display: none; }
+  #bar [hidden] { display: none; }
+  #info { align-self: center; color: #ddd; font-size: 11px; padding: 0 4px; white-space: nowrap; }
+  button, select, input { font: inherit; font-size: 12px; padding: 4px 10px; border-radius: 6px; border: 1px solid #888; background: #fff; }
+  button, select { cursor: pointer; }
+  #empty button { font-size: 14px; padding: 8px 16px; background: #2f6fed; color: #fff; border: 0; }
+  #empty button.sub { background: #fff; color: #2f6fed; border: 1px solid #2f6fed; }
+  #empty input { font-size: 13px; padding: 7px 10px; width: 260px; }
+  #msg { position: absolute; left: 50%; bottom: 12px; transform: translateX(-50%); max-width: 90%; z-index: 3;
+         padding: 8px 14px; border-radius: 8px; background: rgba(30,30,30,.9); color: #fff; font-size: 13px;
+         opacity: 0; pointer-events: none; transition: opacity .2s; }
+  #msg.on { opacity: 1; }
+  #msg.err { background: #b00020; }
+</style>
+</head>
+<body>
+<div id="stage">
+  <iframe id="view" title="HTML"></iframe>
+  <div id="empty">
+    <div><b>HTML Slide</b><br>HTML 파일을 열거나 여기로 끌어다 놓으세요.<br>내용은 이 PPT 파일 안에 저장됩니다.</div>
+    <div class="row">
+      <button id="open1">HTML 파일 열기</button>
+      <button id="openDir" class="sub">폴더 열기</button>
+    </div>
+    <div class="hint">여러 페이지·그림·CSS가 있으면 함께 고르거나 폴더째 여세요. 서로 연결된 링크가 슬라이드 안에서 움직입니다.</div>
+    <div class="row">
+      <input id="urlIn" type="url" placeholder="또는 웹 주소(https://…)">
+      <button id="urlGo" class="sub">주소로 열기</button>
+    </div>
+  </div>
+</div>
+<div id="bar">
+  <button id="back" title="이전 페이지" hidden>◀</button>
+  <select id="page" title="이 슬라이드에서 보일 페이지" hidden></select>
+  <button id="open2">HTML 바꾸기</button>
+  <select id="size" title="페이지 크기">
+    <option value="1920x1080">1920×1080</option>
+    <option value="1280x720">1280×720</option>
+    <option value="fit">창 크기에 맞춤</option>
+  </select>
+  <button id="export" title="이 페이지를 HTML 파일로 내려받기">내보내기</button>
+  <button id="clear">지우기</button>
+  <span id="info"></span>
+</div>
+<div id="msg"></div>
+<input id="file" type="file" accept=".html,.htm,text/html,image/*,.css,.js,.svg,.json,.woff,.woff2,.ttf,.otf" multiple hidden>
+<input id="dir" type="file" webkitdirectory multiple hidden>
+<script>
+(function () {
+  'use strict';
+  // 저장 형식 v2: 페이지·그림·CSS를 한 묶음으로 만들어 gzip 압축 → base64 → 여러 설정 칸에 나눠 저장한다.
+  // 예전 형식(설정 'html'에 HTML 원문)도 그대로 읽는다.
+  var VERSION = 'v1.01';
+  var CHUNK = 500000;          // 설정 한 칸에 넣는 글자 수
+  var SHRINK_OVER = 150000;    // 저장이 실패하면 이보다 큰 그림(data URI 글자 수)을 줄여 다시 시도
+  var ADDIN = new URL('./', location.href).href;
+  var VBASE = ADDIN + 'v/';    // 페이지의 기준 주소. 없는 주소라 404.html이 받아 부모에게 돌려준다.
+
+  var $ = function (id) { return document.getElementById(id); };
+  var view = $('view'), empty = $('empty'), msg = $('msg'), sizeSel = $('size'), pageSel = $('page'), backBtn = $('back');
+  var store, pkg = null, cur = null, hist = [], msgTimer;
+
+  // ---------- 저장소 ----------
+  function officeStore() {
+    var s = Office.context.document.settings;
+    return {
+      get: function (k) { return s.get(k); },
+      put: function (k, v) { if (v === null || v === undefined) s.remove(k); else s.set(k, v); },
+      save: function () {
+        return new Promise(function (res, rej) {
+          s.saveAsync(function (r) {
+            if (r.status === Office.AsyncResultStatus.Succeeded) return res();
+            // 실패하면 메모리의 설정을 문서에 저장된 값으로 되돌린다
+            if (s.refreshAsync) s.refreshAsync(function () { rej(r.error); }); else rej(r.error);
+          });
+        });
+      }
+    };
+  }
+  // Office 밖(일반 브라우저)에서 열었을 때 확인용
+  function browserStore() {
+    var mem = {};
+    return {
+      get: function (k) { try { var v = localStorage.getItem('htmlslide:' + k); return v === null ? (mem[k] === undefined ? null : mem[k]) : JSON.parse(v); } catch (e) { return mem[k] === undefined ? null : mem[k]; } },
+      put: function (k, v) {
+        if (v === null || v === undefined) { delete mem[k]; try { localStorage.removeItem('htmlslide:' + k); } catch (e) {} }
+        else { mem[k] = v; try { localStorage.setItem('htmlslide:' + k, JSON.stringify(v)); } catch (e) {} }
+      },
+      save: function () { return Promise.resolve(); }
+    };
+  }
+
+  // ---------- 압축 ----------
+  function bytesToB64(u8) {
+    var s = '', step = 0x8000;
+    for (var i = 0; i < u8.length; i += step) s += String.fromCharCode.apply(null, u8.subarray(i, i + step));
+    return btoa(s);
+  }
+  function b64ToBytes(b64) {
+    var s = atob(b64), u8 = new Uint8Array(s.length);
+    for (var i = 0; i < s.length; i++) u8[i] = s.charCodeAt(i);
+    return u8;
+  }
+  function pipe(u8, stream) {
+    return new Response(new Blob([u8]).stream().pipeThrough(stream)).arrayBuffer().then(function (b) { return new Uint8Array(b); });
+  }
+  function encode(obj) {
+    var json = JSON.stringify(obj);
+    if (!window.CompressionStream) return Promise.resolve({ enc: 'b64', text: bytesToB64(new TextEncoder().encode(json)) });
+    return pipe(new TextEncoder().encode(json), new CompressionStream('gzip')).then(function (z) { return { enc: 'gz', text: bytesToB64(z) }; });
+  }
+  function decode(enc, text) {
+    var u8 = b64ToBytes(text);
+    var p = enc === 'gz' ? pipe(u8, new DecompressionStream('gzip')) : Promise.resolve(u8);
+    return p.then(function (b) { return JSON.parse(new TextDecoder().decode(b)); });
+  }
+
+  function readPkg() {
+    var meta = store.get('pkg');
+    if (meta && meta.v === 2) {
+      var parts = [];
+      for (var i = 0; i < meta.n; i++) parts.push(store.get('c' + i) || '');
+      stored = meta.len || parts.join('').length;
+      return decode(meta.enc, parts.join(''));
+    }
+    var deck = store.get('deck'); // 78241fd 판 형식: 'z:'+gzip base64 또는 'j:'+JSON, { start, files }
+    if (deck) {
+      stored = deck.length;
+      var d = deck.slice(0, 2) === 'j:' ? Promise.resolve(JSON.parse(deck.slice(2))) : decode('gz', deck.slice(2));
+      return d.then(function (o) { return { start: o.start, pages: o.files }; });
+    }
+    var html = store.get('html'); // 예전 형식
+    if (html) stored = html.length;
+    if (html) return Promise.resolve({ start: 'index.html', pages: { 'index.html': html } });
+    return Promise.resolve(null);
+  }
+
+  function writePkg(obj) {
+    return encode(obj).then(function (e) {
+      var old = store.get('pkg'), n = Math.ceil(e.text.length / CHUNK) || 1, i;
+      for (i = 0; i < n; i++) store.put('c' + i, e.text.slice(i * CHUNK, (i + 1) * CHUNK));
+      if (old && old.n) for (i = n; i < old.n; i++) store.put('c' + i, null);
+      store.put('pkg', { v: 2, enc: e.enc, n: n, len: e.text.length });
+      store.put('html', null); store.put('deck', null);
+      store.put('url', null);
+      return store.save().then(function () { return e.text.length; });
+    });
+  }
+
+  function clearAll() {
+    var old = store.get('pkg');
+    if (old && old.n) for (var i = 0; i < old.n; i++) store.put('c' + i, null);
+    store.put('pkg', null); store.put('html', null); store.put('deck', null); store.put('url', null); store.put('start', null);
+    return store.save();
+  }
+
+  // ---------- 경로 ----------
+  function normPath(p) {
+    var out = [];
+    p.split('/').forEach(function (seg) {
+      if (seg === '' || seg === '.') return;
+      if (seg === '..') out.pop(); else out.push(seg);
+    });
+    return out.join('/');
+  }
+  function dirOf(p) { var i = p.lastIndexOf('/'); return i < 0 ? '' : p.slice(0, i + 1); }
+  function isExternal(ref) { return /^([a-z][a-z0-9+.\-]*:|\/\/)/i.test(ref); }
+  function splitRef(ref) {
+    var m = /^([^?#]*)(\?[^#]*)?(#.*)?$/.exec(ref) || [ref, ref];
+    return { path: m[1] || '', hash: m[3] || '' };
+  }
+  function safeDecode(s) { try { return decodeURIComponent(s); } catch (e) { return s; } }
+  function resolve(fromPath, ref) {
+    var p = safeDecode(splitRef(ref).path);
+    return normPath(p.charAt(0) === '/' ? p : dirOf(fromPath) + p);
+  }
+  function findKey(map, path) {
+    if (Object.prototype.hasOwnProperty.call(map, path)) return path;
+    var low = path.toLowerCase(), keys = Object.keys(map);
+    for (var i = 0; i < keys.length; i++) if (keys[i].toLowerCase() === low) return keys[i];
+    return null;
+  }
+  function findPage(path) {
+    if (!pkg) return null;
+    var cands = [path];
+    if (path === '' || /\/$/.test(path)) cands.push(path + 'index.html');
+    else if (!/\.html?$/i.test(path)) cands.push(path + '.html', path + '/index.html');
+    for (var i = 0; i < cands.length; i++) { var k = findKey(pkg.pages, normPath(cands[i])); if (k) return k; }
+    return null;
+  }
+
+  // ---------- 파일 묶기: 그림·CSS·JS를 페이지 안에 넣는다 ----------
+  function readFile(f, asText) {
+    return new Promise(function (res, rej) {
+      var r = new FileReader();
+      r.onload = function () { res(String(r.result)); };
+      r.onerror = function () { rej(r.error); };
+      if (asText) r.readAsText(f); else r.readAsDataURL(f);
+    });
+  }
+  var MIME = { png: 'image/png', jpg: 'image/jpeg', jpeg: 'image/jpeg', gif: 'image/gif', webp: 'image/webp', svg: 'image/svg+xml',
+    avif: 'image/avif', bmp: 'image/bmp', ico: 'image/x-icon', mp4: 'video/mp4', webm: 'video/webm', mp3: 'audio/mpeg', wav: 'audio/wav',
+    ogg: 'audio/ogg', woff: 'font/woff', woff2: 'font/woff2', ttf: 'font/ttf', otf: 'font/otf', json: 'application/json',
+    css: 'text/css', js: 'text/javascript', vtt: 'text/vtt', pdf: 'application/pdf' };
+  var isHtml = function (p) { return /\.html?$/i.test(p); };
+  var isText = function (p) { return /\.(html?|css|js|mjs|json|svg|txt)$/i.test(p); };
+
+  function bundle(entries) { // entries: [{path, file}]
+    var texts = {}, files = {};
+    entries.forEach(function (e) { files[e.path] = e.file; });
+    return Promise.all(entries.map(function (e) {
+      return readFile(e.file, isText(e.path)).then(function (t) { texts[e.path] = t; });
+    })).then(function () {
+      var dataCache = {};
+      function dataUri(path) {
+        if (dataCache[path]) return Promise.resolve(dataCache[path]);
+        return readFile(files[path], false).then(function (d) {
+          // 브라우저가 종류를 모르면 application/octet-stream 으로 읽으므로 확장자로 바로잡는다
+          var ext = (/\.([a-z0-9]+)$/i.exec(path) || [])[1], t = ext && MIME[ext.toLowerCase()];
+          if (t) d = d.replace(/^data:[^;,]*/, 'data:' + t);
+          dataCache[path] = d; return d;
+        });
+      }
+      function local(fromPath, ref) {
+        if (!ref || isExternal(ref) || ref.charAt(0) === '#') return null;
+        return findKey(files, resolve(fromPath, ref));
+      }
+      function cssResolve(css, cssPath, depth) {
+        var jobs = [];
+        css = css.replace(/@import\s+(?:url\(\s*)?(['"]?)([^'")\s;]+)\1\s*\)?\s*;/gi, function (all, q, ref) {
+          var k = local(cssPath, ref);
+          if (!k || depth > 4) return all;
+          var token = '\u0000imp' + jobs.length + '\u0000';
+          jobs.push(cssResolve(texts[k] || '', k, depth + 1).then(function (t) { return [token, t]; }));
+          return token;
+        });
+        css = css.replace(/url\(\s*(['"]?)([^'")]+)\1\s*\)/gi, function (all, q, ref) {
+          var k = local(cssPath, ref.trim());
+          if (!k) return all;
+          var token = '\u0000url' + jobs.length + '\u0000';
+          jobs.push(dataUri(k).then(function (d) { return [token, 'url("' + d + '")']; }));
+          return token;
+        });
+        return Promise.all(jobs).then(function (rs) { rs.forEach(function (r) { css = css.split(r[0]).join(r[1]); }); return css; });
+      }
+      function srcsetResolve(v, from) {
+        return Promise.all(v.split(',').map(function (part) {
+          var bits = part.trim().split(/\s+/), k = local(from, bits[0]);
+          if (!k) return Promise.resolve(part.trim());
+          return dataUri(k).then(function (d) { bits[0] = d; return bits.join(' '); });
+        })).then(function (a) { return a.join(', '); });
+      }
+      function page(path) {
+        var src = texts[path];
+        var doc = new DOMParser().parseFromString(src, 'text/html');
+        var jobs = [], changed = false;
+        function attr(sel, name) {
+          doc.querySelectorAll(sel).forEach(function (el) {
+            var k = local(path, el.getAttribute(name));
+            if (!k || isHtml(k)) return;
+            changed = true;
+            jobs.push(dataUri(k).then(function (d) { el.setAttribute(name, d); }));
+          });
+        }
+        attr('img[src],source[src],video[src],audio[src],track[src],embed[src],input[type=image][src],iframe[src]', 'src');
+        attr('video[poster]', 'poster');
+        attr('object[data]', 'data');
+        attr('link[rel~=icon][href],link[rel=preload][href],link[rel=manifest][href]', 'href');
+        attr('image[href],use[href]', 'href');
+        doc.querySelectorAll('[srcset]').forEach(function (el) {
+          var v = el.getAttribute('srcset');
+          if (!v.split(',').some(function (p) { return local(path, p.trim().split(/\s+/)[0]); })) return;
+          changed = true;
+          jobs.push(srcsetResolve(v, path).then(function (r) { el.setAttribute('srcset', r); }));
+        });
+        doc.querySelectorAll('link[rel~=stylesheet][href]').forEach(function (el) {
+          var k = local(path, el.getAttribute('href'));
+          if (!k) return;
+          changed = true;
+          jobs.push(cssResolve(texts[k] || '', k, 0).then(function (css) {
+            var st = doc.createElement('style');
+            if (el.getAttribute('media')) st.setAttribute('media', el.getAttribute('media'));
+            st.textContent = css;
+            el.parentNode.replaceChild(st, el);
+          }));
+        });
+        doc.querySelectorAll('style').forEach(function (el) {
+          if (!/url\(|@import/i.test(el.textContent)) return;
+          jobs.push(cssResolve(el.textContent, path, 0).then(function (css) { if (css !== el.textContent) { changed = true; el.textContent = css; } }));
+        });
+        doc.querySelectorAll('[style]').forEach(function (el) {
+          var v = el.getAttribute('style');
+          if (!/url\(/i.test(v)) return;
+          jobs.push(cssResolve(v, path, 0).then(function (css) { if (css !== v) { changed = true; el.setAttribute('style', css); } }));
+        });
+        doc.querySelectorAll('script[src]').forEach(function (el) {
+          var k = local(path, el.getAttribute('src'));
+          if (!k) return;
+          changed = true;
+          el.removeAttribute('src');
+          el.textContent = (texts[k] || '').replace(/<\/script/gi, '<\\/script');
+        });
+        return Promise.all(jobs).then(function () {
+          if (!changed) return src; // 고칠 것이 없으면 원문 그대로
+          var dt = doc.doctype ? '<!doctype html>\n' : '';
+          return dt + doc.documentElement.outerHTML;
+        });
+      }
+      var pagePaths = Object.keys(texts).filter(isHtml);
+      if (!pagePaths.length) throw new Error('HTML 파일이 없습니다.');
+      var pages = {};
+      return Promise.all(pagePaths.map(function (p) { return page(p).then(function (h) { pages[p] = h; }); })).then(function () {
+        var start = pagePaths.filter(function (p) { return /(^|\/)index\.html?$/i.test(p); })
+          .sort(function (a, b) { return a.split('/').length - b.split('/').length; })[0];
+        if (!start) start = entries.map(function (e) { return e.path; }).filter(isHtml)[0];
+        return { start: start, pages: pages };
+      });
+    });
+  }
+
+  // 저장이 실패할 때 쓰는 그림 줄이기: 큰 data URI 그림을 2560px 이내 WebP/JPEG로 다시 만든다
+  function shrinkImages(obj) {
+    var re = /data:image\/(png|jpeg|jpg|webp|gif|bmp);base64,[A-Za-z0-9+\/=]+/g, seen = {}, list = [];
+    Object.keys(obj.pages).forEach(function (k) {
+      (obj.pages[k].match(re) || []).forEach(function (u) { if (u.length > SHRINK_OVER && !seen[u]) { seen[u] = 1; list.push(u); } });
+    });
+    var count = 0;
+    return Promise.all(list.map(function (u) {
+      return new Promise(function (res) {
+        var img = new Image();
+        img.onload = function () {
+          var k = Math.min(1, 2560 / Math.max(img.naturalWidth, img.naturalHeight));
+          var c = document.createElement('canvas');
+          c.width = Math.round(img.naturalWidth * k); c.height = Math.round(img.naturalHeight * k);
+          c.getContext('2d').drawImage(img, 0, 0, c.width, c.height);
+          var out = c.toDataURL('image/webp', 0.82);
+          if (out.indexOf('data:image/webp') !== 0 && /^data:image\/jpe?g/.test(u)) out = c.toDataURL('image/jpeg', 0.82);
+          res(out.length < u.length * 0.9 && out.indexOf('data:image/png') !== 0 ? [u, out] : null);
+        };
+        img.onerror = function () { res(null); };
+        img.src = u;
+      });
+    })).then(function (pairs) {
+      pairs.forEach(function (p) {
+        if (!p) return;
+        count++;
+        Object.keys(obj.pages).forEach(function (k) { obj.pages[k] = obj.pages[k].split(p[0]).join(p[1]); });
+      });
+      return count;
+    });
+  }
+
+  // ---------- 화면 ----------
+  function toast(text, err, ms) {
+    msg.textContent = text;
+    msg.className = 'on' + (err ? ' err' : '');
+    clearTimeout(msgTimer);
+    msgTimer = setTimeout(function () { msg.className = ''; }, ms || (err ? 6000 : 2500));
+  }
+  function mb(n) { return (n / 1048576).toFixed(n < 104858 ? 2 : 1) + 'MB'; }
+
+  function layout() {
+    var size = sizeSel.value;
+    if (size === 'fit') { view.style.width = '100%'; view.style.height = '100%'; view.style.transform = 'none'; return; }
+    var wh = size.split('x'), w = +wh[0], h = +wh[1];
+    var k = Math.min(innerWidth / w, innerHeight / h);
+    view.style.width = w + 'px'; view.style.height = h + 'px';
+    view.style.transform = 'translate(' + (innerWidth - w * k) / 2 + 'px,' + (innerHeight - h * k) / 2 + 'px) scale(' + k + ')';
+  }
+
+  // 페이지 안에 넣는 링크 처리기: 같은 묶음의 페이지로 가는 링크·#앵커·바깥 주소를 부모(애드인)가 처리한다
+  function router(path, hash) {
+    var code = '(' + function (CUR, HASH) {
+      function go(t) { parent.postMessage(t, '*'); }
+      function scrollToId(id) {
+        id = decodeURIComponent(id || '');
+        if (!id) { scrollTo(0, 0); return true; }
+        var el = document.getElementById(id) || document.getElementsByName(id)[0];
+        if (el) { el.scrollIntoView(); return true; }
+        return false;
+      }
+      function onClick(e) {
+        if (e.defaultPrevented || e.button) return;
+        var a = e.target && e.target.closest && e.target.closest('a[href], area[href]');
+        if (!a) return;
+        var h = a.getAttribute('href').trim();
+        if (/^javascript:/i.test(h) || a.hasAttribute('download')) return;
+        e.preventDefault();
+        if (h.charAt(0) === '#') { if (!scrollToId(h.slice(1))) go({ hs: 'nav', from: CUR, href: h }); return; }
+        if (/^([a-z][a-z0-9+.\-]*:|\/\/)/i.test(h)) { go({ hs: 'open', url: a.href || h }); return; }
+        go({ hs: 'nav', from: CUR, href: h });
+      }
+      // 슬라이드 쇼에서 HTML 안을 클릭한 뒤에도 → · Space · PageDown 으로 다음 슬라이드로 넘어가게 부모에 알린다
+      function editable(t) { return t && (t.isContentEditable || /^(INPUT|TEXTAREA|SELECT)$/.test(t.tagName)); }
+      function onKey(e) {
+        if (e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey || editable(e.target)) return;
+        var dir = { ArrowRight: 1, PageDown: 1, ArrowLeft: -1, PageUp: -1 }[e.key];
+        var scrollable = document.documentElement.scrollHeight > innerHeight + 2;
+        if (!dir && !scrollable) dir = { ' ': e.shiftKey ? -1 : 1, ArrowDown: 1, ArrowUp: -1 }[e.key];
+        if (dir) go({ hs: 'key', dir: dir });
+      }
+      function onSubmit(e) {
+        if (e.defaultPrevented) return;
+        var act = (e.target.getAttribute('action') || '').trim();
+        if (/^https?:/i.test(act)) return;
+        e.preventDefault(); // 파일 안의 폼은 보낼 곳이 없다: 깃헙 오류 화면으로 가지 않게 막는다
+      }
+      document.addEventListener('DOMContentLoaded', function () {
+        // 페이지 스크립트가 먼저 처리하도록 가장 나중에 등록한다
+        window.addEventListener('click', onClick);
+        window.addEventListener('submit', onSubmit);
+        window.addEventListener('keydown', onKey);
+        if (HASH) scrollToId(HASH.slice(1));
+      });
+    }.toString() + ')(' + JSON.stringify(path) + ',' + JSON.stringify(hash || '') + ');';
+    var dir = dirOf(path).split('/').map(encodeURIComponent).join('/');
+    return '<base href="' + VBASE + dir + '"><script>' + code.replace(/<\/script/gi, '<\\/script') + '<\/script>';
+  }
+  function withRouter(html, path, hash) {
+    var inj = router(path, hash);
+    if (/<base\s/i.test(html)) inj = inj.replace(/^<base[^>]*>/, ''); // 페이지가 정한 base가 있으면 그대로 둔다
+    var m = /<head[^>]*>/i.exec(html);
+    if (m) return html.slice(0, m.index + m[0].length) + inj + html.slice(m.index + m[0].length);
+    m = /<html[^>]*>/i.exec(html);
+    if (m) return html.slice(0, m.index + m[0].length) + inj + html.slice(m.index + m[0].length);
+    m = /^\s*<!doctype[^>]*>/i.exec(html);
+    if (m) return m[0] + inj + html.slice(m[0].length);
+    return inj + html;
+  }
+
+  function setSandbox(url) {
+    var s = 'allow-scripts allow-forms allow-modals allow-popups allow-popups-to-escape-sandbox allow-pointer-lock';
+    // 다른 도메인의 웹 페이지는 자기 쿠키·저장소가 있어야 제대로 돈다(애드인과 같은 도메인이면 주지 않는다)
+    if (url) { try { if (new URL(url).origin !== location.origin) s += ' allow-same-origin'; } catch (e) {} }
+    view.setAttribute('sandbox', s);
+  }
+
+  function showPage(path, hash, push) {
+    if (push && cur && cur !== path) hist.push(cur);
+    cur = path;
+    setSandbox(null);
+    view.removeAttribute('src');
+    view.srcdoc = withRouter(pkg.pages[path], path, hash);
+    backBtn.hidden = !hist.length;
+    if (!pageSel.hidden) pageSel.value = path;
+  }
+
+  function slide(dir) {
+    if (!document.body.classList.contains('show') || !window.Office || !Office.context || !Office.context.document) return;
+    try {
+      Office.context.document.goToByIdAsync(dir > 0 ? Office.Index.Next : Office.Index.Previous, Office.GoToType.Index, function () {});
+    } catch (e) {}
+  }
+
+  var stored = 0; // 저장된 글자 수(압축 후)
+  function showInfo() {
+    var t = VERSION;
+    if (store && store.get('url')) t += ' · 주소';
+    else if (pkg) t += ' · ' + mb(stored) + ' · ' + Object.keys(pkg.pages).length + '쪽';
+    $('info').textContent = t;
+    $('export').hidden = !pkg;
+  }
+
+  function exportPage() {
+    if (!pkg || !cur) return;
+    var name = cur.split('/').pop() || 'page.html';
+    var a = document.createElement('a');
+    a.href = URL.createObjectURL(new Blob([pkg.pages[cur]], { type: 'text/html' }));
+    a.download = name;
+    document.body.appendChild(a); a.click();
+    setTimeout(function () { URL.revokeObjectURL(a.href); a.remove(); }, 60000);
+    toast('"' + name + '" 를 내려받았습니다(그림·CSS가 안에 들어간 한 파일).');
+  }
+
+  function fillPages() {
+    var keys = pkg ? Object.keys(pkg.pages).sort() : [];
+    pageSel.innerHTML = '';
+    keys.forEach(function (k) { var o = document.createElement('option'); o.value = k; o.textContent = k; pageSel.appendChild(o); });
+    pageSel.hidden = keys.length < 2;
+  }
+
+  function render() {
+    sizeSel.value = store.get('size') || '1920x1080';
+    hist = []; backBtn.hidden = true;
+    var url = store.get('url');
+    if (url) {
+      pkg = null; fillPages();
+      setSandbox(url);
+      view.removeAttribute('srcdoc');
+      view.src = url;
+      view.style.display = 'block'; empty.style.display = 'none';
+      layout(); showInfo();
+      return Promise.resolve();
+    }
+    return readPkg().then(function (p) {
+      pkg = p; fillPages();
+      if (pkg) {
+        var start = store.get('start');
+        showPage(start && pkg.pages[start] !== undefined ? start : pkg.start, '', false);
+        view.style.display = 'block'; empty.style.display = 'none';
+      } else {
+        view.removeAttribute('srcdoc'); view.removeAttribute('src');
+        view.style.display = 'none'; empty.style.display = 'flex';
+      }
+      layout(); showInfo();
+    }, function (e) { toast('저장된 HTML을 읽지 못했습니다: ' + (e && e.message), true); });
+  }
+
+  function save(obj, rawSize) {
+    toast('저장하는 중…', false, 60000);
+    return writePkg(obj).then(function (len) {
+      toast('저장했습니다: HTML ' + mb(rawSize) + ' → 파일 안 ' + mb(len));
+    }, function (err) {
+      // 문서 설정이 받아들이지 않으면 큰 그림을 줄여서 한 번 더 시도한다
+      return shrinkImages(obj).then(function (n) {
+        if (!n) throw err;
+        return writePkg(obj).then(function (len) {
+          toast('용량이 커서 그림 ' + n + '개를 줄여 저장했습니다: 파일 안 ' + mb(len));
+        });
+      });
+    }).then(render, function (e) {
+      toast('저장하지 못했습니다(' + ((e && (e.message || e.name)) || '알 수 없는 오류') + '). 그림·동영상을 줄이거나, 웹에 올린 뒤 "주소로 열기"를 쓰세요.', true, 10000);
+    });
+  }
+
+  function load(entries) {
+    if (!entries.length) return;
+    var raw = entries.reduce(function (a, e) { return a + e.file.size; }, 0);
+    toast('파일을 묶는 중…', false, 60000);
+    bundle(entries).then(function (obj) { store.put('start', null); return save(obj, raw); })
+      .catch(function (e) { toast((e && e.message) || '파일을 읽지 못했습니다.', true); });
+  }
+
+  function fromFileList(list, useRel) {
+    var arr = Array.prototype.slice.call(list);
+    return arr.map(function (f) {
+      var p = (useRel && f.webkitRelativePath) || f.name;
+      if (useRel && f.webkitRelativePath) p = p.split('/').slice(1).join('/'); // 맨 위 폴더 이름은 뺀다
+      return { path: normPath(p), file: f };
+    }).filter(function (e) { return !/(^|\/)\./.test(e.path); });
+  }
+
+  // 끌어다 놓은 폴더 안까지 읽는다
+  function fromDrop(dt) {
+    var items = dt.items && dt.items.length && dt.items[0].webkitGetAsEntry ? Array.prototype.slice.call(dt.items) : null;
+    if (!items) return Promise.resolve(fromFileList(dt.files, false));
+    var out = [], roots = items.map(function (it) { return it.webkitGetAsEntry(); }).filter(Boolean);
+    var single = roots.length === 1 && roots[0].isDirectory;
+    function walk(entry, prefix) {
+      if (entry.isFile) return new Promise(function (res) { entry.file(function (f) { out.push({ path: normPath(prefix + entry.name), file: f }); res(); }, res); });
+      if (entry.isDirectory) {
+        var reader = entry.createReader(), all = [];
+        return new Promise(function (res) {
+          (function more() {
+            reader.readEntries(function (ents) {
+              if (!ents.length) return Promise.all(all.map(function (e) { return walk(e, prefix + entry.name + '/'); })).then(res);
+              all = all.concat(ents); more();
+            }, res);
+          })();
+        });
+      }
+      return Promise.resolve();
+    }
+    return Promise.all(roots.map(function (r) {
+      return single ? new Promise(function (res) {
+        var reader = r.createReader(), all = [];
+        (function more() {
+          reader.readEntries(function (ents) {
+            if (!ents.length) return Promise.all(all.map(function (e) { return walk(e, ''); })).then(res);
+            all = all.concat(ents); more();
+          }, res);
+        })();
+      }) : walk(r, '');
+    })).then(function () { return out.filter(function (e) { return !/(^|\/)\./.test(e.path); }); });
+  }
+
+  function openExternal(url) {
+    try {
+      if (window.Office && Office.context && Office.context.ui && Office.context.ui.openBrowserWindow) { Office.context.ui.openBrowserWindow(url); return; }
+    } catch (e) {}
+    window.open(url, '_blank', 'noopener');
+  }
+
+  addEventListener('message', function (e) {
+    var d = e.data;
+    if (!d || typeof d !== 'object' || !d.hs) return;
+    if (d.hs === 'key') { if (e.source === view.contentWindow) slide(d.dir); return; }
+    if (d.hs === 'open') {
+      if (e.source !== view.contentWindow) return;
+      if (/^(https?|mailto|tel):/i.test(d.url)) openExternal(d.url);
+      return;
+    }
+    if (!pkg) return;
+    var path, hash;
+    if (d.hs === 'nav') {
+      if (e.source !== view.contentWindow) return;
+      path = d.href.charAt(0) === '#' ? d.from : resolve(d.from || cur, d.href);
+      hash = splitRef(d.href).hash;
+    } else if (d.hs === 'v404') {
+      // 페이지 스크립트가 직접 주소를 바꾼 경우(location.href = 'b.html' 등): 404.html이 그 주소를 알려 준다
+      if (e.source !== view.contentWindow || d.url.indexOf(VBASE) !== 0) return;
+      var rest = d.url.slice(VBASE.length);
+      path = resolve('', rest); hash = splitRef(rest).hash;
+    } else return;
+    var key = findPage(path);
+    if (key) { showPage(key, hash, true); return; }
+    if (d.hs === 'v404') showPage(cur, '', false); // 원래 페이지로 되돌린다
+    toast('"' + (path || d.href) + '" 파일이 이 슬라이드에 없습니다. HTML 바꾸기에서 연결된 파일도 함께 고르거나 폴더째 여세요.', true);
+  });
+
+  $('open1').onclick = $('open2').onclick = function () { $('file').click(); };
+  $('openDir').onclick = function () { $('dir').click(); };
+  $('file').onchange = function () { load(fromFileList(this.files, false)); this.value = ''; };
+  $('dir').onchange = function () { load(fromFileList(this.files, true)); this.value = ''; };
+  $('urlGo').onclick = function () {
+    var u = $('urlIn').value.trim();
+    if (!/^https:\/\//i.test(u)) { toast('https:// 로 시작하는 주소를 넣으세요.', true); return; }
+    clearAll().then(function () { store.put('url', u); return store.save(); }).then(render, function (e) { toast('저장 실패: ' + (e && e.message), true); });
+  };
+  $('urlIn').onkeydown = function (e) { if (e.key === 'Enter') $('urlGo').click(); };
+  $('clear').onclick = function () { clearAll().then(render); };
+  $('export').onclick = exportPage;
+  // 애드인 바깥 틀에 포커스가 있을 때도 같은 키로 슬라이드를 넘긴다
+  addEventListener('keydown', function (e) {
+    if (e.defaultPrevented || e.altKey || e.ctrlKey || e.metaKey || /^(INPUT|TEXTAREA|SELECT)$/.test(e.target.tagName)) return;
+    var dir = { ArrowRight: 1, PageDown: 1, ' ': e.shiftKey ? -1 : 1, ArrowDown: 1, ArrowLeft: -1, PageUp: -1, ArrowUp: -1 }[e.key];
+    if (dir) slide(dir);
+  });
+  backBtn.onclick = function () { if (hist.length) { var p = hist.pop(); showPage(p, '', false); } };
+  pageSel.onchange = function () { hist = []; showPage(pageSel.value, '', false); store.put('start', pageSel.value); store.save(); };
+  sizeSel.onchange = function () { store.put('size', sizeSel.value); store.save().then(layout); };
+  empty.ondragover = function (e) { e.preventDefault(); empty.classList.add('drag'); };
+  empty.ondragleave = function () { empty.classList.remove('drag'); };
+  empty.ondrop = function (e) { e.preventDefault(); empty.classList.remove('drag'); fromDrop(e.dataTransfer).then(load); };
+  addEventListener('resize', layout);
+
+  function watchView() {
+    // 슬라이드 쇼('read')에서는 도구 막대를 숨긴다
+    function apply(v) { document.body.classList.toggle('show', v === 'read'); }
+    Office.context.document.getActiveViewAsync(function (r) { apply(r.value); });
+    Office.context.document.addHandlerAsync(Office.EventType.ActiveViewChanged, function (e) { apply(e.activeView); });
+  }
+
+  function start(inOffice) {
+    store = inOffice ? officeStore() : browserStore();
+    if (inOffice) watchView();
+    render();
+  }
+
+  if (window.Office) Office.onReady(function (info) { start(!!info.host); });
+  else start(false);
+})();
+</script>
+</body>
+</html>
