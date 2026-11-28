@@ -37,7 +37,8 @@ done
 echo "== 확인 (반영까지 1~2분 걸릴 수 있음)"
 for host in "$CF_HOST" "$GH_HOST"; do
   for i in $(seq 1 20); do
-    if curl -fsS "$host/addin/index.html?t=$(date +%s)" | grep -q "var VERSION = '$VER'"; then echo "OK $host $VER"; break; fi
+    body=$(curl -fsS "$host/addin/index.html?t=$(date +%s)" || true)
+    if [[ "$body" == *"var VERSION = '$VER'"* ]]; then echo "OK $host $VER"; break; fi
     [ "$i" = 20 ] && echo "아직 예전 판: $host" || sleep 6
   done
 done
