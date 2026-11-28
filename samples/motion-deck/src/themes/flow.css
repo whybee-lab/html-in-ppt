@@ -1,0 +1,10 @@
+/* 흐르는 물결: 짙은 남색에서 청록·자홍으로 번지는 그라데이션 */
+:root {
+  --bg: #0a1024; --text: #f5f7fb; --soft: #d0d6e4; --muted: #9aa4bc; --dim: #66708c; --dim-bg: #3a4360;
+  --line: rgba(255,255,255,.16); --panel: rgba(255,255,255,.08); --panel-line: rgba(255,255,255,.26);
+  --pink: #ff6fae; --lime: #5ef2c2; --cyan: #64c8ff; --yellow: #ffd36e; --on-accent: #0a1024;
+  --bubble-bg: #fff; --bubble-fg: #121a33; --bubble-shadow: rgba(255,255,255,.2);
+  --hit-bg: rgba(255,111,174,.14); --hit-fg: #f3d2e2; --ok-bg: rgba(94,242,194,.12); --ok-fg: #d6f7ec;
+  --node-bg: rgba(10,16,36,.8); --hub-bg: rgba(10,40,40,.85); --glow-cyan: rgba(100,200,255,.6); --card-shadow: rgba(0,0,20,.45);
+}
+.chip, .pill, .hit, .answer { -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px); }

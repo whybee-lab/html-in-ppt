@@ -1,14 +1,5 @@
-:root {
-  --bg: #04070d;
-  --text: #f2f4f7;
-  --muted: #8b93a1;
-  --line: rgba(255,255,255,.12);
-  --pink: #ff4f86;
-  --lime: #b8f04a;
-  --cyan: #3cc4ff;
-  --yellow: #f2e14c;
-  --ease: cubic-bezier(.2,.8,.2,1);
-}
+/* 색은 themes/*.css 가 정한다. 여기서는 공통 부품만 */
+:root { --ease: cubic-bezier(.2,.8,.2,1); }
 * { box-sizing: border-box; }
 html, body { margin: 0; height: 100%; overflow: hidden; background: var(--bg); }
 body {
@@ -25,12 +16,12 @@ body {
 .eyebrow::before { content: ''; width: 36px; height: 2px; background: currentColor; transform-origin: left; transform: scaleX(0); transition: transform 1s var(--ease) .2s; }
 .eyebrow.in::before { transform: none; }
 .title { position: absolute; left: 150px; top: 170px; margin: 0; font-size: 64px; font-weight: 800; line-height: 1.25; letter-spacing: -0.035em; }
-.lead { font-size: 28px; color: #c9ced6; font-weight: 400; }
+.lead { font-size: 28px; color: var(--soft); font-weight: 400; }
 .lead b, .title b { font-weight: 800; }
 .pink { color: var(--pink); } .lime { color: var(--lime); } .cyan { color: var(--cyan); } .yellow { color: var(--yellow); }
 .pager { position: absolute; right: 120px; bottom: 76px; font-size: 22px; font-weight: 700; color: var(--text); }
-.pager span { color: #5b6270; font-weight: 400; }
-.progress { position: absolute; left: 0; bottom: 64px; height: 2px; width: calc(var(--p) * 100%); background: linear-gradient(90deg, rgba(184,240,74,.15), var(--lime) 60%, var(--cyan)); box-shadow: 0 0 12px rgba(60,196,255,.6); }
+.pager span { color: var(--dim); font-weight: 400; }
+.progress { position: absolute; left: 0; bottom: 64px; height: 2px; width: calc(var(--p) * 100%); background: linear-gradient(90deg, transparent, var(--lime) 60%, var(--cyan)); box-shadow: 0 0 12px var(--glow-cyan); }
 
 /* 클릭 단계 연출: data-step="n" 은 n번째 클릭에서 나타난다 */
 [data-step] { opacity: 0; transform: translateY(28px); filter: blur(10px);
@@ -46,8 +37,8 @@ body {
 
 /* 공용 부품 */
 .chip { display: inline-flex; align-items: center; gap: 8px; padding: 6px 12px; border-radius: 6px;
-  font-size: 17px; color: #c9ced6; background: rgba(8,12,20,.72); border: 1px solid rgba(255,255,255,.18); white-space: nowrap; }
+  font-size: 17px; color: var(--soft); background: var(--panel); border: 1px solid var(--panel-line); white-space: nowrap; }
 .chip::before { content: ''; width: 10px; height: 12px; border: 1.5px solid currentColor; border-radius: 2px; opacity: .8; }
-.bubble { display: inline-block; padding: 18px 30px; border-radius: 40px; background: #fff; color: #10131a; font-size: 28px; font-weight: 700;
-  box-shadow: 0 10px 40px rgba(255,255,255,.18); }
-.pill { display: inline-block; padding: 12px 24px; border-radius: 30px; border: 1px solid rgba(255,255,255,.3); background: rgba(10,14,22,.6); font-size: 22px; font-weight: 600; }
+.bubble { display: inline-block; padding: 18px 30px; border-radius: 40px; background: var(--bubble-bg); color: var(--bubble-fg); font-size: 28px; font-weight: 700;
+  box-shadow: 0 10px 40px var(--bubble-shadow); }
+.pill { display: inline-block; padding: 12px 24px; border-radius: 30px; border: 1px solid var(--panel-line); background: var(--panel); font-size: 22px; font-weight: 600; }

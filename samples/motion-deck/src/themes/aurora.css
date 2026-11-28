@@ -1,0 +1,9 @@
+/* 오로라 나무: 깊은 밤하늘, 분홍·라임·하늘색 */
+:root {
+  --bg: #04070d; --text: #f2f4f7; --soft: #c9ced6; --muted: #8b93a1; --dim: #5b6270; --dim-bg: #3a4150;
+  --line: rgba(255,255,255,.12); --panel: rgba(8,12,20,.72); --panel-line: rgba(255,255,255,.2);
+  --pink: #ff4f86; --lime: #b8f04a; --cyan: #3cc4ff; --yellow: #f2e14c; --on-accent: #0b0e14;
+  --bubble-bg: #fff; --bubble-fg: #10131a; --bubble-shadow: rgba(255,255,255,.18);
+  --hit-bg: rgba(40,8,20,.72); --hit-fg: #d6b9c4; --ok-bg: rgba(30,48,10,.6); --ok-fg: #dfe6cf;
+  --node-bg: #0b1420; --hub-bg: #102a1a; --glow-cyan: rgba(60,196,255,.6); --card-shadow: rgba(0,0,0,.5);
+}

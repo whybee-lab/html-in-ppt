@@ -6,15 +6,16 @@
 <style>
 /* @font */
 <!-- include:common.css -->
+<!-- include:@theme -->
 .rail { position: absolute; left: 210px; top: 170px; bottom: 150px; width: 2px;
-  background: linear-gradient(transparent, rgba(255,255,255,.25) 15%, rgba(255,255,255,.25) 85%, transparent); }
+  background: linear-gradient(transparent, var(--line) 15%, var(--line) 85%, transparent); }
 .view { position: absolute; inset: 0; -webkit-mask-image: linear-gradient(transparent 120px, #000 300px, #000 760px, transparent 960px); mask-image: linear-gradient(transparent 120px, #000 300px, #000 760px, transparent 960px); }
 .list { position: absolute; left: 0; top: 0; width: 1000px; transition: transform 1.1s var(--ease); }
 .item { position: absolute; left: 260px; width: 900px; transition: opacity 1.1s var(--ease), filter 1.1s var(--ease); opacity: .22; filter: blur(5px); }
 .item.on { opacity: 1; filter: none; }
 .item::before { content: ''; position: absolute; left: -58px; top: 58px; width: 14px; height: 14px; border-radius: 50%;
-  background: #3a4150; transition: background .6s, box-shadow .6s; }
-.item.on::before { background: var(--lime); box-shadow: 0 0 0 6px rgba(184,240,74,.15), 0 0 24px var(--lime); }
+  background: var(--dim-bg); transition: background .6s, box-shadow .6s; }
+.item.on::before { background: var(--lime); box-shadow: 0 0 0 6px color-mix(in srgb, var(--lime) 18%, transparent), 0 0 24px var(--lime); }
 .date { font-size: 104px; font-weight: 200; letter-spacing: -0.04em; line-height: 1.1; }
 .item h2 { margin: 10px 0 8px; font-size: 38px; font-weight: 800; }
 .item p { margin: 0; font-size: 24px; color: var(--muted); }
@@ -41,7 +42,7 @@ window.FX = {
   steps: 3,
   horizon: .55,
   ground: { r: 900, flat: .16, alpha: .3 },
-  tree: { x: 1640, y: 1010, h: 900, seed: 4, colors: ['cyan', 'lime', 'lime', 'cyan'], depth: 5, leaves: 120, spin: .05, grow: false },
+  hero: { x: 1640, y: 1010, h: 900, seed: 4, colors: ['cyan', 'lime', 'lime', 'cyan'], depth: 5, leaves: 120, spin: .05, grow: false },
   camera: [{ x: 1700, scale: 1, focus: -150 }, { x: 1640, scale: 1.04, focus: 0 }, { x: 1580, scale: 1.08, focus: 120 }, { x: 1500, scale: 1.12, focus: 220 }]
 };
 // 클릭할 때마다 다음 시기로 넘어간다: 지금 시기는 또렷하게, 나머지는 흐리게
@@ -51,6 +52,7 @@ window.onStep = function (s) {
   document.querySelector('.progress').style.setProperty('--p', .12 + s * .04);
 };
 </script>
-<script><!-- include:fx.js --></script>
+<script><!-- include:core.js --></script>
+<script><!-- include:@scene --></script>
 </body>
 </html>

@@ -6,6 +6,7 @@
 <style>
 /* @font */
 <!-- include:common.css -->
+<!-- include:@theme -->
 .lead { position: absolute; left: 150px; top: 168px; margin: 0; }
 .title { top: 214px; }
 .cloud { position: absolute; inset: 0; transition: opacity 1s var(--ease), filter 1s var(--ease); }
@@ -16,19 +17,19 @@ body[data-now="3"] .cloud { opacity: .35; filter: blur(3px); }
 .cloud.in > * { transform: none; opacity: 1; filter: none; }
 .cloud.in > .far { opacity: .45; filter: blur(2.5px); }
 @keyframes drift { to { translate: var(--dx, 14px) var(--dy, -18px); } }
-.doc { width: 34px; height: 44px; border: 1.5px solid rgba(255,79,134,.75); border-radius: 3px; background: rgba(255,79,134,.06);
-  box-shadow: 0 0 12px rgba(255,79,134,.25); }
-.doc::before { content: ''; position: absolute; inset: 9px 7px; background: repeating-linear-gradient(rgba(255,79,134,.6) 0 1.5px, transparent 1.5px 6px); }
+.doc { width: 34px; height: 44px; border: 1.5px solid color-mix(in srgb, var(--pink) 75%, transparent); border-radius: 3px; background: color-mix(in srgb, var(--pink) 6%, transparent);
+  box-shadow: 0 0 12px color-mix(in srgb, var(--pink) 25%, transparent); }
+.doc::before { content: ''; position: absolute; inset: 9px 7px; background: repeating-linear-gradient(color-mix(in srgb, var(--pink) 60%, transparent) 0 1.5px, transparent 1.5px 6px); }
 .bubble { position: absolute; left: 720px; top: 460px; }
-.hit { position: absolute; padding: 16px 22px; border-radius: 12px; border: 1.5px solid var(--pink); background: rgba(40,8,20,.72);
-  box-shadow: 0 0 30px rgba(255,79,134,.35); font-size: 26px; font-weight: 700; }
-.hit small { display: block; margin-top: 4px; font-size: 18px; font-weight: 400; color: #d6b9c4; }
+.hit { position: absolute; padding: 16px 22px; border-radius: 12px; border: 1.5px solid var(--pink); background: var(--hit-bg);
+  box-shadow: 0 0 30px color-mix(in srgb, var(--pink) 35%, transparent); font-size: 26px; font-weight: 700; }
+.hit small { display: block; margin-top: 4px; font-size: 18px; font-weight: 400; color: var(--hit-fg); }
 .hit em { font-style: normal; color: var(--pink); }
 .tag { display: inline-block; margin-right: 8px; padding: 2px 8px; border-radius: 4px; background: var(--pink); color: #fff; font-size: 14px; vertical-align: 3px; }
 .wire { position: absolute; inset: 0; pointer-events: none; }
-.wire path { fill: none; stroke: rgba(255,79,134,.7); stroke-width: 1.5; stroke-dasharray: 600; stroke-dashoffset: 600; transition: stroke-dashoffset 1.4s var(--ease) .3s; }
+.wire path { fill: none; stroke: var(--pink); stroke-width: 1.5; stroke-dasharray: 600; stroke-dashoffset: 600; transition: stroke-dashoffset 1.4s var(--ease) .3s; }
 body[data-now="2"] .wire path, body[data-now="3"] .wire path { stroke-dashoffset: 0; }
-.ask { position: absolute; left: 150px; bottom: 160px; margin: 0; font-size: 38px; font-weight: 700; color: #c9ced6; }
+.ask { position: absolute; left: 150px; bottom: 160px; margin: 0; font-size: 38px; font-weight: 700; color: var(--soft); }
 </style>
 </head>
 <body>
@@ -56,7 +57,7 @@ body[data-now="2"] .wire path, body[data-now="3"] .wire path { stroke-dashoffset
 window.FX = {
   horizon: .55,
   ground: { r: 900, flat: .16, alpha: .3 },
-  tree: { x: 1620, y: 1020, h: 880, seed: 21, colors: ['cyan', 'lime', 'pink'], depth: 5, leaves: 110, spin: .05, grow: false },
+  hero: { x: 1620, y: 1020, h: 880, seed: 21, colors: ['cyan', 'lime', 'pink'], depth: 5, leaves: 110, spin: .05, grow: false },
   camera: [{ x: 1640, focus: 0 }, { x: 1600, scale: 1.04, focus: 150 }, { x: 1560, scale: 1.08, focus: 250 }, { x: 1700, scale: .95, focus: -300 }]
 };
 // 흩어진 고객 신호: 이름표와 문서 아이콘이 사방에서 날아와 오른쪽에 떠 있다
@@ -78,6 +79,7 @@ window.FX = {
   for (var i = 0; i < 34; i++) { var d = document.createElement('i'); d.className = 'doc'; put(d); }
 })();
 </script>
-<script><!-- include:fx.js --></script>
+<script><!-- include:core.js --></script>
+<script><!-- include:@scene --></script>
 </body>
 </html>

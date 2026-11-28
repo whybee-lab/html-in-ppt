@@ -1,0 +1,9 @@
+/* 별자리 네트워크: 남보라 우주, 하늘색·보라·분홍 */
+:root {
+  --bg: #070616; --text: #f1f0fb; --soft: #c8c6e0; --muted: #8d8aa8; --dim: #5a5778; --dim-bg: #36335a;
+  --line: rgba(200,190,255,.14); --panel: rgba(14,12,36,.72); --panel-line: rgba(200,190,255,.22);
+  --pink: #ff5fa2; --lime: #7cf0d0; --cyan: #6aa8ff; --yellow: #c49bff; --on-accent: #0a0820;
+  --bubble-bg: #fff; --bubble-fg: #14112b; --bubble-shadow: rgba(170,150,255,.25);
+  --hit-bg: rgba(44,10,40,.72); --hit-fg: #e0bfd6; --ok-bg: rgba(10,44,40,.6); --ok-fg: #d4f2ea;
+  --node-bg: #100d2a; --hub-bg: #0c2a2a; --glow-cyan: rgba(106,168,255,.6); --card-shadow: rgba(0,0,0,.55);
+}

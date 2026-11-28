@@ -6,6 +6,7 @@
 <style>
 /* @font */
 <!-- include:common.css -->
+<!-- include:@theme -->
 body[data-now="1"] #bg, body[data-now="2"] #bg { filter: blur(8px); opacity: .35; }
 .cards { position: absolute; left: 150px; right: 150px; top: 340px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 44px; }
 .card { border-top: 3px solid var(--c); padding-top: 22px; }
@@ -13,7 +14,7 @@ body[data-now="1"] #bg, body[data-now="2"] #bg { filter: blur(8px); opacity: .35
 .card h3 { margin: 0 0 22px; font-size: 32px; font-weight: 800; color: var(--c); }
 .card h3 small { margin-left: 12px; font-size: 20px; font-weight: 500; color: var(--muted); }
 /* 카드 속 앱 화면(예시) */
-.shot { height: 250px; border-radius: 10px; background: #f5f7fa; color: #1b2230; padding: 16px 18px; box-shadow: 0 20px 60px rgba(0,0,0,.5);
+.shot { height: 250px; border-radius: 10px; background: #f5f7fa; color: #1b2230; padding: 16px 18px; box-shadow: 0 20px 60px var(--card-shadow);
   font-size: 13px; overflow: hidden; display: flex; flex-direction: column; gap: 10px; letter-spacing: -0.01em; }
 .shot .hd { display: flex; justify-content: space-between; font-weight: 700; font-size: 14px; }
 .shot .hd span { color: #8a93a3; font-weight: 500; }
@@ -26,13 +27,13 @@ body[data-now="1"] #bg, body[data-now="2"] #bg { filter: blur(8px); opacity: .35
 .rows div { display: grid; grid-template-columns: 1fr 52px 40px 22px; align-items: center; gap: 8px; background: #fff; border-radius: 6px; padding: 7px 10px; }
 .rows em { font-style: normal; color: #8a93a3; }
 .score { text-align: center; border-radius: 10px; font-weight: 800; font-size: 12px; padding: 2px 0; background: #e9edf3; }
-.score.top { background: var(--c); color: #1b2a05; }
+.score.top { background: var(--c); color: var(--on-accent); }
 .av { width: 22px; height: 22px; border-radius: 50%; background: #cdd5e0; }
 .alert { display: flex; gap: 8px; align-items: center; background: color-mix(in srgb, var(--c) 18%, #fff); border-radius: 6px; padding: 7px 10px; font-weight: 700; }
 .alert::before { content: ''; width: 8px; height: 8px; border-radius: 50%; background: var(--c); }
 .spark { flex: 1; width: 100%; }
 .card h4 { margin: 30px 0 12px; font-size: 30px; font-weight: 800; }
-.card p { margin: 0; font-size: 24px; line-height: 1.55; color: #c9ced6; }
+.card p { margin: 0; font-size: 24px; line-height: 1.55; color: var(--soft); }
 .card p b { color: var(--c); }
 .more { position: absolute; left: 150px; bottom: 150px; display: flex; align-items: center; gap: 16px; font-size: 24px; font-weight: 700; }
 .more .pill { --d: .1s; }
@@ -80,10 +81,11 @@ body[data-now="1"] #bg, body[data-now="2"] #bg { filter: blur(8px); opacity: .35
 window.FX = {
   horizon: .5,
   ground: { r: 1150, flat: .2 },
-  tree: { x: 960, y: 940, h: 600, seed: 11, colors: ['pink', 'lime', 'cyan'], depth: 5, leaves: 130, spin: .07, scale: 1 },
+  hero: { x: 960, y: 940, h: 600, seed: 11, colors: ['pink', 'lime', 'cyan'], depth: 5, leaves: 130, spin: .07, scale: 1 },
   camera: [{ y: 960, scale: 1.02, focus: -80 }, { y: 1080, scale: 1.25, focus: 400 }, { y: 1080, scale: 1.25, focus: 400 }]
 };
 </script>
-<script><!-- include:fx.js --></script>
+<script><!-- include:core.js --></script>
+<script><!-- include:@scene --></script>
 </body>
 </html>

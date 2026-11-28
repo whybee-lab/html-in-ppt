@@ -6,12 +6,13 @@
 <style>
 /* @font */
 <!-- include:common.css -->
+<!-- include:@theme -->
 #bg { filter: blur(10px); opacity: .32; }
 .tabs { position: absolute; left: 150px; right: 150px; top: 330px; display: grid; grid-template-columns: repeat(4, 1fr); gap: 40px;
   border-bottom: 1px solid var(--line); }
-.tab { display: flex; align-items: center; gap: 14px; padding-bottom: 22px; font-size: 24px; font-weight: 700; color: #5b6270;
+.tab { display: flex; align-items: center; gap: 14px; padding-bottom: 22px; font-size: 24px; font-weight: 700; color: var(--dim);
   position: relative; transition: color .6s; }
-.tab b { width: 32px; height: 32px; border-radius: 50%; display: grid; place-items: center; font-size: 17px; color: #0b0e14; background: #3a4150; transition: background .6s, box-shadow .6s; }
+.tab b { width: 32px; height: 32px; border-radius: 50%; display: grid; place-items: center; font-size: 17px; color: var(--on-accent); background: var(--dim-bg); transition: background .6s, box-shadow .6s; }
 .tab::after { content: ''; position: absolute; left: 0; bottom: -1px; height: 3px; width: 0; background: var(--c); transition: width .9s var(--ease); }
 .tab.on { color: var(--text); }
 .tab.on b { background: var(--c); box-shadow: 0 0 18px var(--c); }
@@ -22,15 +23,15 @@
 .c1 .chip { position: absolute; }
 /* 2. 연결 그래프 */
 .graph { width: 375px; height: 330px; }
-.graph line { stroke: rgba(60,196,255,.7); stroke-width: 2; stroke-dasharray: 200; stroke-dashoffset: 200; transition: stroke-dashoffset 1.2s var(--ease) .3s; }
-.graph path { fill: none; stroke: rgba(60,196,255,.5); stroke-width: 2; stroke-dasharray: 400; stroke-dashoffset: 400; transition: stroke-dashoffset 1.6s var(--ease) .6s; }
+.graph line { stroke: var(--cyan); stroke-opacity: .7; stroke-width: 2; stroke-dasharray: 200; stroke-dashoffset: 200; transition: stroke-dashoffset 1.2s var(--ease) .3s; }
+.graph path { fill: none; stroke: var(--cyan); stroke-opacity: .5; stroke-width: 2; stroke-dasharray: 400; stroke-dashoffset: 400; transition: stroke-dashoffset 1.6s var(--ease) .6s; }
 .c2.in .graph line, .c2.in .graph path { stroke-dashoffset: 0; }
-.graph circle { fill: #0b1420; stroke: var(--cyan); stroke-width: 2; }
-.graph circle.hub { fill: #102a1a; stroke: var(--lime); stroke-width: 3; filter: drop-shadow(0 0 14px rgba(184,240,74,.6)); }
-.graph text { fill: #fff; font-size: 17px; font-weight: 700; text-anchor: middle; dominant-baseline: middle; font-family: inherit; }
+.graph circle { fill: var(--node-bg); stroke: var(--cyan); stroke-width: 2; }
+.graph circle.hub { fill: var(--hub-bg); stroke: var(--lime); stroke-width: 3; filter: drop-shadow(0 0 14px color-mix(in srgb, var(--lime) 60%, transparent)); }
+.graph text { fill: var(--text); font-size: 17px; font-weight: 700; text-anchor: middle; dominant-baseline: middle; font-family: inherit; }
 .graph text.big { font-size: 34px; font-weight: 800; }
-.cap { margin: 16px 0 0; font-size: 22px; line-height: 1.55; color: #c9ced6; }
-.cap b { color: #fff; }
+.cap { margin: 16px 0 0; font-size: 22px; line-height: 1.55; color: var(--soft); }
+.cap b { color: var(--text); }
 /* 3. 기능 목록 */
 .list { margin: 0; padding: 0; list-style: none; }
 .list li { padding: 18px 0 18px 30px; border-bottom: 1px solid var(--line); position: relative; font-size: 28px; font-weight: 800; }
@@ -40,10 +41,10 @@
 .prod { font-size: 44px; font-weight: 800; color: var(--lime); }
 .c4 > p { margin: 6px 0 22px; font-size: 20px; color: var(--muted); }
 .c4 .bubble { font-size: 19px; padding: 12px 20px; }
-.answer { margin-top: 22px; padding: 20px 22px; border-radius: 12px; border: 1.5px solid var(--lime); background: rgba(30,48,10,.6);
-  box-shadow: 0 0 34px rgba(184,240,74,.25); }
+.answer { margin-top: 22px; padding: 20px 22px; border-radius: 12px; border: 1.5px solid var(--lime); background: var(--ok-bg);
+  box-shadow: 0 0 34px color-mix(in srgb, var(--lime) 25%, transparent); }
 .answer h4 { margin: 0 0 10px; font-size: 30px; color: var(--lime); }
-.answer p { margin: 0; font-size: 19px; line-height: 1.6; color: #dfe6cf; }
+.answer p { margin: 0; font-size: 19px; line-height: 1.6; color: var(--ok-fg); }
 </style>
 </head>
 <body>
@@ -77,7 +78,7 @@
       <circle cx="340" cy="190" r="30"/><text x="340" y="190">미팅</text>
       <circle cx="210" cy="290" r="34"/><text x="210" y="290">계약</text>
       <circle cx="40" cy="210" r="34"/><text x="40" y="210">웹</text>
-      <circle class="hub" cx="187" cy="170" r="58"/><text x="187" y="150" style="font-size:15px; fill:#b8f04a">고객사</text><text class="big" x="187" y="183" data-count="1240">0</text>
+      <circle class="hub" cx="187" cy="170" r="58"/><text x="187" y="150" style="font-size:15px; fill:var(--lime)">고객사</text><text class="big" x="187" y="183" data-count="1240">0</text>
     </svg>
     <p class="cap">고객별로 <b>견적·미팅·계약·방문 기록</b>을<br>하나로 모아 구매 가능성 점수를 매겼습니다</p>
   </div>
@@ -103,12 +104,13 @@
 window.FX = {
   horizon: .55,
   ground: { r: 1000, flat: .18, alpha: .3 },
-  tree: { x: 960, y: 1000, h: 820, seed: 11, colors: ['pink', 'lime', 'cyan'], depth: 5, leaves: 80, spin: .05, grow: false }
+  hero: { x: 960, y: 1000, h: 820, seed: 11, colors: ['pink', 'lime', 'cyan'], depth: 5, leaves: 80, spin: .05, grow: false }
 };
 window.onStep = function (s) {
   [].forEach.call(document.querySelectorAll('.tab'), function (el, i) { el.classList.toggle('on', i <= s); });
 };
 </script>
-<script><!-- include:fx.js --></script>
+<script><!-- include:core.js --></script>
+<script><!-- include:@scene --></script>
 </body>
 </html>

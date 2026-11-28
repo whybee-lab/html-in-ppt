@@ -1,85 +1,11 @@
-// 공용 연출: 화면 맞춤, 클릭 단계, 글자·숫자 등장, 배경(별·지평선 빛·물결 링·파티클 나무)
-// 각 슬라이드는 이 스크립트 앞에서 window.FX = { tree, ground, camera, ... } 로 설정한다.
-// 배경은 두 겹이다: 2D 캔버스(하늘·바닥·가지) 위에 WebGL 캔버스(잎·반짝이·빛 먼지 수만 개).
+// 오로라 나무 장면: 밤하늘·지평선 빛·물결 링 + WebGL 파티클 나무(잎·반짝이·빛 먼지)
 (function () {
-  var W = 1920, H = 1080;
+  var W = Deck.W, H = Deck.H, cfg = Deck.cfg, ctx = Deck.ctx, gcv = Deck.glCanvas, cam = Deck.cam;
+  var rng = Deck.rng, gauss = Deck.gauss, i;
   var COLORS = { pink: [255, 79, 134], lime: [184, 240, 74], cyan: [60, 196, 255], yellow: [255, 226, 110], white: [255, 248, 225] };
-  var cfg = window.FX || {};
-
-  // ---- 1920×1080 무대를 창에 맞춘다 (애드인 기본 크기에서는 1배)
-  var stage = document.querySelector('.stage');
-  function fit() {
-    var k = Math.min(innerWidth / W, innerHeight / H);
-    stage.style.transform = 'translate(' + (innerWidth - W * k) / 2 + 'px,' + (innerHeight - H * k) / 2 + 'px) scale(' + k + ')';
-  }
-  addEventListener('resize', fit); fit();
-
-  // ---- 제목 글자를 한 글자씩 쪼갠다 (class="split")
-  [].forEach.call(document.querySelectorAll('.split'), function (el) {
-    var i = 0;
-    (function walk(node) {
-      [].slice.call(node.childNodes).forEach(function (c) {
-        if (c.nodeType === 3) {
-          var frag = document.createDocumentFragment();
-          c.textContent.split('').forEach(function (ch) {
-            if (/\s/.test(ch)) { frag.appendChild(document.createTextNode(ch)); return; }
-            var s = document.createElement('span'); s.className = 'ch'; s.textContent = ch; s.style.setProperty('--i', i++); frag.appendChild(s);
-          });
-          node.replaceChild(frag, c);
-        } else if (c.nodeType === 1 && c.tagName !== 'BR') walk(c);
-      });
-    })(el);
-  });
-
-  // ---- 숫자 카운트업 (data-count="128" data-dec="0")
-  function countUp(el) {
-    if (el._done) return; el._done = true;
-    var to = +el.dataset.count, dec = +(el.dataset.dec || 0), t0 = performance.now(), dur = 1600;
-    (function tick(now) {
-      var k = Math.min(1, (now - t0) / dur), e = 1 - Math.pow(1 - k, 4);
-      el.textContent = (to * e).toLocaleString('ko-KR', { minimumFractionDigits: dec, maximumFractionDigits: dec });
-      if (k < 1) requestAnimationFrame(tick);
-    })(t0);
-  }
-
-  // ---- 클릭 단계: 클릭·→·스페이스 = 다음, 우클릭·← = 이전
-  var els = [].slice.call(document.querySelectorAll('[data-step]'));
-  var max = cfg.steps || Math.max.apply(null, [0].concat(els.map(function (e) { return +e.dataset.step; })));
-  var step = -1, pulseAt = -10;
-  function go(n) {
-    n = Math.max(0, Math.min(max, n));
-    if (n > step) pulseAt = clock();
-    step = n;
-    document.body.dataset.now = step;
-    els.forEach(function (e) {
-      var on = +e.dataset.step <= step;
-      e.classList.toggle('in', on);
-      if (on) setTimeout(function () { [].forEach.call(e.querySelectorAll('[data-count]'), countUp); if (e.dataset.count) countUp(e); }, 300);
-    });
-    if (window.onStep) window.onStep(step);
-  }
-  addEventListener('click', function () { go(step + 1); });
-  addEventListener('contextmenu', function (e) { e.preventDefault(); go(step - 1); });
-  addEventListener('keydown', function (e) {
-    if (['ArrowRight', 'ArrowDown', ' ', 'PageDown', 'Enter'].indexOf(e.key) >= 0) go(step + 1);
-    if (['ArrowLeft', 'ArrowUp', 'PageUp', 'Backspace'].indexOf(e.key) >= 0) go(step - 1);
-  });
-  var q = /[?&]step=(\d+)/.exec(location.search);
-  requestAnimationFrame(function () { go(q ? +q[1] : 0); });
-
-  // ---- 배경 캔버스 두 겹
-  var cv = document.getElementById('fx'), ctx = cv.getContext('2d');
-  cv.width = W; cv.height = H;
-  var bg = document.createElement('div'); bg.id = 'bg';
-  cv.parentNode.insertBefore(bg, cv); bg.appendChild(cv);
-  var gcv = document.createElement('canvas'); gcv.width = W; gcv.height = H; gcv.className = 'gl'; bg.appendChild(gcv);
-
-  function rng(seed) { return function () { seed |= 0; seed = seed + 0x6D2B79F5 | 0; var t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
-  function gauss(R) { return (R() + R() + R() + R() - 2) / 2; }
   var R0 = rng(99);
-  var stars = []; for (var i = 0; i < 260; i++) stars.push({ x: R0() * W, y: R0() * H * .6, r: R0() * 1.6 + .3, p: R0() * 6 });
+  var stars = []; for (i = 0; i < 260; i++) stars.push({ x: R0() * W, y: R0() * H * .6, r: R0() * 1.6 + .3, p: R0() * 6 });
 
-  // ---- 나무 모양: 3D 가지를 재귀로 만들고, 가지 끝마다 잎 점 구름을 붙인다
   function buildTree(o) {
     var R = rng(o.seed || 7), segs = [], pts = [], depthMax = o.depth || 5, n0 = o.leaves || 110;
     function norm(v) { var l = Math.hypot(v[0], v[1], v[2]); return [v[0] / l, v[1] / l, v[2] / l]; }
@@ -122,11 +48,11 @@
     return { o: o, segs: segs, pts: pts, depthMax: depthMax };
   }
 
-  var tree = cfg.tree ? buildTree(cfg.tree) : null;
+  var tree = buildTree(Deck.hero);
 
   // ---- WebGL 점 렌더러 (가산 혼합, 깊이에 따른 흐림)
   var gl = gcv.getContext('webgl', { premultipliedAlpha: true, antialias: false, alpha: true }), prog, count = 0, U = {};
-  if (gl && tree) {
+  if (gl) {
     var vs = [
       'attribute vec3 aP; attribute vec3 aF; attribute vec3 aC; attribute vec4 aM; attribute float aK;',
       'uniform float uT, uG, uRot, uScale, uH, uFocus, uPulse; uniform vec2 uO;',
@@ -175,12 +101,6 @@
     gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE); gl.viewport(0, 0, W, H);
   }
 
-  // ---- 카메라: 단계마다 window.FX.camera[step] = {x, y, scale, focus} 로 천천히 옮겨 간다
-  var cam = { x: tree ? tree.o.x : W / 2, y: tree ? tree.o.y : H * .85, scale: (tree && tree.o.scale) || 1, focus: 0 };
-  function camTarget() { var c = (cfg.camera || [])[Math.max(0, step)] || (cfg.camera || [])[0] || {}; return c; }
-
-  var start = performance.now();
-  function clock() { return Math.max(0, performance.now() - start) / 1000; }
 
   function drawSky(t) {
     ctx.globalCompositeOperation = 'source-over';
@@ -198,7 +118,7 @@
     ctx.globalAlpha = 1;
   }
 
-  function drawGround(t, cx, cy, sc) {
+  function drawGround(t, cx, cy, sc, pulseAt) {
     var gnd = cfg.ground; if (!gnd) return;
     var n = gnd.rings || 46, maxR = (gnd.r || 1100) * sc, flat = gnd.flat || .2, i, u, r, a;
     ctx.globalCompositeOperation = 'lighter';
@@ -240,20 +160,12 @@
     });
   }
 
-  function frame() {
-    var t = clock(), o = tree && tree.o;
-    // 카메라를 목표로 부드럽게
-    var tg = camTarget(), e = .035;
-    if (tree) {
-      cam.x += ((tg.x == null ? o.x : tg.x) - cam.x) * e;
-      cam.y += ((tg.y == null ? o.y : tg.y) - cam.y) * e;
-      cam.scale += ((tg.scale == null ? (o.scale || 1) : tg.scale) - cam.scale) * e;
-      cam.focus += ((tg.focus == null ? 0 : tg.focus) - cam.focus) * e;
-    }
-    drawSky(t);
-    drawGround(t, cam.x, cam.y, cam.scale);
-    var pulse = Math.max(0, 1 - (t - pulseAt) / 1.2);
-    if (tree) {
+
+  Deck.scene = {
+    frame: function (t, cam, pulse) {
+      var o = tree.o, pulseAt = Deck.pulseAt;
+      drawSky(t);
+      drawGround(t, cam.x, cam.y, cam.scale, pulseAt);
       var g = o.grow === false ? 99 : t * (o.speed || 1);
       var rot = (o.rot || 0) + t * (o.spin == null ? .06 : o.spin) + Math.sin(t * .23) * .08;
       drawBranches(t, g, rot);
@@ -264,7 +176,5 @@
         gl.drawArrays(gl.POINTS, 0, count);
       }
     }
-    requestAnimationFrame(frame);
-  }
-  requestAnimationFrame(frame);
+  };
 })();
