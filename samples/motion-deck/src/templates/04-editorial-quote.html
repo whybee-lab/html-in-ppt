@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>04 · 에디토리얼 한 문장</title>
+<style>
+/* @font */
+<!-- include:templates/base.css -->
+:root { --bg: #f3eee4; --ink: #1d1a16; --mute: #8a8173; --acc: #9a5b2a; --rule: #cfc5b3; }
+.mast { position: absolute; left: 110px; right: 110px; top: 70px; display: flex; justify-content: space-between; align-items: baseline;
+  padding-bottom: 20px; border-bottom: 1px solid var(--ink); font-size: 19px; color: var(--mute); }
+.mast b { font-family: 'A2Z'; font-size: 34px; color: var(--ink); letter-spacing: -0.03em; }
+.kick { position: absolute; left: 110px; top: 190px; font-size: 20px; font-weight: 600; color: var(--acc); }
+h1 { position: absolute; left: 104px; top: 240px; font-size: 128px; font-weight: 700; letter-spacing: -0.06em; }
+h1 em { font-style: normal; color: var(--acc); }
+.vr { position: absolute; left: 1180px; top: 190px; width: 1px; height: 0; background: var(--ink); transition: height 1.4s var(--ease); }
+.vr.in { height: 610px; }
+.body { position: absolute; left: 1240px; top: 190px; width: 560px; font-size: 26px; line-height: 1; color: #3d372f; }
+.body p + p { margin-top: 26px; }
+.body p:first-child::first-letter { float: left; font-family: 'A2Z'; font-size: 80px; font-weight: 800; margin: 0 12px 0 0; color: var(--acc); }
+.by { position: absolute; left: 110px; top: 560px; font-size: 24px; color: var(--mute); }
+.by b { color: var(--ink); }
+.notes { position: absolute; left: 110px; right: 110px; bottom: 70px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 60px; border-top: 1px solid var(--rule); padding-top: 26px; }
+.notes div { font-size: 20px; color: var(--mute); }
+.notes b { display: block; font-family: 'A2Z'; font-size: 64px; font-weight: 700; color: var(--ink); margin-bottom: 12px; }
+.notes b i { font-style: normal; font-size: 28px; margin-left: 4px; }
+.page { position: absolute; right: 110px; bottom: 30px; font-size: 16px; color: var(--mute); }
+</style>
+</head>
+<body>
+<div class="stage">
+  <canvas id="fx"></canvas>
+  <div class="mast" data-step="0"><b>영업 저널</b><span>제7호 · 2026 겨울 · 영업전략그룹</span></div>
+  <p class="kick" data-step="0" style="--d:.2s">이번 호의 한 문장</p>
+  <h1 class="split" data-step="0" style="--d:.3s">고객은 제품보다<br><em>타이밍</em>을 산다.</h1>
+  <p class="by" data-step="0" style="--d:1.2s">— 수주 412건을 다시 읽고 <b>영업전략그룹</b>이 내린 결론</p>
+  <div class="vr" data-step="1"></div>
+  <div class="body" data-step="1" style="--d:.3s">
+    <p>견적을 보낸 뒤 사흘 안에 다시 연락한 고객은 수주율이 두 배 넘게 높았습니다. 제품의 차이보다 연락의 시점이 결과를 갈랐습니다.</p>
+    <p>그래서 우리는 고객이 움직이는 신호를 먼저 봅니다. 사용량이 줄거나, 담당자가 바뀌거나, 경쟁사 견적을 받는 순간입니다.</p>
+    <p>신호가 보이면 그날 바로 만납니다. 늦게 가는 좋은 제안보다 제때 가는 평범한 제안이 이깁니다.</p>
+    <p>이번 분기에는 이 원칙을 파트너영업과 고객성공 조직까지 넓힙니다.</p>
+  </div>
+  <div class="notes">
+    <div data-step="2"><b>2.1<i>배</i></b>사흘 안에 다시 연락한 견적의 수주율</div>
+    <div data-step="2" style="--d:.12s"><b>48<i>건</i></b>지난 분기 견적 후 연락이 끊긴 건수</div>
+    <div data-step="2" style="--d:.24s"><b>30<i>분</i></b>새 리드에 처음 답하기까지 걸리는 시간</div>
+  </div>
+  <span class="page">영업 저널 · 3</span>
+</div>
+<script><!-- include:core.js --></script>
+</body>
+</html>

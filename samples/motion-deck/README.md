@@ -22,6 +22,33 @@ Threads에서 본 "모션그래픽 PPT" 스타일을 직접 다시 만든 것입
 |---|---|---|
 | ![](preview/constellation/detail.jpg) | ![](preview/flow/detail.jpg) | ![](preview/paper/detail.jpg) |
 
+## 템플릿 13종 (`dist/templates/`)
+
+발표 스튜디오의 장면 유형과 2026 웹 디자인 스타일 13종을 하나씩 짝지은 단독 슬라이드입니다. 사진 없이 도형과 코드로만 그렸고, 내용은 영업전략 예시입니다.
+
+| 파일 | 웹 스타일 | 장면 유형 | 클릭 |
+|---|---|---|---|
+| `01-swiss-cover` | 스위스 스타일 | 표지 | 1 |
+| `02-bento-kpi` | 벤토 그리드 | KPI 요약 | 2 |
+| `03-darktech-rank` | 다크 테크 | 순위 변동 | 2 |
+| `04-editorial-quote` | 에디토리얼 | 한 문장 | 2 |
+| `05-kinetic-type` | 키네틱 타이포 | 화면을 넘는 글자 | 1 |
+| `06-orbit-3d-region` | 스크롤 3D | 권역 현황 | 1 |
+| `07-grainy-chapter` | 그레이니 그라데이션 | 장 표지 | 1 |
+| `08-brutal-before-after` | 네오 브루탈리즘 | 전·후 비교 | 2 |
+| `09-maximal-award` | 맥시멀리즘 | 시상 | 2 |
+| `10-pixel-quiz` | 레트로 픽셀 | 퀴즈 | 2 |
+| `11-glass-agenda` | 리퀴드 글래스 | 목차 | 2 |
+| `12-clay-goal` | 클레이모피즘 | 목표 진행 | 2 |
+| `13-y2k-kickoff` | Y2K 크롬 | 행사 공지 | 1 |
+
+| | | |
+|---|---|---|
+| ![](preview/templates/01-swiss-cover.jpg) | ![](preview/templates/03-darktech-rank.jpg) | ![](preview/templates/08-brutal-before-after.jpg) |
+| ![](preview/templates/02-bento-kpi.jpg) | ![](preview/templates/09-maximal-award.jpg) | ![](preview/templates/12-clay-goal.jpg) |
+
+템플릿 원본은 `src/templates/NN-*.html` 이고, 공용 바탕은 `src/templates/base.css` 입니다. 글꼴·자간·행간 규칙은 테마 슬라이드와 같습니다.
+
 ## PPT에 넣기
 
 `dist/<테마>/` 의 파일은 각각 **HTML 한 파일**(글꼴까지 안에 들어 있음, 400KB 안팎)이라 [HTML Slide 애드인](../../addin)에 그대로 넣을 수 있습니다.

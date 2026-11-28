@@ -1,0 +1,22 @@
+/* 템플릿 공용 바탕: 색은 각 템플릿이 --bg, --ink 로 정한다 */
+:root { --ease: cubic-bezier(.2,.8,.2,1); --pop: cubic-bezier(.34,1.56,.64,1); }
+* { box-sizing: border-box; }
+html, body { margin: 0; height: 100%; overflow: hidden; background: var(--bg); }
+body { font-family: 'Freesentation', -apple-system, 'Apple SD Gothic Neo', 'Malgun Gothic', sans-serif;
+  color: var(--ink); letter-spacing: -0.04em; line-height: 1; cursor: default; user-select: none; -webkit-font-smoothing: antialiased; word-break: keep-all; }
+.stage { position: absolute; left: 0; top: 0; width: 1920px; height: 1080px; overflow: hidden; transform-origin: 0 0; background: var(--bg); }
+/* 제목은 에이투지체, 본문은 프리젠테이션체. 자간 좁게, 행간 1배 */
+h1, h2, h3, h4, .disp { font-family: 'A2Z', 'Freesentation', sans-serif; letter-spacing: -0.05em; line-height: 1; margin: 0; font-weight: 800; }
+p { margin: 0; }
+#bg, #bg canvas { position: absolute; inset: 0; width: 1920px; height: 1080px; }
+#bg { pointer-events: none; }
+
+/* 클릭 단계: data-step="n" 은 n번째 클릭에 나타난다. --d 로 지연 */
+[data-step] { opacity: 0; transform: translateY(28px); filter: blur(10px);
+  transition: opacity .9s var(--ease) var(--d, 0s), transform .9s var(--ease) var(--d, 0s), filter .9s var(--ease) var(--d, 0s); }
+[data-step].in { opacity: 1; transform: none; filter: none; }
+.split[data-step] { opacity: 1; transform: none; filter: none; }
+.split .ch { display: inline-block; opacity: 0; transform: translateY(.35em); filter: blur(12px);
+  transition: opacity .8s var(--ease), transform .9s var(--ease), filter .9s var(--ease); transition-delay: calc(var(--d, 0s) + var(--i) * 26ms); }
+.split.in .ch { opacity: 1; transform: none; filter: none; }
+@media (prefers-reduced-motion: reduce) { *, .split .ch { transition-duration: .01s !important; transition-delay: 0s !important; animation: none !important; } }

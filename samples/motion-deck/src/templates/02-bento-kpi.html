@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>02 · 벤토 그리드 KPI 요약</title>
+<style>
+/* @font */
+<!-- include:templates/base.css -->
+:root { --bg: #eceef5; --ink: #15151d; --mute: #7a7d8c; --card: #fff; --vio: #5b4bff; --vio2: #8f84ff; --dark: #1b1a2e; --ok: #12a46b; }
+.head { position: absolute; left: 100px; top: 80px; }
+.head p { font-size: 22px; font-weight: 600; color: var(--vio); margin-bottom: 18px; }
+.head h2 { font-size: 72px; }
+.grid { position: absolute; left: 100px; right: 100px; top: 250px; bottom: 80px; display: grid; gap: 22px;
+  grid-template-columns: 1.35fr 1fr 1fr 1fr; grid-template-rows: 1fr 1fr; }
+.c { position: relative; border-radius: 30px; background: var(--card); padding: 34px; overflow: hidden; box-shadow: 0 2px 0 rgba(0,0,0,.03), 0 20px 50px rgba(40,40,90,.08); }
+.c[data-step] { transform: translateY(40px) scale(.94); transition-timing-function: var(--pop); }
+.c[data-step].in { transform: none; }
+.c small { display: block; font-size: 20px; font-weight: 600; color: var(--mute); }
+.c .n { display: block; margin-top: 18px; font-family: 'A2Z'; font-weight: 800; font-size: 84px; letter-spacing: -0.05em; }
+.c .n i { font-style: normal; font-size: .45em; margin-left: 4px; }
+.c p { margin-top: 14px; font-size: 19px; color: var(--mute); }
+.big { grid-row: span 2; background: var(--dark); color: #fff; }
+.big small { color: #a9a6d6; }
+.big .n { font-size: 170px; margin-top: 30px; }
+.big p { color: #c9c6ee; font-size: 22px; }
+.orb { position: absolute; right: -90px; bottom: -90px; width: 360px; height: 360px; border-radius: 50%;
+  background: radial-gradient(circle at 35% 30%, #b9b1ff, var(--vio) 55%, #2b1fa8); animation: orb 6s ease-in-out infinite alternate; }
+@keyframes orb { to { transform: translate(-30px, -20px) scale(1.06); } }
+.bars { position: absolute; left: 34px; right: 34px; bottom: 30px; height: 110px; display: flex; align-items: flex-end; gap: 10px; }
+.bars span { flex: 1; border-radius: 8px 8px 3px 3px; background: #e1defb; height: 0; transition: height 1s var(--pop) calc(.5s + var(--k) * 70ms); }
+.bars span:last-child { background: var(--vio); }
+.in .bars span { height: var(--h); }
+.donut { position: absolute; right: 30px; bottom: 30px; width: 150px; height: 150px; }
+.donut circle { fill: none; stroke-width: 16; }
+.donut .bgc { stroke: #ecebf7; }
+.donut .fg { stroke: var(--vio); stroke-linecap: round; stroke-dasharray: 377; stroke-dashoffset: 377; transform: rotate(-90deg); transform-origin: center; transition: stroke-dashoffset 1.6s var(--ease) .5s; }
+.in .donut .fg { stroke-dashoffset: 68; }
+.weeks { display: grid; grid-template-columns: repeat(12, 1fr); gap: 8px; margin-top: 26px; }
+.weeks span { aspect-ratio: 1; border-radius: 8px; background: #ecebf7; transition: background .4s calc(.6s + var(--k) * 60ms); }
+.in .weeks span.on { background: var(--vio); }
+.in .weeks span.mid { background: var(--vio2); }
+.cta { background: var(--vio); color: #fff; }
+.cta small, .cta p { color: #dcd8ff; }
+.arrow { display: inline-flex; margin-top: 20px; padding: 14px 22px; border-radius: 40px; background: #fff; color: var(--vio); font-size: 20px; font-weight: 700; }
+.up { color: var(--ok); font-weight: 700; }
+</style>
+</head>
+<body>
+<div class="stage">
+  <canvas id="fx"></canvas>
+  <div class="head">
+    <p data-step="0">4분기 영업 결과 · 영업전략그룹</p>
+    <h2 class="split" data-step="0" style="--d:.15s">숫자로 보는 우리 분기</h2>
+  </div>
+  <div class="grid">
+    <div class="c big" data-step="1"><small>분기 매출 목표 달성률</small><span class="n"><b data-count="128">0</b><i>%</i></span>
+      <p>목표 890억 · 실적 1,139억</p><div class="orb"></div></div>
+    <div class="c" data-step="1" style="--d:.08s"><small>수주율</small><span class="n">+<b data-count="38">0</b><i>%p</i></span>
+      <div class="bars"><span style="--h:40%;--k:0"></span><span style="--h:46%;--k:1"></span><span style="--h:52%;--k:2"></span><span style="--h:61%;--k:3"></span><span style="--h:100%;--k:4"></span></div></div>
+    <div class="c" data-step="1" style="--d:.16s"><small>신규 거래처</small><span class="n"><b data-count="412">0</b><i>곳</i></span>
+      <p><span class="up">▲ 22곳</span> 지난 분기보다</p></div>
+    <div class="c" data-step="1" style="--d:.24s"><small>계약 갱신율</small><span class="n"><b data-count="82">0</b><i>%</i></span>
+      <svg class="donut" viewBox="0 0 150 150"><circle class="bgc" cx="75" cy="75" r="60"/><circle class="fg" cx="75" cy="75" r="60"/></svg></div>
+    <div class="c" data-step="1" style="--d:.32s"><small>리드 첫 응답</small><span class="n"><b data-count="30">0</b><i>분</i></span>
+      <p>4시간에서 30분으로 줄었어요</p></div>
+    <div class="c" data-step="1" style="--d:.4s"><small>12주 목표 달성 주간</small><span class="n"><b data-count="9">0</b><i>/ 12주</i></span>
+      <div class="weeks">
+        <span class="mid" style="--k:0"></span><span class="on" style="--k:1"></span><span style="--k:2"></span><span class="on" style="--k:3"></span><span class="on" style="--k:4"></span><span class="mid" style="--k:5"></span>
+        <span style="--k:6"></span><span class="on" style="--k:7"></span><span class="on" style="--k:8"></span><span class="on" style="--k:9"></span><span style="--k:10"></span><span class="on" style="--k:11"></span>
+      </div></div>
+    <div class="c cta" data-step="2"><small>다음 분기</small><span class="n" style="font-size:54px">상위 20%에<br>집중</span>
+      <span class="arrow">플레이북 보기 →</span></div>
+  </div>
+</div>
+<script><!-- include:core.js --></script>
+</body>
+</html>

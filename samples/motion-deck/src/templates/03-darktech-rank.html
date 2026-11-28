@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>03 · 다크 테크 순위 변동</title>
+<style>
+/* @font */
+<!-- include:templates/base.css -->
+:root { --bg: #07070d; --ink: #eceaf6; --mute: #8a88a3; --line: rgba(160,150,255,.14); --vio: #8b7bff; --cy: #4fd6ff; }
+.glow { position: absolute; left: 50%; top: -380px; width: 1500px; height: 900px; translate: -50% 0; border-radius: 50%;
+  background: radial-gradient(closest-side, rgba(120,100,255,.35), rgba(120,100,255,0)); animation: breathe 7s ease-in-out infinite alternate; }
+@keyframes breathe { to { opacity: .6; transform: scale(1.08); } }
+.gridl { position: absolute; inset: 0; background-image: linear-gradient(var(--line) 1px, transparent 1px), linear-gradient(90deg, var(--line) 1px, transparent 1px);
+  background-size: 80px 80px; mask-image: radial-gradient(ellipse at 50% 30%, #000 20%, transparent 75%); }
+.badge { position: absolute; left: 120px; top: 92px; display: inline-flex; gap: 10px; align-items: center; padding: 10px 18px; border: 1px solid var(--line); border-radius: 30px;
+  font-size: 19px; color: #c9c4ff; background: rgba(139,123,255,.08); }
+.badge::before { content: ''; width: 8px; height: 8px; border-radius: 50%; background: var(--cy); box-shadow: 0 0 10px var(--cy); }
+h2 { position: absolute; left: 120px; top: 160px; font-size: 76px; }
+h2 em { font-style: normal; background: linear-gradient(90deg, var(--vio), var(--cy)); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.q { position: absolute; right: 120px; top: 110px; font-family: 'A2Z'; font-size: 120px; font-weight: 800; color: transparent; -webkit-text-stroke: 1.5px rgba(200,195,255,.5); transition: opacity .5s; }
+.board { position: absolute; left: 120px; right: 120px; top: 330px; height: 640px; }
+.row { position: absolute; left: 0; right: 0; height: 84px; display: grid; grid-template-columns: 90px 260px 1fr 180px; align-items: center;
+  transition: top 1.3s var(--ease); border-top: 1px solid var(--line); }
+.rk { font-family: 'A2Z'; font-size: 44px; font-weight: 800; color: var(--mute); transition: color .6s; }
+.nm { font-size: 30px; font-weight: 700; }
+.track { height: 14px; border-radius: 10px; background: rgba(255,255,255,.04); overflow: hidden; }
+.fill { height: 100%; width: 0; border-radius: 10px; background: linear-gradient(90deg, rgba(139,123,255,.2), var(--vio)); transition: width 1.3s var(--ease); box-shadow: 0 0 20px rgba(139,123,255,.5); }
+.val { text-align: right; font-family: 'A2Z'; font-size: 40px; font-weight: 700; }
+.val i { font-style: normal; font-size: 20px; color: var(--mute); margin-left: 4px; }
+.mv { position: absolute; right: -6px; top: 4px; font-size: 16px; font-weight: 700; opacity: 0; transition: opacity .5s 1.2s; }
+.up .mv { color: #62e6a2; } .dn .mv { color: #ff7a8a; }
+body[data-now="2"] .mv { opacity: 1; }
+.row.top .rk { color: var(--cy); } .row.top .fill { background: linear-gradient(90deg, rgba(79,214,255,.2), var(--cy)); box-shadow: 0 0 24px rgba(79,214,255,.6); }
+.board[data-step] { transform: none; }
+</style>
+</head>
+<body>
+<div class="stage">
+  <canvas id="fx"></canvas>
+  <div class="glow"></div><div class="gridl"></div>
+  <div class="badge" data-step="0">제품군 매출 순위 · 단위 억 원</div>
+  <h2 class="split" data-step="0" style="--d:.15s">매출이 커지는 동안<br><em>순위도 바뀌었어요</em></h2>
+  <div class="q disp" id="q">25.3Q</div>
+  <div class="board" id="board" data-step="1"></div>
+</div>
+<script>
+// 단계 1 = 지난 분기, 단계 2 = 이번 분기로 다시 줄 세움
+var items = [
+  { n: '산업용 센서', a: 96, b: 138 },
+  { n: '물류 솔루션', a: 122, b: 99 },
+  { n: '유지보수 계약', a: 78, b: 122 },
+  { n: '클라우드 관제', a: 64, b: 78 },
+  { n: '교육 패키지', a: 88, b: 64 },
+  { n: '부품 공급', a: 70, b: 61 }
+];
+var board = document.getElementById('board'), MAX = 140;
+items.forEach(function (it) {
+  var r = document.createElement('div'); r.className = 'row';
+  r.innerHTML = '<span class="rk"></span><span class="nm">' + it.n + '</span><div class="track"><div class="fill"></div></div><span class="val"><b></b><i>억</i><span class="mv"></span></span>';
+  board.appendChild(r); it.el = r;
+});
+function layout(key) {
+  var order = items.slice().sort(function (x, y) { return y[key] - x[key]; });
+  order.forEach(function (it, k) {
+    it.el.style.top = k * 104 + 'px';
+    it.el.querySelector('.rk').textContent = k + 1;
+    it.el.querySelector('.fill').style.width = it[key] / MAX * 100 + '%';
+    it.el.querySelector('b').textContent = it[key];
+    it.el.classList.toggle('top', k === 0);
+    it['r' + key] = k;
+  });
+}
+layout('a'); layout('b'); layout('a');
+items.forEach(function (it) {
+  var d = it.ra - it.rb, mv = it.el.querySelector('.mv');
+  it.el.classList.add(d > 0 ? 'up' : d < 0 ? 'dn' : 'eq');
+  mv.textContent = d > 0 ? '▲' + d : d < 0 ? '▼' + (-d) : '–';
+});
+window.onStep = function (n) {
+  layout(n >= 2 ? 'b' : 'a');
+  document.getElementById('q').textContent = n >= 2 ? '25.4Q' : '25.3Q';
+};
+window.FX = { steps: 2 };
+</script>
+<script><!-- include:core.js --></script>
+</body>
+</html>
