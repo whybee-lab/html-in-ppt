@@ -20,6 +20,10 @@ cp manifest.xml ~/Library/Containers/com.microsoft.Powerpoint/Data/Documents/wef
 
 PowerPoint를 다시 시작하고 **삽입 → 추가 기능 → 내 추가 기능**에서 *HTML Slide* 를 고릅니다.
 
+`Operation not permitted` 가 나오면 macOS가 다른 앱(PowerPoint)의 폴더 쓰기를 막은 것입니다.
+**시스템 설정 → 개인정보 보호 및 보안 → 앱 관리**(또는 전체 디스크 접근 권한)에서 터미널을 켜고, 터미널을 다시 시작한 뒤 다시 실행합니다.
+설치 후에는 그 권한을 다시 꺼도 됩니다.
+
 **Windows**
 
 1. `manifest.xml` 을 넣은 폴더를 공유합니다(폴더 속성 → 공유). 공유 경로 예: `\\내PC\addins`
