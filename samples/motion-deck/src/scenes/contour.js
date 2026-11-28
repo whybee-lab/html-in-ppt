@@ -24,14 +24,25 @@
 
   var CELL = 18, GX = Math.ceil(W / CELL) + 1, GY = Math.ceil(H / CELL) + 1, F = new Float32Array(GX * GY), D = new Uint8Array(GX * GY);
 
+  // 점 격자의 점들이 슬라이드가 정한 모양(차트·숫자)으로 옮겨 가 찍힌다
+  var grid = []; for (var gy0 = 24; gy0 < H; gy0 += 36) for (var gx0 = 24; gx0 < W; gx0 += 36) grid.push([gx0, gy0, R()]);
+  for (i = 0; i < 4000; i++) grid.push([R() * W, R() * H, R(), 1]);
+  var form = Deck.formTrack(grid.length);
+
   function frame(t, cam, pulse) {
     var h = hero.h * cam.scale, cx = cam.x, cy = cam.y - hero.h * .5 * cam.scale, sig0 = h * .62;
     var grow = hero.grow === false ? 99 : t * (hero.speed || 1);
     ctx.globalCompositeOperation = 'source-over';
     ctx.fillStyle = bg; ctx.fillRect(0, 0, W, H);
     // 점 격자
-    ctx.fillStyle = 'rgba(' + ink + ',.10)';
-    for (var gy = 24; gy < H; gy += 36) for (var gx = 24; gx < W; gx += 36) ctx.fillRect(gx, gy, 2, 2);
+    form.update();
+    grid.forEach(function (g, k) {
+      var f = form.at(k, g[0], g[1], g[2], t);
+      if (f[2] > .01) {
+        ctx.fillStyle = 'rgba(' + (f[3] * 255 | 0) + ',' + (f[4] * 255 | 0) + ',' + (f[5] * 255 | 0) + ',' + (.25 + .7 * f[2]) + ')';
+        ctx.beginPath(); ctx.arc(f[0], f[1], 1.2 + f[2] * 1.6, 0, 6.3); ctx.fill();
+      } else if (!g[3]) { ctx.fillStyle = 'rgba(' + ink + ',.10)'; ctx.fillRect(g[0], g[1], 2, 2); }
+    });
 
     // 높이 값 계산
     for (j = 0; j < GY; j++) for (i = 0; i < GX; i++) {

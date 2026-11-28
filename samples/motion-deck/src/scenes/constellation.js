@@ -14,7 +14,7 @@
   var SPR = {}; Object.keys(COL).forEach(function (k) { SPR[k] = sprite(COL[k].join(',')); });
 
   var R = rng(hero.seed || 5), R0 = rng(31);
-  var stars = []; for (i = 0; i < 320; i++) stars.push({ x: R0() * W, y: R0() * H, r: R0() * 1.5 + .2, p: R0() * 6 });
+  var stars = []; for (i = 0; i < 1100; i++) stars.push({ x: R0() * W, y: R0() * H, r: R0() * 1.5 + .2, p: R0() * 6 });
   var nebula = []; for (i = 0; i < 5; i++) nebula.push({ x: R0() * W, y: R0() * H * .8, r: 300 + R0() * 400, c: ['cyan', 'pink', 'yellow'][i % 3], p: R0() * 6 });
 
   // 색마다 덩어리를 하나씩 만들어 점을 흩뿌린다
@@ -40,12 +40,14 @@
     best.sort(function (x, y) { return x[0] - y[0]; });
     for (j = 0; j < 3; j++) if (best[j][1] > i || R() < .3) edges.push([i, best[j][1]]);
   }
+  // 별과 점이 슬라이드가 정한 모양(차트·숫자)으로 날아가 모인다
+  var form = Deck.formTrack(nodes.length + stars.length);
   var packets = []; for (i = 0; i < 60; i++) packets.push({ e: Math.floor(R() * edges.length), u: R(), sp: .3 + R() * .5 });
 
   function frame(t, cam, pulse) {
     var grow = hero.grow === false ? 99 : t * (hero.speed || 1);
-    var rot = (hero.rot || 0) + t * (hero.spin == null ? .06 : hero.spin) + Math.sin(t * .23) * .08;
-    var cs = Math.cos(rot), sn = Math.sin(rot), tilt = .18, ct = Math.cos(tilt), st = Math.sin(tilt);
+    var rot = (hero.rot || 0) + cam.rot + t * (hero.spin == null ? .06 : hero.spin) + Math.sin(t * .23) * .08;
+    var cs = Math.cos(rot), sn = Math.sin(rot), tilt = .18 + cam.tilt, ct = Math.cos(tilt), st = Math.sin(tilt);
     // 하늘
     ctx.globalCompositeOperation = 'source-over';
     ctx.fillStyle = css.getPropertyValue('--bg'); ctx.fillRect(0, 0, W, H);
@@ -56,8 +58,15 @@
       g.addColorStop(0, 'rgba(' + COL[n.c] + ',.07)'); g.addColorStop(1, 'rgba(' + COL[n.c] + ',0)');
       ctx.fillStyle = g; ctx.fillRect(x - n.r, y - n.r, n.r * 2, n.r * 2);
     });
-    ctx.fillStyle = '#e6e2ff';
-    stars.forEach(function (s) { ctx.globalAlpha = .15 + .45 * (.5 + .5 * Math.sin(t * 1.1 + s.p)); ctx.fillRect(s.x, s.y, s.r, s.r); });
+    form.update();
+    var NN = nodes.length;
+    stars.forEach(function (s, k) {
+      var f = form.at(NN + k, s.x, s.y, s.p / 6.28, t), tw = .5 + .5 * Math.sin(t * 1.1 + s.p);
+      if (f[2] > .01) {
+        ctx.globalAlpha = .55 + .45 * tw; ctx.fillStyle = 'rgb(' + (f[3] * 255 | 0) + ',' + (f[4] * 255 | 0) + ',' + (f[5] * 255 | 0) + ')';
+        var r = s.r + f[2] * 2.2; ctx.fillRect(f[0] - r / 2, f[1] - r / 2, r, r);
+      } else { ctx.globalAlpha = (.15 + .45 * tw) * (k < 320 ? 1 : .5); ctx.fillStyle = '#e6e2ff'; ctx.fillRect(s.x, s.y, s.r, s.r); }
+    });
     ctx.globalAlpha = 1;
 
     // 투영
@@ -66,6 +75,11 @@
       var y2 = y * ct - z * st, z2 = y * st + z * ct;
       var k = 2200 / (2200 + z2) * cam.scale;
       return [cam.x + x * k, cam.y - (y2 + mid[1]) * k, k, z2];
+    });
+    // 모양을 이루는 점은 화면 위 목표로 옮기고 또렷하게
+    P.forEach(function (p, idx) {
+      var f = form.at(idx, p[0], p[1], nodes[idx].ph / 6.28, t);
+      if (f[2] > .001) { p[0] = f[0]; p[1] = f[1]; p[4] = f[2]; p[3] = p[3] + (cam.focus - p[3]) * f[2]; p[2] = p[2] * (1 - f[2]) + .7 * f[2]; }
     });
     // 바닥의 기울어진 궤도 고리 두 개
     ctx.lineWidth = 1.2;
@@ -81,6 +95,9 @@
       if (k <= 0) return;
       var pa = P[e[0]], pb = P[e[1]], depth = 1 / (1 + Math.abs(pa[3] - cam.focus) / 500);
       var lit = Math.max(0, 1 - Math.abs(A.d - wave) / 120) * pulse;
+      // 모양을 이룬 점끼리는 가까운 선만 남긴다(별자리처럼)
+      var fm = Math.max(pa[4] || 0, pb[4] || 0), near = Math.max(0, 1 - Math.hypot(pb[0] - pa[0], pb[1] - pa[1]) / 90);
+      depth *= 1 - fm + fm * near * 2;
       ctx.strokeStyle = 'rgba(' + COL[A.c] + ',' + (.16 + lit * .6) * depth * k + ')';
       ctx.beginPath(); ctx.moveTo(pa[0], pa[1]); ctx.lineTo(pa[0] + (pb[0] - pa[0]) * k, pa[1] + (pb[1] - pa[1]) * k); ctx.stroke();
     });

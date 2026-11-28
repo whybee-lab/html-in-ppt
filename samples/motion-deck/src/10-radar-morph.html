@@ -7,11 +7,10 @@
 /* @font */
 <!-- include:common.css -->
 <!-- include:@theme -->
-#bg { filter: blur(8px); opacity: .4; }
 .radar { position: absolute; left: 230px; top: 300px; width: 740px; height: 740px; overflow: visible; }
 .web polygon, .web line { fill: none; stroke: var(--line); stroke-width: 1.5; }
 .web text { fill: var(--soft); font-size: 24px; font-weight: 700; font-family: inherit; text-anchor: middle; dominant-baseline: middle; }
-.us { fill: var(--cyan); fill-opacity: .28; stroke: var(--cyan); stroke-width: 4; stroke-linejoin: round; filter: drop-shadow(0 0 16px var(--glow-cyan)); transition: fill .9s, stroke .9s; }
+.us { fill: var(--cyan); fill-opacity: .08; stroke: var(--cyan); stroke-width: 4; stroke-linejoin: round; filter: drop-shadow(0 0 16px var(--glow-cyan)); transition: fill .9s, stroke .9s; }
 body[data-now="2"] .us { fill: var(--lime); stroke: var(--lime); filter: drop-shadow(0 0 18px color-mix(in srgb, var(--lime) 50%, transparent)); }
 .them { fill: var(--pink); fill-opacity: .1; stroke: var(--pink); stroke-width: 3; stroke-dasharray: 10 8; stroke-linejoin: round; opacity: 0; transition: opacity .8s; }
 body[data-now="1"] .them, body[data-now="2"] .them { opacity: 1; }
@@ -83,12 +82,16 @@ window.onStep = function (s) {
     r.querySelector('.t').style.width = (s >= 1 ? them[i] : 0) + '%';
     Morph.num(r.querySelector('b'), v[i], 1.4);
   });
+  // 배경 장면의 빛 점이 우리 모양을 채우고, 경쟁사 모양은 테두리로 따라 그린다
+  var items = [{ pts: Morph.shift(Morph.poly(pts(v)), 600, 670), color: Morph.css(s === 2 ? 'lime' : 'cyan') }];
+  if (s >= 1) items.push({ pts: Morph.shift(Morph.poly(pts(them)), 600, 670), open: true, width: 6, color: Morph.css('pink') });
+  Morph.form(items, { share: .9, delay: s === 0 ? 1.2 : 0 });
 };
 window.FX = {
   steps: 2,
   horizon: .55, ground: { r: 900, flat: .16, alpha: .3 },
   hero: { x: 600, y: 1020, h: 760, seed: 52, colors: ['cyan', 'lime', 'pink'], depth: 5, leaves: 90, spin: .06, grow: false },
-  camera: [{ x: 600, focus: 0 }, { x: 640, scale: 1.08, focus: -250 }, { x: 700, scale: 1.18, focus: 300 }]
+  camera: [{ x: 600, focus: 0 }, { x: 760, scale: 1.25, rot: 1.2, tilt: .3, focus: -250 }, { x: 520, scale: .9, rot: -1, tilt: -.1, focus: 300 }]
 };
 </script>
 <script><!-- include:core.js --></script>

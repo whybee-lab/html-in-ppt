@@ -66,13 +66,16 @@
       '  float x = p.x * c - p.z * s, z = p.x * s + p.z * c;',
       '  float persp = 2200. / (2200. + z) * uScale;',
       '  vec2 sc = vec2(uO.x + x * persp, uO.y - p.y * persp);',
+      // 잎이 가지를 떠나 슬라이드가 정한 모양(차트·숫자)으로 날아가 모인다 (빛 먼지는 제자리)
+      '  float el = step(aK, 1.5), fa = formAmt(aM.w, el);',
+      '  sc = formPos(sc, aM.w, el, uT);',
       '  gl_Position = vec4(sc.x / 960. - 1., 1. - sc.y / 540., 0., 1.);',
-      '  float blur = clamp(abs(z - uFocus) / 520., 0., 1.6);',
+      '  float blur = clamp(abs(z - uFocus) / 520., 0., 1.6) * (1. - fa);',
       '  float tw = .62 + .38 * sin(uT * (aK > .5 ? 3.1 : 1.7) + aM.w * 3.);',
-      '  gl_PointSize = aM.y * persp * (1. + blur * 3.2) * (1. + uPulse * .35);',
-      '  vA = aM.z * k * tw / (1. + blur * blur * 6.) * (1. + uPulse * .8);',
+      '  gl_PointSize = mix(aM.y * persp * (1. + blur * 3.2) * (1. + uPulse * .35), 2.6 + aM.y * .35, fa);',
+      '  vA = mix(aM.z * k * tw / (1. + blur * blur * 6.) * (1. + uPulse * .8), (.3 + aM.z) * tw, fa);',
       '  if (aK > 1.5) vA *= sin(clamp(p.y / (uH * 1.25), 0., 1.) * 3.1416);',
-      '  vBlur = blur; vC = aC / 255.;',
+      '  vBlur = blur; vC = formCol(aC / 255., aM.w, el);',
       '}'].join('\n');
     var fs = [
       'precision mediump float; varying vec3 vC; varying float vA; varying float vBlur;',
@@ -86,7 +89,7 @@
       '  gl_FragColor = vec4((vC + core) * a, a);',
       '}'].join('\n');
     function sh(type, src) { var s = gl.createShader(type); gl.shaderSource(s, src); gl.compileShader(s); if (!gl.getShaderParameter(s, gl.COMPILE_STATUS)) throw new Error(gl.getShaderInfoLog(s)); return s; }
-    prog = gl.createProgram(); gl.attachShader(prog, sh(gl.VERTEX_SHADER, vs)); gl.attachShader(prog, sh(gl.FRAGMENT_SHADER, fs)); gl.linkProgram(prog); gl.useProgram(prog);
+    prog = gl.createProgram(); gl.attachShader(prog, sh(gl.VERTEX_SHADER, Deck.FORM_GLSL + '\n' + vs)); gl.attachShader(prog, sh(gl.FRAGMENT_SHADER, fs)); gl.linkProgram(prog); gl.useProgram(prog);
     var P = tree.pts, n = P.length / 5, data = new Float32Array(n * 17);
     for (i = 0; i < n; i++) {
       var o = i * 17, b = i * 5;
@@ -98,6 +101,7 @@
       var loc = gl.getAttribLocation(prog, a[0]); gl.enableVertexAttribArray(loc); gl.vertexAttribPointer(loc, a[1], gl.FLOAT, false, 17 * 4, a[2] * 4);
     });
     ['uT', 'uG', 'uRot', 'uScale', 'uH', 'uFocus', 'uPulse', 'uO'].forEach(function (u) { U[u] = gl.getUniformLocation(prog, u); });
+    var formSync = Deck.formGL(gl, prog, count);
     gl.enable(gl.BLEND); gl.blendFunc(gl.ONE, gl.ONE); gl.viewport(0, 0, W, H);
   }
 
@@ -167,12 +171,13 @@
       drawSky(t);
       drawGround(t, cam.x, cam.y, cam.scale, pulseAt);
       var g = o.grow === false ? 99 : t * (o.speed || 1);
-      var rot = (o.rot || 0) + t * (o.spin == null ? .06 : o.spin) + Math.sin(t * .23) * .08;
+      var rot = (o.rot || 0) + cam.rot + t * (o.spin == null ? .06 : o.spin) + Math.sin(t * .23) * .08;
       drawBranches(t, g, rot);
       if (gl && count) {
         gl.clearColor(0, 0, 0, 0); gl.clear(gl.COLOR_BUFFER_BIT);
         gl.uniform1f(U.uT, t); gl.uniform1f(U.uG, g); gl.uniform1f(U.uRot, rot); gl.uniform1f(U.uScale, cam.scale);
         gl.uniform1f(U.uH, o.h); gl.uniform1f(U.uFocus, cam.focus); gl.uniform1f(U.uPulse, pulse); gl.uniform2f(U.uO, cam.x, cam.y);
+        formSync(t);
         gl.drawArrays(gl.POINTS, 0, count);
       }
     }

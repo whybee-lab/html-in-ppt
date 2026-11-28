@@ -38,13 +38,18 @@
     '  }',
     '  float persp = uF * uScale / z;',
     '  vec2 sc = vec2(uO.x + x * persp, uHor + (uCamH - y) * persp);',
+    // 물결 점이 솟아올라 슬라이드가 정한 모양을 이룬다 (가까운 물결만, 빛 알갱이는 제자리)
+    '  float el = (1. - step(.5, aM.w)) * step(z, 4500.), fa = formAmt(aM.z, el);',
+    '  sc = formPos(sc, aM.z, el, uT);',
+    '  col = formCol(col / 255., aM.z, el) * 255.;',
     '  gl_Position = vec4(sc.x / 960. - 1., 1. - sc.y / 540., 0., 1.);',
-    '  float blur = clamp(abs(z - uFocus) / 1400., 0., 1.6);',
+    '  float blur = clamp(abs(z - uFocus) / 1400., 0., 1.6) * (1. - fa);',
     '  if (aM.w < .5) blur = min(blur, .9);',
     '  float fog = clamp(1. - (z - 300.) / 14000., 0., 1.);',
     '  gl_PointSize = aM.x * clamp(persp * 2.6, .7, 6.) * (1. + blur * 2.5);',
     '  vA = aM.y * fog * (.55 + .45 * sin(uT * 1.5 + aM.z * 4.)) / (1. + blur * blur * 3.) * (1. + uPulse * .5);',
     '  if (aM.w > .5) vA *= sin(clamp(y / 700., 0., 1.) * 3.1416) * min(1., uG / 2.);',
+    '  gl_PointSize = mix(gl_PointSize, 3.4, fa); vA = mix(vA, .8, fa);',
     '  vBlur = blur; vC = col / 255.;',
     '}'].join('\n');
   var pts = Deck.glPoints(vs, [['aP', 3], ['aM', 4]], data);
@@ -73,8 +78,8 @@
     hz.addColorStop(0, 'rgba(0,0,0,0)'); hz.addColorStop(.5, 'rgba(' + deep + ',.18)'); hz.addColorStop(1, 'rgba(0,0,0,0)');
     ctx.fillStyle = hz; ctx.fillRect(0, hor - 30, W, 60);
     var gr = hero.grow === false ? 99 : t * (hero.speed || 1);
-    if (pts) pts.draw({ uT: t, uG: gr, uScale: cam.scale, uFocus: Z0 + cam.focus * 3, uPulse: pulse, uPT: t - Deck.pulseAt, uHor: hor, uCamH: 320, uF: F,
-      uO: [W / 2 + (cam.x - hero.x) * -.3, 0], uMx: mx, uRip: [(hero.x - W / 2) * Z0 / F, Z0], cDeep: deep, cCrest: crest, cWarm: warm });
+    if (pts) pts.draw({ uT: t, uG: gr, uScale: cam.scale, uFocus: Z0 + cam.focus * 3, uPulse: pulse, uPT: t - Deck.pulseAt, uHor: hor, uCamH: 320 + cam.tilt * 600, uF: F,
+      uO: [W / 2 + (cam.x - hero.x) * -.3 + cam.rot * 600, 0], uMx: mx, uRip: [(hero.x - W / 2) * Z0 / F, Z0], cDeep: deep, cCrest: crest, cWarm: warm });
   }
   Deck.scene = { frame: frame };
 })();

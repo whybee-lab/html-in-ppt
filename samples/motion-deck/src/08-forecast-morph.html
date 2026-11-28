@@ -7,7 +7,6 @@
 /* @font */
 <!-- include:common.css -->
 <!-- include:@theme -->
-#bg { filter: blur(10px); opacity: .35; }
 .chart { position: absolute; inset: 0; width: 1920px; height: 1080px; overflow: visible; }
 .grid line { stroke: var(--line); stroke-width: 1.5; }
 .grid text { fill: var(--muted); font-size: 22px; font-family: inherit; }
@@ -16,7 +15,7 @@
 .act { fill: none; stroke: var(--cyan); stroke-width: 6; stroke-linejoin: round; stroke-linecap: round; filter: drop-shadow(0 0 12px var(--glow-cyan));
   stroke-dasharray: 2400; stroke-dashoffset: 2400; transition: stroke-dashoffset 2.2s cubic-bezier(.65,0,.35,1) .4s; }
 .in .act, body[data-now] .act { stroke-dashoffset: 0; }
-.area { fill: url(#ag); opacity: 0; transition: opacity 1.2s 1.6s; }
+.area { fill: url(#ag); opacity: 0; display: none; transition: opacity 1.2s 1.6s; }
 body[data-now] .area { opacity: 1; }
 .fc { fill: none; stroke: var(--text); stroke-width: 4; stroke-dasharray: 2 12; stroke-linecap: round; transition: stroke .8s; }
 body[data-now="2"] .fc { stroke: var(--pink); stroke-dasharray: none; stroke-width: 6; filter: drop-shadow(0 0 12px color-mix(in srgb, var(--pink) 60%, transparent)); }
@@ -111,12 +110,17 @@ window.onStep = function (s) {
     document.getElementById('tipk').textContent = '목표 12월'; Morph.num(document.getElementById('tipv'), 158, 1.4);
   }
   var gl = document.getElementById('gapl'); gl.style.transform = 'translate(' + x(9.6) + 'px,' + (y(145) - 40) + 'px)';
+  // 배경 장면의 빛 점이 실적 선과 그 아래 면, 전망 범위(단계 1)·모자란 몫(단계 2)을 이룬다
+  var items = [{ pts: actPts.concat([[x(7), Y0], [x(0), Y0]]), color: Morph.css('cyan'), alpha: .35 }, { pts: actPts, open: true, width: 12, color: Morph.css('cyan') }];
+  if (s === 1) items.push({ pts: B(hi, lo), color: Morph.css('text'), alpha: .45 }, { pts: L(fc), open: true, width: 8, color: Morph.css('text') });
+  if (s === 2) items.push({ pts: B(tg, fc), color: Morph.css('pink') }, { pts: L(tg), open: true, width: 12, color: Morph.css('pink') });
+  Morph.form(items, { share: .9, delay: s === 0 ? 1.4 : 0 });
 };
 window.FX = {
   steps: 2,
   horizon: .55, ground: { r: 900, flat: .16, alpha: .3 },
   hero: { x: 960, y: 1040, h: 760, seed: 31, colors: ['cyan', 'lime', 'pink'], depth: 5, leaves: 90, spin: .05, grow: false },
-  camera: [{ x: 700, focus: 0 }, { x: 1100, scale: 1.06, focus: 200 }, { x: 1400, scale: 1.14, focus: 350 }]
+  camera: [{ x: 700, focus: 0 }, { x: 1100, scale: 1.2, rot: .9, tilt: .2, focus: 200 }, { x: 1450, scale: .9, rot: 2.2, tilt: .35, focus: 350 }]
 };
 </script>
 <script><!-- include:core.js --></script>

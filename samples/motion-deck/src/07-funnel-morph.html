@@ -7,9 +7,9 @@
 /* @font */
 <!-- include:common.css -->
 <!-- include:@theme -->
-#bg { filter: blur(10px); opacity: .35; }
 .chart { position: absolute; inset: 0; width: 1920px; height: 1080px; overflow: visible; }
-.chart path { fill: var(--c); fill-opacity: var(--o, .85); transition: fill .9s, fill-opacity .9s; filter: drop-shadow(0 0 22px color-mix(in srgb, var(--c) 40%, transparent)); }
+/* 깔때기의 몸통은 배경 장면의 빛 점이 채운다. SVG 는 옅은 면과 테두리만 */
+.chart path { fill: var(--c); fill-opacity: .08; stroke: var(--c); stroke-opacity: .5; stroke-width: 1.5; transition: fill .9s, stroke .9s; }
 .lab { position: absolute; left: 0; top: 0; height: 130px; display: flex; flex-direction: column; justify-content: center; white-space: nowrap; }
 .lab span { font-size: 24px; font-weight: 700; color: var(--soft); }
 .lab b { font-family: var(--font-title), sans-serif; font-size: 54px; font-weight: 800; letter-spacing: -0.05em; line-height: 1.1; }
@@ -88,13 +88,15 @@ function layout(step) {
     s.lab.querySelector('em').textContent = s.b > s.a ? '+' + (s.b - s.a) : '';
     s.el.style.setProperty('--c', 'var(--' + (step === 2 && s.c2 ? s.c2 : s.c) + ')');
   });
+  // 배경 장면의 빛 점이 깔때기 칸을 채우며 흘러내린다
+  Morph.form(stages.map(function (s) { return { pts: s.el._pts, color: Morph.css(step === 2 && s.c2 ? s.c2 : s.c), alpha: s.o }; }), { share: .9, delay: step === 0 ? 1.2 : 0 });
 }
 window.onStep = layout;
 window.FX = {
   steps: 2,
   horizon: .55, ground: { r: 900, flat: .16, alpha: .3 },
   hero: { x: 1560, y: 1020, h: 760, seed: 23, colors: ['cyan', 'pink', 'lime'], depth: 5, leaves: 90, spin: .06, grow: false },
-  camera: [{ x: 1560, focus: 0 }, { x: 1700, scale: 1.05, focus: -200 }, { x: 1500, scale: 1.12, focus: 300 }]
+  camera: [{ x: 1560, focus: 0 }, { x: 1700, scale: 1.3, rot: 1.6, tilt: .25, focus: -200 }, { x: 1450, scale: .9, rot: -.6, tilt: -.1, focus: 300 }]
 };
 </script>
 <script><!-- include:core.js --></script>

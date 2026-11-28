@@ -122,6 +122,8 @@ src/
 - 각 슬라이드의 `window.FX.hero` 로 배경 주인공의 위치·크기·색(`colors`)·밀도(`leaves`)·자라는 연출(`grow: false` 면 처음부터 다 자람)을 바꿉니다.
 - `camera: [{x, y, scale, focus}, ...]` 는 단계별 카메라 위치입니다. `focus` 는 초점 깊이(나무·별자리에서 앞뒤 점이 빛망울로 흐려짐).
 - 제목에 `class="split"` 을 붙이면 한 글자씩 떠오르고, `<span data-count="38">0</span>` 은 나타날 때 0부터 숫자가 올라갑니다.
+- **에셋으로 모양 만들기:** `Morph.form([...])`(또는 `Deck.setForm`)을 부르면 그 테마의 핵심 에셋(나무 잎, 별, 선 다발의 점, 종이 점 격자, 은하의 별, 꽃잎, 물결 점)이 날아가 그 모양을 이룹니다. 항목은 `{pts}`(도형) · `{pts, open:true, width}`(선) · `{text, x, y, size}`(글자) · `{circle:[x,y,r]}` · `{rect:[x,y,w,h,둥글기], width}`(틀). `null` 이면 제자리로 돌아갑니다. 3~10번이 이 방식으로 배경을 흐리게 하지 않고 에셋을 차트·숫자·틀로 씁니다.
+- `camera` 단계마다 `rot`(돌리기)·`tilt`(기울이기)도 줄 수 있습니다(줌은 `scale`).
 - **모핑:** `Morph.to(path, 점배열, 초)` 가 지금 모양에서 새 모양으로 녹아들게 합니다. 점배열은 `Morph.arc`(도넛 조각)·`Morph.rect`·`Morph.quad`(사다리꼴)·`Morph.line`(선)·`Morph.poly`(다각형)로 만들고, 같은 종류끼리는 물론 서로 다른 종류끼리도 바뀝니다.
 - `python3 build.py galaxy ocean` 처럼 테마 이름을 주면 그 테마만 빠르게 다시 묶습니다.
 - 클릭으로 나타낼 요소에는 `data-step="n"` 을 붙이면 n번째 클릭에 떠오릅니다. `style="--d:.2s"` 로 지연을 줍니다.

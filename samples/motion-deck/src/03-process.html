@@ -7,7 +7,7 @@
 /* @font */
 <!-- include:common.css -->
 <!-- include:@theme -->
-#bg { filter: blur(10px); opacity: .32; }
+#bg { opacity: .75; }
 .tabs { position: absolute; left: 150px; right: 150px; top: 330px; display: grid; grid-template-columns: repeat(4, 1fr); gap: 40px;
   border-bottom: 1px solid var(--line); }
 .tab { display: flex; align-items: center; gap: 14px; padding-bottom: 22px; font-size: 24px; font-weight: 700; color: var(--dim);
@@ -100,6 +100,7 @@
   <div class="progress" style="--p:.3"></div>
   <div class="pager">03 <span>/ 10</span></div>
 </div>
+<script><!-- include:morph.js --></script>
 <script>
 window.FX = {
   horizon: .55,
@@ -108,6 +109,15 @@ window.FX = {
 };
 window.onStep = function (s) {
   [].forEach.call(document.querySelectorAll('.tab'), function (el, i) { el.classList.toggle('on', i <= s); });
+  // 배경 장면의 빛 점(나무 잎·별·꽃잎 …)이 지금 단계의 칸으로 날아가 그 칸의 모양을 이룬다
+  var c = Morph.css(['pink', 'lime', 'yellow', 'cyan'][s]), items = [];
+  if (s === 0) [].forEach.call(document.querySelectorAll('.c1 .chip'), function (e) { var b = Morph.box(e); items.push({ rect: [b[0] - 4, b[1] - 4, b[2] + 8, b[3] + 8, 8], width: 4, color: c }); });
+  if (s === 1) [].forEach.call(document.querySelectorAll('.graph circle'), function (e) {
+    var r = +e.getAttribute('r'); items.push({ circle: [565 + +e.getAttribute('cx'), 410 + +e.getAttribute('cy'), r + 6], color: e.classList.contains('hub') ? Morph.css('lime') : Morph.css('cyan'), alpha: .7 });
+  });
+  if (s === 2) [].forEach.call(document.querySelectorAll('.c3 li'), function (e) { var b = Morph.box(e); items.push({ rect: [b[0] - 6, b[1] + 6, b[2] + 12, b[3] - 12, 10], width: 3, color: c }); });
+  if (s === 3) { var b = Morph.box(document.querySelector('.c4 .answer')); items.push({ rect: [b[0] - 10, b[1] - 10, b[2] + 20, b[3] + 20, 18], width: 6, color: c }); b = Morph.box(document.querySelector('.c4 .prod')); items.push({ rect: [b[0] - 14, b[1] - 6, b[2] + 28, b[3] + 12, 14], width: 4, color: Morph.css('lime') }); }
+  Morph.form(items, { share: .9, delay: s === 0 ? 1.2 : 0 });
 };
 </script>
 <script><!-- include:core.js --></script>

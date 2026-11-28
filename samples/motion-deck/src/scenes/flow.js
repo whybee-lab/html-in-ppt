@@ -48,6 +48,14 @@
   var N = 56, R = Deck.rng(hero.seed || 3), lines = [];
   for (i = 0; i < N; i++) lines.push({ o: (i / (N - 1) - .5), ph: R() * 6.28, f: .8 + R() * .5 });
 
+  // 선 다발 위의 점들: 모양을 만들 때 선에서 떨어져 나와 슬라이드가 정한 모양으로 흐른다
+  var NP = 7000, dots = [], form = Deck.formTrack(NP);
+  for (i = 0; i < NP; i++) dots.push({ k: Math.floor(R() * N), u: R() * 1.5 - .75, sd: R() });
+  function lineY(l, k, u, t, h, cy, pulse) {
+    var env = Math.exp(-u * u * 1.4) * (1 + pulse * .5);
+    return cy + l.o * h * .55 * (.35 + env) + Math.sin(u * 2.4 * l.f + t * .7 + l.ph * .15) * h * .16 * env + Math.sin(u * 5.1 - t * 1.1 + k * .12) * h * .035 * env;
+  }
+
   function frame(t, cam, pulse) {
     var h = hero.h * cam.scale, cy = cam.y - hero.h * .55 * cam.scale;
     if (gl) {
@@ -58,6 +66,9 @@
     var grow = hero.grow === false ? 1 : Math.min(1, t * (hero.speed || 1) / 2.2);
     ctx.globalCompositeOperation = 'lighter'; ctx.lineWidth = 1.3;
     var x0 = cam.x - W * .75, x1 = x0 + W * 1.5 * (1 - Math.pow(1 - grow, 3));
+    form.update();
+    var fk = Math.max(0, Math.min(1, (t - form.t0) / 2)), famt = form.a0 + (form.a1 - form.a0) * fk;
+    ctx.globalAlpha = 1 - famt * .75;
     lines.forEach(function (l, k) {
       var g = ctx.createLinearGradient(x0, 0, x0 + W * 1.5, 0), mix = k / N;
       g.addColorStop(0, 'rgba(255,255,255,0)');
@@ -73,6 +84,13 @@
         if (x === x0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
       }
       ctx.stroke();
+    });
+    ctx.globalAlpha = 1;
+    if (form.a0 + form.a1 > 0) dots.forEach(function (d, i) {
+      var x = cam.x + d.u * hero.h * 1.1 * cam.scale, y = lineY(lines[d.k], d.k, d.u, t, h, cy, pulse);
+      var f = form.at(i, x, y, d.sd, t); if (f[2] < .01) return;
+      ctx.fillStyle = 'rgba(' + (f[3] * 255 | 0) + ',' + (f[4] * 255 | 0) + ',' + (f[5] * 255 | 0) + ',' + (.35 + .5 * f[2]) + ')';
+      ctx.fillRect(f[0] - 1.3, f[1] - 1.3, 2.6, 2.6);
     });
     ctx.globalCompositeOperation = 'source-over';
   }

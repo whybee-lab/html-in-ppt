@@ -104,3 +104,43 @@
     return el;
   };
 })();
+
+// ---- 배경 장면의 빛 점으로 모양 만들기 (core.js 의 Deck.setForm 과 함께)
+// items: { pts, color, open, width } 도형 / { text, x, y, size, color } 글자 / { circle: [x, y, r], color }
+// / { rect: [x, y, w, h, 둥글기], width(있으면 테두리만) }
+(function () {
+  var M = window.Morph;
+  M.css = function (name) { return getComputedStyle(document.documentElement).getPropertyValue('--' + name).trim(); };
+  M.paint = function (items) {
+    return function (g) {
+      items.forEach(function (it) {
+        g.fillStyle = g.strokeStyle = it.color || '#fff';
+        g.globalAlpha = it.alpha == null ? 1 : it.alpha;
+        if (it.text != null) {
+          g.font = '800 ' + it.size + 'px ' + M.css('font-title') + ', sans-serif'; g.textBaseline = 'top';
+          if ('letterSpacing' in g) g.letterSpacing = (it.size * -.06) + 'px';
+          g.fillText(it.text, it.x, it.y);
+          if ('letterSpacing' in g) g.letterSpacing = '0px';
+        } else if (it.rect) {
+          var r = it.rect; g.beginPath(); g.roundRect(r[0], r[1], r[2], r[3], r[4] || 0);
+          if (it.width) { g.lineWidth = it.width; g.stroke(); } else g.fill();
+        } else if (it.circle) {
+          g.beginPath(); g.arc(it.circle[0], it.circle[1], it.circle[2], 0, 6.3); g.fill();
+        } else {
+          var p = new Path2D(M.d(it.pts, it.open));
+          if (it.open) { g.lineWidth = it.width || 10; g.lineCap = g.lineJoin = 'round'; g.stroke(p); } else g.fill(p);
+        }
+      });
+      g.globalAlpha = 1;
+    };
+  };
+  // 점 배열을 (dx, dy) 만큼 옮긴다 (SVG 안쪽 좌표 → 1920×1080 화면 좌표)
+  // 요소의 무대(1920×1080) 위 자리 [x, y, 너비, 높이] — 등장 중인 transform 은 무시
+  M.box = function (el) {
+    var x = 0, y = 0, e = el;
+    while (e && !(e.classList && e.classList.contains('stage'))) { x += e.offsetLeft; y += e.offsetTop; e = e.offsetParent; }
+    return [x, y, el.offsetWidth, el.offsetHeight];
+  };
+  M.shift = function (pts, dx, dy) { return pts.map(function (p) { return [p[0] + dx, p[1] + dy]; }); };
+  M.form = function (items, opts) { if (window.Deck && Deck.setForm) Deck.setForm(items ? M.paint(items) : null, opts); };
+})();

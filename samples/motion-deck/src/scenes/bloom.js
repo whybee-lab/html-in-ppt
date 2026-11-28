@@ -28,7 +28,7 @@
 
   var vs = [
     'attribute vec3 aP; attribute vec4 aL; attribute vec3 aC; attribute vec4 aM;',
-    'uniform float uT, uG, uRot, uScale, uH, uFocus, uPulse, uStem; uniform vec2 uO;',
+    'uniform float uT, uG, uRot, uScale, uH, uFocus, uPulse, uStem, uTilt; uniform vec2 uO;',
     'varying vec3 vC; varying float vA; varying float vBlur;',
     'void main(){',
     '  vec3 p; float k = 1.;',
@@ -48,15 +48,20 @@
     '  }',
     '  float cr = cos(uRot), sr = sin(uRot);',
     '  float x = p.x * cr - p.z * sr, z = p.x * sr + p.z * cr;',
+    // 카메라 기울기: 꽃 머리를 중심으로 앞뒤로 숙인다
+    '  float ct = cos(uTilt), st = sin(uTilt), yy = p.y - uStem; p.y = uStem + yy * ct - z * st; z = yy * st + z * ct;',
     '  float persp = 2200. / (2200. + z) * uScale;',
     '  vec2 sc = vec2(uO.x + x * persp, uO.y - p.y * persp);',
+    // 꽃잎·꽃가루가 슬라이드가 정한 모양으로 흩날려 모인다 (떠오르는 꽃가루는 제자리)
+    '  float el = step(aM.w, 1.5), fa = formAmt(aM.z, el);',
+    '  sc = formPos(sc, aM.z, el, uT);',
     '  gl_Position = vec4(sc.x / 960. - 1., 1. - sc.y / 540., 0., 1.);',
-    '  float blur = clamp(abs(z - uFocus) / 520., 0., 1.6);',
+    '  float blur = clamp(abs(z - uFocus) / 520., 0., 1.6) * (1. - fa);',
     '  float tw = .65 + .35 * sin(uT * 2.2 + aM.z * 3.);',
-    '  gl_PointSize = aM.x * persp * (1. + blur * 3.);',
-    '  vA = aM.y * k * tw / (1. + blur * blur * 5.) * (1. + uPulse * .7);',
+    '  gl_PointSize = mix(aM.x * persp * (1. + blur * 3.), 2.4 + aM.x * .4, fa);',
+    '  vA = mix(aM.y * k * tw / (1. + blur * blur * 5.) * (1. + uPulse * .7), (.3 + aM.y) * tw, fa);',
     '  if (aM.w > 1.5) vA *= sin(clamp(p.y / (uH * 1.3), 0., 1.) * 3.1416);',
-    '  vBlur = blur; vC = aC / 255.;',
+    '  vBlur = blur; vC = formCol(aC / 255., aM.z, el);',
     '}'].join('\n');
   var pts = Deck.glPoints(vs, [['aP', 3], ['aL', 4], ['aC', 3], ['aM', 4]], data);
 
@@ -98,7 +103,7 @@
       ctx.strokeStyle = 'rgba(' + white + ',' + (1 - q) * .7 + ')';
       ctx.beginPath(); ctx.ellipse(bx, by, rr, rr * .14, 0, 0, 7); ctx.stroke();
     }
-    if (pts) pts.draw({ uT: t, uG: g, uRot: (hero.rot || 0) + t * (hero.spin == null ? .06 : hero.spin), uScale: s, uH: h, uFocus: cam.focus,
+    if (pts) pts.draw({ uT: t, uG: g, uTilt: cam.tilt, uRot: (hero.rot || 0) + cam.rot + t * (hero.spin == null ? .06 : hero.spin), uScale: s, uH: h, uFocus: cam.focus,
       uPulse: pulse, uStem: STEM, uO: [bx + sway, by] });
   }
   Deck.scene = { frame: frame };

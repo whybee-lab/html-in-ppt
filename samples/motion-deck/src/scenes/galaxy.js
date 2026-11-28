@@ -28,25 +28,28 @@
 
   var vs = [
     'attribute vec3 aP; attribute vec3 aC; attribute vec4 aM; attribute float aK;',
-    'uniform float uT, uG, uScale, uH, uFocus, uPulse, uWave, uTilt, uSpin; uniform vec2 uO;',
+    'uniform float uT, uG, uScale, uH, uFocus, uPulse, uWave, uTilt, uSpin, uRot; uniform vec2 uO;',
     'varying vec3 vC; varying float vA; varying float vBlur;',
     'void main(){',
     '  float k = clamp((uG - aM.x) / 1.8, 0., 1.); k = 1. - pow(1. - k, 3.);',
     '  vec3 p; float r = aP.x;',
     '  if (aK > 1.5) { p = aP + vec3(sin(uT * .2 + aM.w) * 30., cos(uT * .17 + aM.w) * 20., 0.); k = 1.; r = 9999.; }',
-    '  else { float ang = aP.y + uT * uSpin * 300. / (r + 150.) - (1. - k) * 2.5;',
+    '  else { float ang = aP.y + uRot + uT * uSpin * 300. / (r + 150.) - (1. - k) * 2.5;',
     '         float rr = r * mix(.1, 1., k); p = vec3(cos(ang) * rr, aP.z, sin(ang) * rr); if (aK > .5) k = 1.; }',
     '  float ct = cos(uTilt), st = sin(uTilt);',
     '  float y = p.y * ct - p.z * st, z = p.y * st + p.z * ct;',
     '  float persp = 2200. / (2200. + z) * uScale;',
     '  vec2 sc = vec2(uO.x + p.x * persp, uO.y - y * persp);',
+    // 별빛이 슬라이드가 정한 모양(차트·숫자)으로 날아가 모인다 (먼지는 제자리)
+    '  float el = step(aK, 1.5), fa = formAmt(aM.w, el);',
+    '  sc = formPos(sc, aM.w, el, uT);',
     '  gl_Position = vec4(sc.x / 960. - 1., 1. - sc.y / 540., 0., 1.);',
-    '  float blur = clamp(abs(z - uFocus) / 520., 0., 1.6);',
+    '  float blur = clamp(abs(z - uFocus) / 520., 0., 1.6) * (1. - fa);',
     '  float lit = max(0., 1. - abs(r - uWave) / 90.) * uPulse;',
     '  float tw = .7 + .3 * sin(uT * 2. + aM.w * 3.);',
-    '  gl_PointSize = aM.y * persp * (1. + blur * 3.) * (1. + lit * .8);',
-    '  vA = aM.z * k * tw / (1. + blur * blur * 5.) * (1. + lit * 2.);',
-    '  vBlur = blur; vC = aC / 255.;',
+    '  gl_PointSize = mix(aM.y * persp * (1. + blur * 3.) * (1. + lit * .8), 2.6 + aM.y * .5, fa);',
+    '  vA = mix(aM.z * k * tw / (1. + blur * blur * 5.) * (1. + lit * 2.), (.35 + aM.z) * tw, fa);',
+    '  vBlur = blur; vC = formCol(aC / 255., aM.w, el);',
     '}'].join('\n');
   var pts = Deck.glPoints(vs, [['aP', 3], ['aC', 3], ['aM', 4], ['aK', 1]], data);
 
@@ -61,18 +64,18 @@
     var g = ctx.createRadialGradient(cx, cy, 0, cx, cy, h * .5 * cam.scale);
     g.addColorStop(0, 'rgba(' + gold + ',.42)'); g.addColorStop(.3, 'rgba(' + gold + ',.1)'); g.addColorStop(1, 'rgba(' + gold + ',0)');
     ctx.fillStyle = g; ctx.fillRect(0, 0, W, H);
-    ctx.save(); ctx.translate(cx, cy); ctx.scale(1, Math.sin(TILT));
+    ctx.save(); ctx.translate(cx, cy); var tl = Math.max(.08, TILT + cam.tilt); ctx.scale(1, Math.sin(tl));
     var g2 = ctx.createRadialGradient(0, 0, 0, 0, 0, h * cam.scale);
     g2.addColorStop(0, 'rgba(' + cols[0] + ',.12)'); g2.addColorStop(.6, 'rgba(' + cols[cols.length - 1] + ',.05)'); g2.addColorStop(1, 'rgba(0,0,0,0)');
     ctx.fillStyle = g2; ctx.beginPath(); ctx.arc(0, 0, h * cam.scale, 0, 7); ctx.fill();
     // 클릭할 때 원반을 따라 퍼지는 빛의 고리
     if (pulse > 0) {
-      ctx.strokeStyle = 'rgba(' + white + ',' + pulse * .55 + ')'; ctx.lineWidth = 3 / Math.sin(TILT);
+      ctx.strokeStyle = 'rgba(' + white + ',' + pulse * .55 + ')'; ctx.lineWidth = 3 / Math.sin(tl);
       ctx.beginPath(); ctx.arc(0, 0, Math.max(1, wave * cam.scale), 0, 7); ctx.stroke();
     }
     ctx.restore();
     if (pts) pts.draw({ uT: t, uG: hero.grow === false ? 99 : t * (hero.speed || 1), uScale: cam.scale, uH: h, uFocus: cam.focus, uPulse: pulse,
-      uWave: wave, uTilt: TILT, uSpin: hero.spin == null ? .06 : hero.spin, uO: [cx, cy] });
+      uWave: wave, uTilt: TILT + cam.tilt, uRot: cam.rot, uSpin: hero.spin == null ? .06 : hero.spin, uO: [cx, cy] });
   }
   Deck.scene = { frame: frame };
 })();
