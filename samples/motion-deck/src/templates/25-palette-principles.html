@@ -1,0 +1,53 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>25 · 색 팔레트 원칙 다섯</title>
+<style>
+/* @font */
+<!-- include:templates/base.css -->
+:root { --bg: #111; --ink: #111; }
+.cols { position: absolute; inset: 0; display: flex; }
+.c { position: relative; flex: 1; background: var(--c); color: var(--fg); overflow: hidden; transition: flex 1s var(--ease); }
+.c[data-step] { transform: translateY(100%); filter: none; opacity: 1; transition: transform 1s var(--ease) var(--d), flex 1s var(--ease); }
+.c[data-step].in { transform: none; }
+.c.on { flex: 3.4; }
+.hex { position: absolute; left: 36px; bottom: 50px; font-family: ui-monospace, Menlo, monospace; font-size: 20px; letter-spacing: .05em; opacity: .75; }
+.no { position: absolute; left: 32px; top: 40px; font-family: 'A2Z'; font-size: 120px; font-weight: 800; opacity: .9; }
+.nm { position: absolute; left: 36px; bottom: 100px; font-family: 'A2Z'; font-size: 40px; font-weight: 800; writing-mode: vertical-rl; transform: rotate(180deg); transition: opacity .4s; }
+.c.on .nm { opacity: 0; }
+.dt { position: absolute; left: 60px; right: 60px; top: 330px; opacity: 0; transform: translateY(20px); transition: opacity .6s var(--ease) .5s, transform .7s var(--ease) .5s; }
+.c.on .dt { opacity: 1; transform: none; }
+.dt h3 { font-size: 96px; white-space: nowrap; }
+.dt p { margin-top: 30px; font-size: 30px; line-height: 1; max-width: 760px; opacity: .85; }
+.dt b { display: inline-block; margin-top: 40px; padding: 14px 22px; border: 2px solid currentColor; border-radius: 40px; font-size: 22px; }
+.ttl { position: absolute; left: 0; right: 0; top: 50%; translate: 0 -50%; text-align: center; z-index: 2; color: #fff; mix-blend-mode: difference; pointer-events: none; transition: opacity .6s; }
+.ttl h1 { font-size: 150px; }
+.ttl p { margin-top: 24px; font-size: 30px; }
+body:not([data-now="0"]) .ttl { opacity: 0; }
+</style>
+</head>
+<body>
+<div class="stage">
+  <canvas id="fx"></canvas>
+  <div class="cols" id="cols">
+    <div class="c" data-step="0" style="--c:#0f2a4a;--fg:#e9f1ff;--d:0s"><span class="no">1</span><span class="nm">고객 먼저</span><span class="hex">#0F2A4A</span>
+      <div class="dt"><h3>고객 먼저</h3><p>제안서 첫 장은 우리 제품이 아니라 고객이 얻는 숫자로 시작합니다.</p><b>예: 납기 21일 → 9일</b></div></div>
+    <div class="c" data-step="0" style="--c:#e8492f;--fg:#fff4ef;--d:.08s"><span class="no">2</span><span class="nm">빠르게</span><span class="hex">#E8492F</span>
+      <div class="dt"><h3>빠르게</h3><p>견적 뒤 72시간 안에 다시 연락합니다. 늦은 좋은 제안보다 제때 가는 제안이 이깁니다.</p><b>첫 응답 30분</b></div></div>
+    <div class="c" data-step="0" style="--c:#f3c13a;--fg:#2a2105;--d:.16s"><span class="no">3</span><span class="nm">숫자로</span><span class="hex">#F3C13A</span>
+      <div class="dt"><h3>숫자로</h3><p>느낌 대신 점수와 기록으로 말합니다. 모든 미팅은 CRM에 남깁니다.</p><b>기록률 100%</b></div></div>
+    <div class="c" data-step="0" style="--c:#7fc8a9;--fg:#0d2a1f;--d:.24s"><span class="no">4</span><span class="nm">함께</span><span class="hex">#7FC8A9</span>
+      <div class="dt"><h3>함께</h3><p>파트너영업과 고객성공 조직이 같은 고객 점수를 봅니다.</p><b>공동 리뷰 주 1회</b></div></div>
+    <div class="c" data-step="0" style="--c:#efe9df;--fg:#1d1a16;--d:.32s"><span class="no">5</span><span class="nm">끝까지</span><span class="hex">#EFE9DF</span>
+      <div class="dt"><h3>끝까지</h3><p>계약 뒤 60일 안에 사용 현황을 다시 확인하고, 갱신은 90일 전에 시작합니다.</p><b>갱신율 82% → 90%</b></div></div>
+  </div>
+  <div class="ttl" data-step="0" style="--d:.6s"><h1>영업 원칙 다섯</h1><p>클릭할 때마다 하나씩 펼쳐요</p></div>
+</div>
+<script>
+window.onStep = function (n) { [].forEach.call(document.getElementById('cols').children, function (c, i) { c.classList.toggle('on', i === n - 1); }); };
+window.FX = { steps: 5 };
+</script>
+<script><!-- include:core.js --></script>
+</body>
+</html>

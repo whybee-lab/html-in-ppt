@@ -22,9 +22,9 @@ Threads에서 본 "모션그래픽 PPT" 스타일을 직접 다시 만든 것입
 |---|---|---|
 | ![](preview/constellation/detail.jpg) | ![](preview/flow/detail.jpg) | ![](preview/paper/detail.jpg) |
 
-## 템플릿 13종 (`dist/templates/`)
+## 템플릿 25종 (`dist/templates/`)
 
-발표 스튜디오의 장면 유형과 2026 웹 디자인 스타일 13종을 하나씩 짝지은 단독 슬라이드입니다. 사진 없이 도형과 코드로만 그렸고, 내용은 영업전략 예시입니다.
+1~13번은 발표 스튜디오의 장면 유형과 2026 웹 디자인 스타일 13종을 하나씩 짝지었고, 14~25번은 같은 레퍼런스의 "모션 키트 5"와 레퍼런스 갤러리 분류에서 골랐습니다. 사진 없이 도형과 코드로만 그렸고, 내용은 영업전략 예시입니다.
 
 | 파일 | 웹 스타일 | 장면 유형 | 클릭 |
 |---|---|---|---|
@@ -41,11 +41,24 @@ Threads에서 본 "모션그래픽 PPT" 스타일을 직접 다시 만든 것입
 | `11-glass-agenda` | 리퀴드 글래스 | 목차 | 2 |
 | `12-clay-goal` | 클레이모피즘 | 목표 진행 | 2 |
 | `13-y2k-kickoff` | Y2K 크롬 | 행사 공지 | 1 |
+| `14-glass-ripple-decision` | 유리 굴절·파동 (모션 키트) | 결정 요청 | 1 |
+| `15-dock-tools` | 도크 확대 (모션 키트) | 도구 소개 | 5 |
+| `16-dashboard-pipeline` | 대시보드 블록 (모션 키트) | 주간 파이프라인 | 2 |
+| `17-pill-scenarios` | 알약 내비게이션 (모션 키트) | 시나리오 비교 | 3 |
+| `18-threads-number` | 실 배경·굵기가 변하는 숫자 (모션 키트) | 큰 숫자 하나 | 1 |
+| `19-minimal-question` | 미니멀 | 질문 한 줄 | 1 |
+| `20-raw-decisions` | 브루탈리스트 웹 | 결정 기록 표 | 1 |
+| `21-landing-launch` | 랜딩 페이지 · SaaS | 사내 도구 출시 | 1 |
+| `22-app-flow` | 앱 화면 흐름 | 3단계 사용 흐름 | 3 |
+| `23-title-sequence` | 타이틀 시퀀스 (모션그래픽) | 오프닝 | 1 |
+| `24-dot-story` | 데이터 스토리 (점 그래픽) | 고객 분포 | 2 |
+| `25-palette-principles` | 글꼴·색 팔레트 | 원칙 다섯 | 5 |
 
 | | | |
 |---|---|---|
 | ![](preview/templates/01-swiss-cover.jpg) | ![](preview/templates/03-darktech-rank.jpg) | ![](preview/templates/08-brutal-before-after.jpg) |
 | ![](preview/templates/02-bento-kpi.jpg) | ![](preview/templates/09-maximal-award.jpg) | ![](preview/templates/12-clay-goal.jpg) |
+| ![](preview/templates/16-dashboard-pipeline.jpg) | ![](preview/templates/22-app-flow.jpg) | ![](preview/templates/24-dot-story.jpg) |
 
 템플릿 원본은 `src/templates/NN-*.html` 이고, 공용 바탕은 `src/templates/base.css` 입니다. 글꼴·자간·행간 규칙은 테마 슬라이드와 같습니다.
 

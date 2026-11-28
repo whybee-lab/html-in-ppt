@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>22 · 앱 화면 흐름</title>
+<style>
+/* @font */
+<!-- include:templates/base.css -->
+:root { --bg: #eef1f6; --ink: #14161c; --mute: #7d8494; --acc: #ff5a36; --blue: #2e6bff; }
+.eyebrow { position: absolute; left: 120px; top: 100px; font-size: 22px; font-weight: 600; color: var(--acc); }
+h2 { position: absolute; left: 116px; top: 150px; font-size: 80px; }
+.flow { position: absolute; left: 0; right: 0; top: 280px; display: flex; justify-content: center; gap: 150px; }
+.ph { position: relative; width: 320px; height: 610px; border-radius: 54px; background: #111; padding: 14px; box-shadow: 0 40px 80px rgba(20,30,60,.25); }
+.ph[data-step] { transform: translateY(80px) rotate(-4deg); filter: none; }
+.ph[data-step].in { transform: none; transition-timing-function: var(--pop); }
+.scr { position: relative; height: 100%; border-radius: 42px; background: #fff; overflow: hidden; padding: 60px 24px 24px; }
+.scr::before { content: ''; position: absolute; left: 50%; top: 14px; translate: -50% 0; width: 100px; height: 28px; border-radius: 20px; background: #111; }
+.n { position: absolute; left: -30px; top: -30px; width: 64px; height: 64px; border-radius: 50%; display: grid; place-items: center; background: var(--acc); color: #fff; font-family: 'A2Z'; font-size: 30px; font-weight: 800; z-index: 2; }
+.cap { position: absolute; left: 0; right: 0; bottom: -96px; text-align: center; font-size: 26px; font-weight: 700; }
+.cap small { display: block; margin-top: 10px; font-size: 19px; font-weight: 400; color: var(--mute); }
+.t { font-size: 15px; color: var(--mute); }
+.h { margin-top: 8px; font-family: 'A2Z'; font-size: 30px; font-weight: 800; }
+.map { margin-top: 20px; height: 220px; border-radius: 20px; background: repeating-linear-gradient(45deg, #eef2f8 0 14px, #e6ebf3 14px 28px); position: relative; }
+.pin { position: absolute; left: 50%; top: 45%; width: 30px; height: 30px; margin: -15px; border-radius: 50% 50% 50% 0; rotate: -45deg; background: var(--acc); box-shadow: 0 0 0 10px rgba(255,90,54,.2); animation: pp 1.6s ease-in-out infinite; }
+@keyframes pp { 50% { box-shadow: 0 0 0 22px rgba(255,90,54,0); } }
+.btn { margin-top: 22px; padding: 18px; border-radius: 16px; background: var(--ink); color: #fff; text-align: center; font-size: 20px; font-weight: 700; }
+.wave { margin-top: 40px; height: 120px; display: flex; align-items: center; justify-content: center; gap: 6px; }
+.wave i { width: 8px; border-radius: 6px; background: var(--blue); animation: wv 1s ease-in-out infinite alternate; animation-delay: calc(var(--k) * -.13s); height: 30%; }
+@keyframes wv { to { height: 100%; } }
+.memo { margin-top: 30px; padding: 16px; border-radius: 14px; background: #f3f5f9; font-size: 17px; line-height: 1; }
+.todo { margin-top: 20px; display: grid; gap: 12px; }
+.todo div { display: flex; gap: 12px; align-items: center; padding: 16px; border-radius: 14px; background: #f3f5f9; font-size: 17px; font-weight: 600; }
+.todo i { width: 22px; height: 22px; border-radius: 6px; border: 2px solid var(--blue); flex: none; }
+.todo div:first-child i { background: var(--blue); }
+.arr { position: absolute; top: 585px; width: 90px; height: 4px; background: var(--ink); opacity: .2; }
+.arr::after { content: ''; position: absolute; right: -2px; top: -8px; border: 10px solid transparent; border-left-color: var(--ink); border-right: 0; }
+.a1 { left: 680px; } .a2 { left: 1150px; }
+</style>
+</head>
+<body>
+<div class="stage">
+  <canvas id="fx"></canvas>
+  <p class="eyebrow" data-step="0">현장 영업 앱 · 방문 한 번의 흐름</p>
+  <h2 class="split" data-step="0" style="--d:.1s">방문 기록, 30초면 끝나요</h2>
+  <div class="flow">
+    <div class="ph" data-step="1"><span class="n">1</span><div class="scr">
+      <p class="t">오전 10:12 · 경기 화성</p><p class="h">한빛정밀 도착</p><div class="map"><span class="pin"></span></div><div class="btn">방문 체크인</div></div>
+      <p class="cap">도착하면 체크인<small>위치로 고객사를 찾아요</small></p></div>
+    <div class="ph" data-step="2"><span class="n">2</span><div class="scr">
+      <p class="t">말로 남기는 메모</p><p class="h">듣고 있어요…</p>
+      <div class="wave"><i style="--k:0"></i><i style="--k:1"></i><i style="--k:2"></i><i style="--k:3"></i><i style="--k:4"></i><i style="--k:5"></i><i style="--k:6"></i><i style="--k:7"></i><i style="--k:8"></i></div>
+      <p class="memo">"3월에 라인 증설, 센서 40개 추가 견적 요청. 구매 담당 바뀜."</p></div>
+      <p class="cap">나오면서 말로 메모<small>글로 바꿔 CRM에 저장</small></p></div>
+    <div class="ph" data-step="3"><span class="n">3</span><div class="scr">
+      <p class="t">자동으로 만든 할 일</p><p class="h">다음 할 일 3개</p>
+      <div class="todo"><div><i></i>센서 40개 견적 보내기</div><div><i></i>새 구매 담당 인사 메일</div><div><i></i>3월 증설 일정 확인 전화</div></div></div>
+      <p class="cap">할 일이 알아서 생겨요<small>견적 뒤 3일째 알림까지</small></p></div>
+  </div>
+  <i class="arr a1" data-step="2"></i><i class="arr a2" data-step="3"></i>
+</div>
+<script><!-- include:core.js --></script>
+</body>
+</html>

@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>20 · 브루탈리스트 결정 기록</title>
+<style>
+/* @font */
+<!-- include:templates/base.css -->
+:root { --bg: #ffffff; --ink: #000; --blue: #0000ee; --red: #ff2a00; }
+.stage { font-family: ui-monospace, 'SF Mono', Menlo, Consolas, 'Freesentation', monospace; letter-spacing: 0; }
+[data-step] { transform: none; filter: none; transition: opacity 0s var(--d, 0s); }
+.bar { position: absolute; left: 0; right: 0; top: 0; height: 56px; display: flex; align-items: center; gap: 30px; padding: 0 60px; background: var(--ink); color: #fff; font-size: 20px; }
+.bar a { color: #fff; }
+h1 { position: absolute; left: 60px; top: 100px; font-size: 150px; letter-spacing: -0.06em; }
+h1 u { text-decoration-thickness: 10px; text-underline-offset: 14px; }
+.cur { display: inline-block; width: 60px; height: 120px; margin-left: 10px; background: var(--red); vertical-align: -6px; animation: bl 1s steps(2) infinite; }
+@keyframes bl { 50% { opacity: 0; } }
+.note { position: absolute; right: 60px; top: 110px; width: 420px; padding: 20px; border: 3px solid var(--ink); font-size: 20px; line-height: 1; rotate: 2deg; background: #ffff00; }
+table { position: absolute; left: 60px; right: 60px; top: 330px; width: 1800px; border-collapse: collapse; font-size: 32px; }
+th, td { border: 2px solid var(--ink); padding: 36px 24px; text-align: left; vertical-align: top; }
+th { background: var(--ink); color: #fff; font-weight: 700; font-size: 20px; }
+td a { color: var(--blue); text-decoration: underline; }
+td.no { font-family: 'A2Z'; font-size: 36px; font-weight: 800; width: 90px; }
+td.st { width: 180px; font-weight: 700; }
+td.st.ok { background: #00ff66; } td.st.go { background: #ffff00; } td.st.hold { background: var(--red); color: #fff; }
+.foot { position: absolute; left: 60px; bottom: 40px; font-size: 20px; }
+.foot a { color: var(--blue); }
+</style>
+</head>
+<body>
+<div class="stage">
+  <canvas id="fx"></canvas>
+  <div class="bar"><span>[영업전략그룹]</span><a>/회의록</a><a>/2026-01-15</a><span style="margin-left:auto">last edit 17:42</span></div>
+  <h1 data-step="0">결정한 것<span class="cur"></span></h1>
+  <p class="note" data-step="0" style="--d:.6s">※ 이 표에 없는 건 정하지 않은 겁니다. 다음 회의 전까지 담당자가 상태를 바꿔 주세요.</p>
+  <table>
+    <tr data-step="0" style="--d:.3s"><th>#</th><th>결정</th><th>담당</th><th>기한</th><th>상태</th></tr>
+    <tr data-step="1"><td class="no">01</td><td>상위 20% 고객 전담제 2월 시작 → <a>기준표.xlsx</a></td><td>김영업</td><td>02/03</td><td class="st go">진행 중</td></tr>
+    <tr data-step="1" style="--d:.25s"><td class="no">02</td><td>견적 후 3일째 자동 알림 켜기</td><td>박세일</td><td>01/22</td><td class="st ok">완료</td></tr>
+    <tr data-step="1" style="--d:.5s"><td class="no">03</td><td>파트너 수수료 구조 다시 짜기 → <a>초안 v2</a></td><td>이파트</td><td>02/14</td><td class="st go">진행 중</td></tr>
+    <tr data-step="1" style="--d:.75s"><td class="no">04</td><td>전시회 예산 30% 줄이기</td><td>최마케</td><td>—</td><td class="st hold">보류</td></tr>
+  </table>
+  <p class="foot" data-step="1" style="--d:1s">다음 회의: 01/22 (목) 09:00 · <a>회의실 예약 링크</a></p>
+</div>
+<script><!-- include:core.js --></script>
+</body>
+</html>
