@@ -429,6 +429,7 @@
         window.addEventListener('click', onClick);
         window.addEventListener('submit', onSubmit);
         window.addEventListener('keydown', onKey);
+        window.addEventListener('pointerdown', function () { go({ hs: 'here' }); }, true);
         if (HASH) scrollToId(HASH.slice(1));
       });
     }.toString() + ')(' + JSON.stringify(path) + ',' + JSON.stringify(hash || '') + ');';
@@ -464,20 +465,26 @@
     if (!pageSel.hidden) pageSel.value = path;
   }
 
+  // 키로 넘어간 뒤에도 숨은 애드인이 키를 계속 받는다. Next/Previous는 애드인이 놓인 슬라이드 기준이라 제자리에 머무르므로,
+  // 처음 넘길 때 지금 슬라이드 번호를 읽어 두고 그 뒤로는 번호를 세어 직접 간다. 애드인을 다시 누르면 처음부터 센다.
+  var pos = 0;
   function slide(dir) {
     if (!document.body.classList.contains('show') || !window.Office || !Office.context || !Office.context.document) return;
     var doc = Office.context.document;
     function rel() { doc.goToByIdAsync(dir > 0 ? Office.Index.Next : Office.Index.Previous, Office.GoToType.Index, function () {}); }
-    // Next/Previous는 애드인이 놓인 슬라이드 기준이라, 넘어간 뒤 숨은 애드인이 키를 계속 받으면 제자리에 머문다.
-    // 지금 보이는 슬라이드 번호를 읽어 그 앞뒤로 간다.
+    function to(n) {
+      pos = n;
+      doc.goToByIdAsync(n, Office.GoToType.Index, function (r) { if (r.status !== Office.AsyncResultStatus.Succeeded) pos = n - dir; });
+    }
+    if (pos) { to(pos + dir); return; }
     try {
       doc.getSelectedDataAsync(Office.CoercionType.SlideRange, function (r) {
         var s = r.status === Office.AsyncResultStatus.Succeeded && r.value && r.value.slides && r.value.slides[0];
-        if (s && s.index) doc.goToByIdAsync(s.index + dir, Office.GoToType.Index, function () {});
-        else rel();
+        if (s && s.index) to(s.index + dir); else rel();
       });
     } catch (e) { try { rel(); } catch (e2) {} }
   }
+  addEventListener('pointerdown', function () { pos = 0; }, true);
 
   var stored = 0; // 저장된 글자 수(압축 후)
   function showInfo() {
@@ -612,6 +619,7 @@
     var d = e.data;
     if (!d || typeof d !== 'object' || !d.hs) return;
     if (d.hs === 'key') { if (e.source === view.contentWindow) slide(d.dir); return; }
+    if (d.hs === 'here') { if (e.source === view.contentWindow) pos = 0; return; }
     if (d.hs === 'open') {
       if (e.source !== view.contentWindow) return;
       if (/^(https?|mailto|tel):/i.test(d.url)) openExternal(d.url);
