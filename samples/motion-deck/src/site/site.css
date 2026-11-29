@@ -1,0 +1,15 @@
+/* 웹사이트형 슬라이드 공용: 슬라이드 한 장 = 마이크로사이트 한 화면. 위쪽 메뉴가 장 목차 역할을 한다 */
+.site-nav { position: absolute; left: 0; right: 0; top: 0; height: 96px; display: flex; align-items: center; gap: 46px; padding: 0 84px; z-index: 20;
+  font-size: 22px; font-weight: 600; color: var(--nav-ink, rgba(255,255,255,.72)); }
+.site-nav .logo { font-family: 'Wanted Sans', 'Freesentation', sans-serif; font-weight: 900; font-size: 30px; letter-spacing: -0.03em; color: var(--logo, var(--acc)); margin-right: 26px; }
+.site-nav a { position: relative; color: inherit; text-decoration: none; }
+.site-nav a.on { color: var(--nav-on, #fff); }
+.site-nav a.on::after { content: ''; position: absolute; left: 0; right: 0; bottom: -10px; height: 3px; border-radius: 2px; background: var(--acc); }
+.site-nav .right { margin-left: auto; display: flex; align-items: center; gap: 22px; font-size: 18px; opacity: .8; }
+.hint { font-size: 18px; color: var(--hint, rgba(255,255,255,.5)); letter-spacing: -0.02em; }
+.hint::before { content: '↳ '; }
+.pill { display: inline-flex; align-items: center; gap: 8px; padding: 10px 20px; border-radius: 999px; font-size: 19px; font-weight: 700; border: 1.5px solid currentColor; }
+.btn { display: inline-flex; align-items: center; gap: 12px; padding: 20px 34px; border-radius: 12px; font-size: 24px; font-weight: 800; }
+.wt { font-family: 'Wanted Sans', 'Freesentation', sans-serif; letter-spacing: -0.035em; }
+/* 만질 수 있는 사물: 클릭해도 다음 장으로 넘어가지 않는다 */
+.touch { cursor: pointer; }

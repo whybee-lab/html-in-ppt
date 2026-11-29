@@ -87,12 +87,14 @@ if ARGS and 'templates' not in ARGS:
     sys.exit()
 
 # 템플릿: src/templates/NN-*.html → dist/templates/ (테마 없이 각자 고유한 모양)
-out_dir = DIST / 'templates'
-out_dir.mkdir(parents=True, exist_ok=True)
-for page in sorted((SRC / 'templates').glob('[0-9]*.html')):
-    html = re.sub(r'<!-- include:(\S+) -->', lambda m: include(m, None), page.read_text(encoding='utf-8'))
-    html = html.replace('/* @font */', font_face(html))
-    out = out_dir / page.name
-    out.write_text(html, encoding='utf-8')
-    print(f'{out.relative_to(ROOT)}  {out.stat().st_size // 1024} KB')
+# 웹사이트형 슬라이드: src/site/NN-*.html → dist/site/ (마이크로사이트 한 화면 = 슬라이드 한 장)
+for group in ('templates', 'site'):
+  out_dir = DIST / group
+  out_dir.mkdir(parents=True, exist_ok=True)
+  for page in sorted((SRC / group).glob('[0-9]*.html')):
+      html = re.sub(r'<!-- include:(\S+) -->', lambda m: include(m, None), page.read_text(encoding='utf-8'))
+      html = html.replace('/* @font */', font_face(html))
+      out = out_dir / page.name
+      out.write_text(html, encoding='utf-8')
+      print(f'{out.relative_to(ROOT)}  {out.stat().st_size // 1024} KB')
 

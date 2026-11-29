@@ -1,0 +1,92 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>웹사이트형 02 · 굴러가는 수주율</title>
+<style>
+/* @font */
+<!-- include:templates/base.css -->
+<!-- include:site/site.css -->
+:root { --bg: #ffd84a; --ink: #191400; --acc: #191400; --mute: rgba(25,20,0,.58); --nav-ink: rgba(25,20,0,.6); --nav-on: #191400; --logo: #191400; --hint: rgba(25,20,0,.5); }
+.stage { background: radial-gradient(circle, rgba(25,20,0,.12) 1.5px, transparent 1.6px) 0 0 / 38px 38px, var(--bg); }
+.site-nav a.on { padding: 8px 20px; border-radius: 999px; background: var(--ink); color: var(--bg); }
+.site-nav a.on::after { display: none; }
+.eb { position: absolute; left: 140px; top: 170px; padding: 8px 20px; border-radius: 999px; background: rgba(25,20,0,.1); font-size: 20px; font-weight: 700; }
+.eb::before { content: '●'; margin-right: 8px; font-size: 14px; vertical-align: 2px; }
+h1 { position: absolute; left: 140px; top: 240px; font-family: 'Wanted Sans'; font-weight: 900; font-size: 64px; line-height: 1.2; letter-spacing: -0.04em; }
+.sub { position: absolute; left: 140px; top: 420px; font-size: 22px; color: var(--mute); }
+.lab { position: absolute; left: 140px; top: 520px; font-size: 30px; font-weight: 800; }
+/* 오도미터: 자리마다 0~9 숫자 띠가 위아래로 굴러 새 값에 멈춘다 */
+.odo { position: absolute; left: 130px; top: 570px; display: flex; align-items: flex-end; font-family: 'Wanted Sans'; font-weight: 900; font-size: 380px; line-height: 1; letter-spacing: -0.05em; }
+.dg { position: relative; height: 1em; overflow: hidden; }
+.dg .rail { display: flex; flex-direction: column; transition: transform 1.6s cubic-bezier(.2,.9,.15,1.02); transition-delay: var(--k); }
+.dg .rail span { height: 1em; }
+.odo .pct { font-size: .42em; margin: 0 0 .12em .08em; }
+.odo .was { position: absolute; left: 12px; top: -40px; font-size: 26px; font-weight: 700; letter-spacing: 0; font-family: 'Freesentation'; color: var(--mute); }
+/* 숫자 카드: 누르면 기준과 출처가 펼쳐진다 */
+.cards { position: absolute; right: 120px; top: 200px; width: 620px; display: flex; flex-direction: column; gap: 18px; }
+.nc { position: relative; padding: 28px 34px; border-radius: 26px; background: #fffbe8; box-shadow: 0 2px 0 rgba(25,20,0,.08), 0 20px 40px rgba(110,80,0,.12); overflow: hidden;
+  transition: background .5s, color .5s, transform .5s var(--pop); }
+.nc small { display: block; font-size: 21px; font-weight: 700; color: var(--mute); }
+.nc b { display: block; margin-top: 4px; font-family: 'Wanted Sans'; font-weight: 900; font-size: 66px; letter-spacing: -0.04em; line-height: 1.1; }
+.nc b i { font-style: normal; font-size: .45em; margin-left: 6px; }
+.nc .src { max-height: 0; overflow: hidden; opacity: 0; font-size: 20px; line-height: 1.5; transition: max-height .6s var(--ease), opacity .5s, margin .5s; }
+.nc.open { background: var(--ink); color: var(--bg); transform: scale(1.02); }
+.nc.open small { color: rgba(255,216,74,.7); }
+.nc.open .src { max-height: 120px; opacity: 1; margin-top: 12px; }
+.nc::after { content: '+'; position: absolute; right: 30px; top: 24px; font-size: 36px; font-weight: 800; transition: transform .4s; }
+.nc.open::after { transform: rotate(45deg); }
+.hint { position: absolute; right: 120px; bottom: 70px; }
+.steps { position: absolute; left: 140px; bottom: 70px; display: flex; gap: 14px; font-size: 20px; font-weight: 700; color: var(--mute); }
+.steps span { padding: 8px 18px; border-radius: 999px; border: 1.5px solid rgba(25,20,0,.25); transition: all .4s; }
+.steps span.on { background: var(--ink); color: var(--bg); border-color: var(--ink); }
+</style>
+</head>
+<body>
+<div class="stage">
+  <canvas id="fx"></canvas>
+  <nav class="site-nav" data-step="0"><span class="logo">영업전략그룹</span><a>홈</a><a>믿는 것</a><a class="on">숫자</a><a>체험</a><a>전략</a><a>맺음</a></nav>
+  <span class="eb" data-step="0">숫자</span>
+  <h1 class="split" data-step="0" style="--d:.15s">견적 412건을 다시 읽고,<br>수주율을 바꿨습니다.</h1>
+  <p class="sub" data-step="0" style="--d:.8s">클릭할 때마다 수주율이 굴러갑니다. 오른쪽 숫자 카드를 누르면 기준과 출처가 펼쳐집니다.</p>
+  <p class="lab" data-step="0" style="--d:.9s" id="lab">작년 수주율</p>
+  <div class="odo" id="odo" data-step="0" style="--d:.5s"></div>
+  <div class="cards">
+    <div class="nc touch" data-step="0" style="--d:.6s"><small>견적 후 72시간 안에 다시 연락하면</small><b>2.1<i>배</i></b><p class="src">사흘 안에 다시 연락한 견적의 수주율 ÷ 나머지 견적의 수주율. 2025년 견적 412건, CRM 기록 기준.</p></div>
+    <div class="nc touch" data-step="0" style="--d:.7s"><small>새 리드에 처음 답하기까지</small><b>30<i>분</i></b><p class="src">지난 분기 평균 4시간에서 줄었습니다. 리드 자동 배분 시범팀 3곳, 2025년 4분기.</p></div>
+    <div class="nc touch" data-step="0" style="--d:.8s"><small>계약 갱신율</small><b>82<i>%</i></b><p class="src">갱신 대상 186곳 중 153곳. 사용량이 줄면 60일 전에 먼저 연락하는 조기 경보 도입 후.</p></div>
+  </div>
+  <div class="steps" data-step="0" style="--d:1s"><span>작년 24%</span><span>상반기 31%</span><span>목표 38%</span></div>
+  <p class="hint">숫자 카드를 눌러 보세요</p>
+</div>
+<script>
+// 오도미터: 두 자리 + %. 자리마다 숫자 띠를 세 바퀴 이어 붙여, 값이 바뀌면 한 바퀴 넘게 굴러 멈춘다
+var VALS = [24, 31, 38], LABS = ['작년 수주율', '올해 상반기 수주율', '올해 목표 수주율'];
+var odo = document.getElementById('odo'), rails = [];
+for (var d = 0; d < 2; d++) {
+  var dg = document.createElement('div'); dg.className = 'dg'; dg.style.setProperty('--k', d * .12 + 's');
+  var r = document.createElement('div'); r.className = 'rail';
+  for (var i = 0; i < 30; i++) r.innerHTML += '<span>' + (i % 10) + '</span>';
+  dg.appendChild(r); odo.appendChild(dg); rails.push(r);
+}
+odo.insertAdjacentHTML('beforeend', '<span class="pct">%</span>');
+var turn = 0;
+function roll(v) {
+  turn++;
+  var s = String(v).padStart(2, '0');
+  // 굴러갈 때마다 띠의 다음 바퀴로 가서, 항상 아래에서 위로 굴러 올라오게 한다
+  rails.forEach(function (r, i) { var n = +s[i] + (turn % 2 ? 10 : 20); r.style.transform = 'translateY(' + (-n) + 'em)'; });
+}
+[].forEach.call(document.querySelectorAll('.nc'), function (c) {
+  c.addEventListener('click', function (e) { e.stopPropagation(); c.classList.toggle('open'); });
+});
+window.FX = { steps: 2 };
+window.onStep = function (s) {
+  roll(VALS[s]);
+  document.getElementById('lab').textContent = LABS[s];
+  [].forEach.call(document.querySelectorAll('.steps span'), function (e, i) { e.classList.toggle('on', i === s); });
+};
+</script>
+<script><!-- include:core.js --></script>
+</body>
+</html>
