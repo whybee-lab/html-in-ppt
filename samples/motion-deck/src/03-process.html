@@ -12,7 +12,7 @@
   border-bottom: 1px solid var(--line); }
 .tab { display: flex; align-items: center; gap: 14px; padding-bottom: 22px; font-size: 24px; font-weight: 700; color: var(--dim);
   position: relative; transition: color .6s; }
-.tab b { width: 32px; height: 32px; border-radius: 50%; display: grid; place-items: center; font-size: 17px; color: var(--on-accent); background: var(--dim-bg); transition: background .6s, box-shadow .6s; }
+.tab b { width: 32px; height: 32px; border-radius: 50%; display: grid; place-items: center; font-size: 20px; color: var(--on-accent); background: var(--dim-bg); transition: background .6s, box-shadow .6s; }
 .tab::after { content: ''; position: absolute; left: 0; bottom: -1px; height: 3px; width: 0; background: var(--c); transition: width .9s var(--ease); }
 .tab.on { color: var(--text); }
 .tab.on b { background: var(--c); box-shadow: 0 0 18px var(--c); }
@@ -28,9 +28,9 @@
 .c2.in .graph line, .c2.in .graph path { stroke-dashoffset: 0; }
 .graph circle { fill: var(--node-bg); stroke: var(--cyan); stroke-width: 2; }
 .graph circle.hub { fill: var(--hub-bg); stroke: var(--lime); stroke-width: 3; filter: drop-shadow(0 0 14px color-mix(in srgb, var(--lime) 60%, transparent)); }
-.graph text { fill: var(--text); font-size: 17px; font-weight: 700; text-anchor: middle; dominant-baseline: middle; font-family: inherit; }
+.graph text { fill: var(--text); font-size: 20px; font-weight: 700; text-anchor: middle; dominant-baseline: middle; font-family: inherit; }
 .graph text.big { font-family: var(--font-title), sans-serif; font-size: 34px; font-weight: 800; }
-.cap { margin: 16px 0 0; font-size: 22px; line-height: 1.5; color: var(--soft); }
+.cap { margin: 16px 0 0; font-size: 24px; line-height: 1.5; color: var(--soft); }
 .cap b { color: var(--text); }
 /* 3. 기능 목록 */
 .list { margin: 0; padding: 0; list-style: none; }
@@ -40,11 +40,11 @@
 /* 4. 결과 */
 .prod { font-family: var(--font-title), sans-serif; letter-spacing: -0.05em; font-size: 44px; font-weight: 800; color: var(--lime); }
 .c4 > p { margin: 6px 0 22px; font-size: 20px; color: var(--muted); }
-.c4 .bubble { font-size: 19px; padding: 12px 20px; }
+.c4 .bubble { font-size: 20px; padding: 12px 20px; }
 .answer { margin-top: 22px; padding: 20px 22px; border-radius: 12px; border: 1.5px solid var(--lime); background: var(--ok-bg);
   box-shadow: 0 0 34px color-mix(in srgb, var(--lime) 25%, transparent); }
-.answer h4 { margin: 0 0 10px; font-size: 30px; color: var(--lime); }
-.answer p { margin: 0; font-size: 19px; line-height: 1.5; color: var(--ok-fg); }
+.answer h4 { margin: 0 0 10px; font-size: 28px; color: var(--lime); }
+.answer p { margin: 0; font-size: 20px; line-height: 1.5; color: var(--ok-fg); }
 </style>
 </head>
 <body>
@@ -78,7 +78,7 @@
       <circle cx="340" cy="190" r="30"/><text x="340" y="190">미팅</text>
       <circle cx="210" cy="290" r="34"/><text x="210" y="290">계약</text>
       <circle cx="40" cy="210" r="34"/><text x="40" y="210">웹</text>
-      <circle class="hub" cx="187" cy="170" r="58"/><text x="187" y="150" style="font-size:15px; fill:var(--lime)">고객사</text><text class="big" x="187" y="183" data-count="1240">0</text>
+      <circle class="hub" cx="187" cy="170" r="58"/><text x="187" y="150" style="font-size:20px; fill:var(--lime)">고객사</text><text class="big" x="187" y="183" data-count="1240">0</text>
     </svg>
     <p class="cap">고객별로 <b>견적·미팅·계약·방문 기록</b>을<br>하나로 모아 구매 가능성 점수를 매겼습니다</p>
   </div>

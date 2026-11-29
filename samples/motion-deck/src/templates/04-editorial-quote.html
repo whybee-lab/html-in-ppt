@@ -8,14 +8,14 @@
 <!-- include:templates/base.css -->
 :root { --bg: #f3eee4; --ink: #1d1a16; --mute: #8a8173; --acc: #9a5b2a; --rule: #cfc5b3; }
 .mast { position: absolute; left: 110px; right: 110px; top: 70px; display: flex; justify-content: space-between; align-items: baseline;
-  padding-bottom: 20px; border-bottom: 1px solid var(--ink); font-size: 19px; color: var(--mute); }
+  padding-bottom: 20px; border-bottom: 1px solid var(--ink); font-size: 20px; color: var(--mute); }
 .mast b { font-family: 'A2Z'; font-size: 34px; color: var(--ink); letter-spacing: -0.03em; }
 .kick { position: absolute; left: 110px; top: 190px; font-size: 20px; font-weight: 600; color: var(--acc); }
 h1 { position: absolute; left: 104px; top: 240px; font-size: 128px; font-weight: 700; letter-spacing: -0.06em; }
 h1 em { font-style: normal; color: var(--acc); }
 .vr { position: absolute; left: 1180px; top: 190px; width: 1px; height: 0; background: var(--ink); transition: height 1.4s var(--ease); }
 .vr.in { height: 610px; }
-.body { position: absolute; left: 1240px; top: 190px; width: 560px; font-size: 26px; line-height: 1.55; color: #3d372f; }
+.body { position: absolute; left: 1240px; top: 190px; width: 560px; font-size: 28px; line-height: 1.55; color: #3d372f; }
 .body p + p { margin-top: 26px; }
 .body p:first-child::first-letter { float: left; font-family: 'A2Z'; font-size: 80px; font-weight: 800; margin: 0 12px 0 0; color: var(--acc); }
 .by { position: absolute; left: 110px; top: 560px; font-size: 24px; color: var(--mute); }
@@ -24,7 +24,7 @@ h1 em { font-style: normal; color: var(--acc); }
 .notes div { font-size: 20px; color: var(--mute); }
 .notes b { display: block; font-family: 'A2Z'; font-size: 64px; font-weight: 700; color: var(--ink); margin-bottom: 12px; }
 .notes b i { font-style: normal; font-size: 28px; margin-left: 4px; }
-.page { position: absolute; right: 110px; bottom: 30px; font-size: 16px; color: var(--mute); }
+.page { position: absolute; right: 110px; bottom: 30px; font-size: 20px; color: var(--mute); }
 /* 에디토리얼: '타이밍'에 손으로 긋는 듯한 밑줄, 숫자가 나오면 본문은 한 발 물러난다 */
 h1 em { position: relative; display: inline-block; }
 h1 em::after { content: ''; position: absolute; left: 0; right: 0; bottom: 2px; height: 7px; border-radius: 4px; background: var(--acc); transform: scaleX(0); transform-origin: left; transition: transform 1.1s var(--ease) 1.4s; }

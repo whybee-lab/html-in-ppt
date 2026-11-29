@@ -8,7 +8,7 @@
 @keyframes roll { from { transform: translateY(1.2em); opacity: 0; } }
 .year i { width: 60px; height: 2px; background: var(--line); }
 .txt { position: absolute; left: 110px; top: 260px; width: 860px; }
-.txt .eb { font-size: 22px; font-weight: 700; letter-spacing: .16em; color: var(--leaf); }
+.txt .eb { font-size: 24px; font-weight: 700; letter-spacing: .16em; color: var(--leaf); }
 .txt h1 { margin-top: 18px; font-size: 92px; }
 .txt h1 em { font-style: normal; color: var(--leaf); }
 .txt p { margin-top: 24px; font-size: 28px; line-height: 1.55; color: var(--mute); }
@@ -16,8 +16,8 @@
 .stats { position: absolute; left: 110px; top: 760px; display: flex; gap: 70px; }
 .stats div { border-left: 2px solid var(--line); padding-left: 24px; }
 .stats b { display: block; font-family: 'Wanted Sans'; font-weight: 900; font-size: 80px; line-height: 1; letter-spacing: -0.04em; color: var(--ink); font-variant-numeric: tabular-nums; }
-.stats b small { font-size: 32px; margin-left: 4px; color: var(--leaf); }
-.stats div > span { display: block; margin-top: 10px; font-size: 22px; color: var(--mute); }
+.stats b small { font-size: 34px; margin-left: 4px; color: var(--leaf); }
+.stats div > span { display: block; margin-top: 10px; font-size: 24px; color: var(--mute); }
 .chap { position: absolute; right: 110px; top: 60px; display: flex; gap: 10px; }
 .chap i { width: 40px; height: 6px; border-radius: 3px; background: var(--line); }
 .chap i.on { background: var(--leaf); box-shadow: 0 0 10px var(--leaf); }

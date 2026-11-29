@@ -14,7 +14,7 @@
 .bar { height: 64px; display: flex; align-items: center; justify-content: space-between; padding: 0 28px; background: var(--pink); color: var(--cream);
   font-family: 'A2Z'; font-size: 28px; font-weight: 800; letter-spacing: .02em; }
 .bar i { font-style: normal; letter-spacing: 6px; }
-.hud { display: flex; justify-content: space-between; align-items: center; padding: 34px 60px 0; font-family: 'A2Z'; font-size: 30px; font-weight: 800; color: var(--ink); }
+.hud { display: flex; justify-content: space-between; align-items: center; padding: 34px 60px 0; font-family: 'A2Z'; font-size: 28px; font-weight: 800; color: var(--ink); }
 .hp { display: flex; gap: 6px; align-items: center; }
 .hp span { width: 34px; height: 24px; background: var(--pink); }
 .hp span.off { background: #e6dcc2; }
@@ -25,18 +25,18 @@ body[data-now="0"] .timer b { animation: drain 12s steps(24) forwards; }
 .qn { padding: 50px 60px 0; font-family: 'A2Z'; font-size: 34px; font-weight: 800; color: var(--pink); }
 h2 { padding: 30px 60px 0; font-size: 72px; color: var(--ink); }
 .opts { display: grid; grid-template-columns: repeat(3, 1fr); gap: 36px; padding: 50px 60px 0; }
-.op { position: relative; padding: 40px 36px; background: #fff; font-size: 46px; font-weight: 800; color: var(--ink); transition: background .3s, transform .3s; }
+.op { position: relative; padding: 40px 36px; background: #fff; font-size: 44px; font-weight: 800; color: var(--ink); transition: background .3s, transform .3s; }
 .op b { display: inline-block; margin-right: 16px; padding: 6px 14px; background: var(--ink); color: var(--cream); font-family: 'A2Z'; }
-.cur { position: absolute; left: -46px; top: 60px; font-size: 40px; color: var(--pink); animation: blink .6s steps(2) infinite; opacity: 0; }
+.cur { position: absolute; left: -46px; top: 60px; font-size: 44px; color: var(--pink); animation: blink .6s steps(2) infinite; opacity: 0; }
 @keyframes blink { 50% { visibility: hidden; } }
 .op.sel .cur { opacity: 1; }
 body[data-now="1"] .op.ok, body[data-now="2"] .op.ok { background: var(--mint); transform: translateY(-10px); }
 body[data-now="1"] .op:not(.ok), body[data-now="2"] .op:not(.ok) { opacity: .45; }
-.res { position: absolute; left: 60px; right: 60px; bottom: 50px; display: flex; align-items: center; gap: 30px; padding: 26px 34px; background: var(--ink); color: var(--cream); font-size: 30px; }
+.res { position: absolute; left: 60px; right: 60px; bottom: 50px; display: flex; align-items: center; gap: 30px; padding: 26px 34px; background: var(--ink); color: var(--cream); font-size: 28px; }
 .res b { font-family: 'A2Z'; font-size: 44px; color: var(--yel); }
 .coin { width: 56px; height: 56px; flex: none; background: var(--yel); box-shadow: 0 -6px 0 0 #c99a10, 0 6px 0 0 #c99a10, -6px 0 0 0 #c99a10, 6px 0 0 0 #c99a10; animation: spin 1s steps(4) infinite; }
 @keyframes spin { 50% { transform: scaleX(.3); } }
-.insert { position: absolute; left: 0; right: 0; bottom: 40px; text-align: center; font-family: 'A2Z'; font-size: 26px; font-weight: 800; color: var(--yel); animation: blink 1.2s steps(2) infinite; }
+.insert { position: absolute; left: 0; right: 0; bottom: 40px; text-align: center; font-family: 'A2Z'; font-size: 28px; font-weight: 800; color: var(--yel); animation: blink 1.2s steps(2) infinite; }
 [data-step] { filter: none; transition-timing-function: steps(5); }
 </style>
 </head>

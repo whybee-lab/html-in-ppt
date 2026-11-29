@@ -12,29 +12,29 @@
 .site-nav a.on { padding: 8px 20px; border-radius: 999px; background: var(--ink); color: var(--bg); }
 .site-nav a.on::after { display: none; }
 .eb { position: absolute; left: 140px; top: 170px; padding: 8px 20px; border-radius: 999px; background: rgba(25,20,0,.1); font-size: 20px; font-weight: 700; }
-.eb::before { content: '●'; margin-right: 8px; font-size: 14px; vertical-align: 2px; }
+.eb::before { content: '●'; margin-right: 8px; font-size: 20px; vertical-align: 2px; }
 h1 { position: absolute; left: 140px; top: 240px; font-family: 'Wanted Sans'; font-weight: 900; font-size: 64px; line-height: 1.2; letter-spacing: -0.04em; }
-.sub { position: absolute; left: 140px; top: 420px; font-size: 22px; color: var(--mute); }
-.lab { position: absolute; left: 140px; top: 520px; font-size: 30px; font-weight: 800; }
+.sub { position: absolute; left: 140px; top: 420px; font-size: 24px; color: var(--mute); }
+.lab { position: absolute; left: 140px; top: 520px; font-size: 28px; font-weight: 800; }
 /* 오도미터: 자리마다 0~9 숫자 띠가 위아래로 굴러 새 값에 멈춘다 */
 .odo { position: absolute; left: 130px; top: 570px; display: flex; align-items: flex-end; font-family: 'Wanted Sans'; font-weight: 900; font-size: 380px; line-height: 1; letter-spacing: -0.05em; }
 .dg { position: relative; height: 1em; overflow: hidden; }
 .dg .rail { display: flex; flex-direction: column; transition: transform 1.6s cubic-bezier(.2,.9,.15,1.02); transition-delay: var(--k); }
 .dg .rail span { height: 1em; }
 .odo .pct { font-size: .42em; margin: 0 0 .12em .08em; }
-.odo .was { position: absolute; left: 12px; top: -40px; font-size: 26px; font-weight: 700; letter-spacing: 0; font-family: 'Freesentation'; color: var(--mute); }
+.odo .was { position: absolute; left: 12px; top: -40px; font-size: 28px; font-weight: 700; letter-spacing: 0; font-family: 'Freesentation'; color: var(--mute); }
 /* 숫자 카드: 누르면 기준과 출처가 펼쳐진다 */
 .cards { position: absolute; right: 120px; top: 200px; width: 620px; display: flex; flex-direction: column; gap: 18px; }
 .nc { position: relative; padding: 28px 34px; border-radius: 26px; background: #fffbe8; box-shadow: 0 2px 0 rgba(25,20,0,.08), 0 20px 40px rgba(110,80,0,.12); overflow: hidden;
   transition: background .5s, color .5s, transform .5s var(--pop); }
-.nc small { display: block; font-size: 21px; font-weight: 700; color: var(--mute); }
+.nc small { display: block; font-size: 20px; font-weight: 700; color: var(--mute); }
 .nc b { display: block; margin-top: 4px; font-family: 'Wanted Sans'; font-weight: 900; font-size: 66px; letter-spacing: -0.04em; line-height: 1.1; }
 .nc b i { font-style: normal; font-size: .45em; margin-left: 6px; }
 .nc .src { max-height: 0; overflow: hidden; opacity: 0; font-size: 20px; line-height: 1.5; transition: max-height .6s var(--ease), opacity .5s, margin .5s; }
 .nc.open { background: var(--ink); color: var(--bg); transform: scale(1.02); }
 .nc.open small { color: rgba(255,216,74,.7); }
 .nc.open .src { max-height: 120px; opacity: 1; margin-top: 12px; }
-.nc::after { content: '+'; position: absolute; right: 30px; top: 24px; font-size: 36px; font-weight: 800; transition: transform .4s; }
+.nc::after { content: '+'; position: absolute; right: 30px; top: 24px; font-size: 34px; font-weight: 800; transition: transform .4s; }
 .nc.open::after { transform: rotate(45deg); }
 .hint { position: absolute; right: 120px; bottom: 70px; }
 .steps { position: absolute; left: 140px; bottom: 70px; display: flex; gap: 14px; font-size: 20px; font-weight: 700; color: var(--mute); }

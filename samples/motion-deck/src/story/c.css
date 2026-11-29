@@ -8,14 +8,14 @@
 .top .d { margin-left: auto; font-family: 'Wanted Sans'; font-weight: 700; color: var(--ink); }
 .top .d b { display: inline-block; min-width: 3.2em; text-align: right; font-variant-numeric: tabular-nums; color: var(--sun); }
 .txt { position: absolute; left: 110px; top: 200px; width: 900px; z-index: 5; }
-.txt .eb { font-size: 22px; font-weight: 700; letter-spacing: .16em; color: var(--sun); }
+.txt .eb { font-size: 24px; font-weight: 700; letter-spacing: .16em; color: var(--sun); }
 .txt h1 { margin-top: 16px; font-size: 96px; text-shadow: 0 4px 30px rgba(18,13,28,.6); }
 .txt h1 em { font-style: normal; color: var(--sun); }
 .txt p { margin-top: 22px; font-size: 28px; line-height: 1.55; color: var(--mute); }
 .txt p b { color: var(--ink); }
 .big { position: absolute; right: 110px; top: 220px; text-align: right; z-index: 5; }
 .big b { display: block; font-family: 'Wanted Sans'; font-weight: 900; font-size: 150px; line-height: 1; letter-spacing: -0.04em; color: var(--ink); font-variant-numeric: tabular-nums; }
-.big b small { font-size: 52px; color: var(--sun); margin-left: 6px; }
+.big b small { font-size: 44px; color: var(--sun); margin-left: 6px; }
 .big > span { font-size: 24px; color: var(--mute); }
 .note { position: absolute; right: 110px; top: 470px; width: 520px; padding: 26px 30px; border-radius: 20px; z-index: 5; background: rgba(18,13,28,.55); border: 1px solid var(--line); backdrop-filter: blur(8px); font-size: 24px; line-height: 1.5; color: var(--mute); }
 .note b { color: var(--ink); }
