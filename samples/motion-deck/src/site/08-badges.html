@@ -56,7 +56,7 @@
     d.style.fontSize = (big ? 30 : r * .28) + 'px';
     d.innerHTML = big ? '<span><b style="font-size:84px">1,000</b>번째 약속</span>' : '<span><b style="font-size:' + r * .5 + 'px">' + K[0] + '</b>' + K[1] + '</span>';
     pile.appendChild(d);
-    B.push({ el: d, x: x, y: -r - Math.random() * 200, vx: (Math.random() - .5) * 6, vy: 0, r: r, a: (Math.random() - .5) * 40, va: (Math.random() - .5) * 4 });
+    B.push({ el: d, x: x, y: -r - Math.random() * 200, vx: (Math.random() - .5) * 6, vy: 0, r: r, a: (Math.random() - .5) * 24, va: (Math.random() - .5) * 2 });
     total++; document.getElementById('n').textContent = (big ? 1000 : 940 + total);
   }
   function drop(n, gap) { for (var i = 0; i < n; i++) (function (i) { setTimeout(function () { add(i, 700 + Math.random() * 1100, 62 + Math.random() * 30); }, i * gap); })(i); }
@@ -73,7 +73,7 @@
     for (var it = 0; it < 2; it++) {
       B.forEach(function (b) {
         if (grab && grab.b === b) return;
-        b.vy += G / 2; b.x += b.vx / 2; b.y += b.vy / 2; b.a += b.va / 2;
+        b.vy += G / 2; b.x += b.vx / 2; b.y += b.vy / 2; b.a += b.va / 2; b.va *= .9; b.a *= .96; // 회전은 금방 멈추고 글자가 바로 서도록 되돌린다
         if (b.y > FLOOR - b.r) { b.y = FLOOR - b.r; b.vy *= -.25; b.vx *= .9; b.va *= .8; }
         if (b.x < b.r) { b.x = b.r; b.vx *= -.5; } if (b.x > W - b.r) { b.x = W - b.r; b.vx *= -.5; }
       });
@@ -83,7 +83,7 @@
           var nx = dx / d, ny = dy / d, o = (m - d) / 2;
           a.x -= nx * o; a.y -= ny * o; c.x += nx * o; c.y += ny * o;
           var rv = (c.vx - a.vx) * nx + (c.vy - a.vy) * ny;
-          if (rv < 0) { var imp = -rv * .6; a.vx -= nx * imp; a.vy -= ny * imp; c.vx += nx * imp; c.vy += ny * imp; a.va += imp * .3; c.va -= imp * .3; }
+          if (rv < 0) { var imp = -rv * .6; a.vx -= nx * imp; a.vy -= ny * imp; c.vx += nx * imp; c.vy += ny * imp; a.va += imp * .05; c.va -= imp * .05; }
         }
       }
     }
