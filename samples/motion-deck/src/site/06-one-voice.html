@@ -1,0 +1,83 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>웹사이트형 06 · 원이 글자가 되는 순간</title>
+<style>
+/* @font */
+<!-- include:templates/base.css -->
+<!-- include:site/site.css -->
+:root { --bg: #000; --ink: #fff; --acc: #fff; --mute: rgba(255,255,255,.55); }
+.site-nav { opacity: 0; transition: opacity 1s 3.2s; } .site-nav.in { opacity: 1; }
+/* 검은 화면 가운데 흰 점 → 큰 원 → 글자 O 자리로 날아가 고리가 된다 */
+.dot { position: absolute; left: 960px; top: 480px; width: 300px; height: 300px; margin: -150px 0 0 -150px; border-radius: 50%; background: #fff; border: 0 solid #fff;
+  transform: scale(0); z-index: 5; }
+.dot.grow { transform: scale(1); transition: transform 1.1s cubic-bezier(.7,0,.2,1); }
+.dot.fly { background: transparent; transition: left 1.1s cubic-bezier(.7,0,.2,1), top 1.1s cubic-bezier(.7,0,.2,1), width 1.1s cubic-bezier(.7,0,.2,1), height 1.1s cubic-bezier(.7,0,.2,1), margin 1.1s cubic-bezier(.7,0,.2,1), border-width .9s, background .5s .3s; }
+.word { position: absolute; left: 0; right: 0; top: 300px; display: flex; justify-content: center; align-items: center; font-family: 'Wanted Sans'; font-weight: 900; font-size: 250px; line-height: 1; letter-spacing: -0.03em; }
+.word .slot { width: 205px; height: 205px; margin-right: 18px; }
+.word span { display: inline-block; opacity: 0; transform: translateY(40px); transition: opacity .6s, transform .8s cubic-bezier(.2,.9,.2,1); transition-delay: var(--k); }
+.word.on span { opacity: 1; transform: none; }
+.word .gap { width: 70px; }
+.copy { position: absolute; right: 150px; top: 620px; width: 520px; opacity: 0; transition: opacity 1s 3.4s; }
+.copy.in { opacity: 1; }
+.copy p { font-size: 26px; line-height: 1.55; color: var(--mute); }
+.copy b { color: #fff; }
+.meta { position: absolute; left: 150px; top: 640px; display: grid; grid-template-columns: auto auto; gap: 12px 50px; font-size: 22px; color: var(--mute); opacity: 0; transition: opacity 1s 3.6s; }
+.meta.in { opacity: 1; }
+.meta b { color: #fff; font-family: 'Wanted Sans'; font-weight: 700; }
+/* 1단계: 고리가 세 조직 원으로 갈라진다 */
+.org { position: absolute; top: 315px; width: 230px; height: 230px; margin-left: -115px; background: #000; border-radius: 50%; border: 6px solid #fff; display: grid; place-items: center; text-align: center;
+  font-size: 32px; font-weight: 800; line-height: 1.25; opacity: 0; transform: scale(.3); transition: all 1s cubic-bezier(.7,0,.2,1); z-index: 4; }
+body[data-now="1"] .org { opacity: 1; transform: none; }
+body[data-now="1"] .word span, body[data-now="1"] .dot { opacity: .12; transition-delay: 0s; }
+#wave { position: absolute; left: 0; bottom: 0; width: 1920px; height: 260px; }
+.ticker { position: absolute; left: 0; right: 0; bottom: 270px; text-align: center; font-size: 18px; letter-spacing: .3em; color: rgba(255,255,255,.35); opacity: 0; transition: opacity 1s 3.6s; }
+.ticker.in { opacity: 1; }
+</style>
+</head>
+<body>
+<div class="stage">
+  <canvas id="fx"></canvas>
+  <nav class="site-nav" id="nav"><span class="logo">ONE VOICE</span><a>홈</a><a class="on">믿는 것</a><a>숫자</a><a>체험</a><a>전략</a><a>맺음</a></nav>
+  <div class="dot" id="dot"></div>
+  <div class="word" id="word"><i class="slot" id="slot"></i><span style="--k:0s">N</span><span style="--k:.06s">E</span><i class="gap"></i><span style="--k:.12s">V</span><span style="--k:.18s">O</span><span style="--k:.24s">I</span><span style="--k:.3s">C</span><span style="--k:.36s">E</span></div>
+  <div class="meta" id="meta"><span>시작</span><b>2026.01</b><span>참여 조직</span><b>3곳</b><span>공유 고객 점수</span><b>412곳</b></div>
+  <div class="copy" id="copy"><p><b>세 조직이 한 목소리로</b> 고객을 만납니다. 기업영업 · 파트너영업 · 고객성공이 같은 고객 점수를 보고, 같은 날 같은 말을 합니다.</p></div>
+  <div class="org" style="left:560px">기업<br>영업</div><div class="org" style="left:960px">파트너<br>영업</div><div class="org" style="left:1360px">고객<br>성공</div>
+  <p class="ticker" id="ticker">ENTERPRISE · PARTNER · SUCCESS · ONE SCORE · ONE VOICE</p>
+  <canvas id="wave" width="1920" height="260"></canvas>
+</div>
+<script>
+// 원 → 글자: 커진 원이 'O' 자리(빈칸)로 날아가 테두리만 남은 고리가 된다
+function box(el) { var x = 0, y = 0, e = el; while (e && !(e.classList && e.classList.contains('stage'))) { x += e.offsetLeft; y += e.offsetTop; e = e.offsetParent; } return [x, y, el.offsetWidth, el.offsetHeight]; }
+var dot = document.getElementById('dot');
+setTimeout(function () { dot.classList.add('grow'); }, 500);
+setTimeout(function () {
+  var b = box(document.getElementById('slot'));
+  dot.classList.add('fly');
+  dot.style.left = (b[0] + b[2] / 2) + 'px'; dot.style.top = (b[1] + b[3] / 2) + 'px';
+  dot.style.width = b[2] + 'px'; dot.style.height = b[3] + 'px'; dot.style.margin = (-b[3] / 2) + 'px 0 0 ' + (-b[2] / 2) + 'px'; dot.style.borderWidth = '44px';
+  document.getElementById('word').classList.add('on');
+  ['nav', 'copy', 'meta', 'ticker'].forEach(function (id) { document.getElementById(id).classList.add('in'); });
+}, 1900);
+// 아래 음파: 막대마다 소리처럼 출렁인다. 1단계(세 조직)에서는 세 봉우리가 하나로 겹친다
+(function () {
+  var cv = document.getElementById('wave'), g = cv.getContext('2d'), N = 160, amp = 0;
+  (function loop(now) {
+    var t = now / 1000, s = window.Deck ? Deck.step : 0; amp += ((s >= 1 ? 1.4 : 1) - amp) * .03;
+    g.clearRect(0, 0, 1920, 260);
+    for (var i = 0; i < N; i++) {
+      var u = i / N, env = s >= 1 ? Math.exp(-Math.pow((u - .29) / .08, 2)) + Math.exp(-Math.pow((u - .5) / .08, 2)) + Math.exp(-Math.pow((u - .71) / .08, 2)) : .35 + .65 * Math.exp(-Math.pow((u - .5) / .22, 2));
+      var h = (12 + 150 * env * amp * (.5 + .5 * Math.sin(t * 6 + i * .7) * Math.sin(t * 2.3 + i * .23))) ;
+      g.fillStyle = 'rgba(255,255,255,' + (.15 + .5 * env) + ')';
+      g.fillRect(i * 12 + 2, 250 - h, 6, h);
+    }
+    requestAnimationFrame(loop);
+  })(0);
+})();
+window.FX = { steps: 1 };
+</script>
+<script><!-- include:core.js --></script>
+</body>
+</html>
