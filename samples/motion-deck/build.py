@@ -69,9 +69,10 @@ def include(m, theme):
     return re.sub(r'<!-- include:(\S+) -->', lambda m2: include(m2, theme), text)
 
 
-# python3 build.py aurora paper → 그 테마만 (템플릿은 건너뜀), python3 build.py templates → 템플릿만
+# python3 build.py aurora paper → 그 테마만, python3 build.py templates site story → 그 묶음만
 ARGS = sys.argv[1:]
-ONLY = [a for a in ARGS if a != 'templates']
+GROUPS = ('templates', 'site', 'story')
+ONLY = [a for a in ARGS if a not in GROUPS]
 for theme in (ONLY if ARGS else THEMES):
     out_dir = DIST / theme
     out_dir.mkdir(parents=True, exist_ok=True)
@@ -83,15 +84,16 @@ for theme in (ONLY if ARGS else THEMES):
         print(f'{out.relative_to(ROOT)}  {out.stat().st_size // 1024} KB')
 
 
-if ARGS and 'templates' not in ARGS:
+if ARGS and not set(ARGS) & set(GROUPS):
     sys.exit()
 
 # 템플릿: src/templates/NN-*.html → dist/templates/ (테마 없이 각자 고유한 모양)
 # 웹사이트형 슬라이드: src/site/NN-*.html → dist/site/ (마이크로사이트 한 화면 = 슬라이드 한 장)
-for group in ('templates', 'site'):
+# 스토리 덱: src/story/a1-*.html … (a·b·c 덱마다 앞 장이 끝난 모습에서 다음 장이 시작한다)
+for group in ([g for g in GROUPS if g in ARGS] if ARGS else GROUPS):
   out_dir = DIST / group
   out_dir.mkdir(parents=True, exist_ok=True)
-  for page in sorted((SRC / group).glob('[0-9]*.html')):
+  for page in sorted((SRC / group).glob('[0-9a-z][0-9]*.html')):
       html = re.sub(r'<!-- include:(\S+) -->', lambda m: include(m, None), page.read_text(encoding='utf-8'))
       html = html.replace('/* @font */', font_face(html))
       out = out_dir / page.name

@@ -1,0 +1,25 @@
+/* 스토리 덱 B · 씨앗에서 숲으로: 같은 들판 위에서 장마다 한 그루가 자라고, 마지막엔 숲이 된다 */
+:root { --bg: #050b09; --ink: #eef7f0; --mute: #84a093; --line: rgba(200,255,220,.12); --leaf: #b8f04a; --sky: #46d6b0; --warm: #ffd27a; }
+.stage { background: radial-gradient(ellipse 70% 45% at 66% 100%, rgba(70,214,176,.16), transparent 70%), linear-gradient(#030806, #07110d 70%, #050b09); }
+#world { position: absolute; inset: 0; }
+.year { position: absolute; left: 110px; top: 120px; display: flex; align-items: center; gap: 18px; font-family: 'Wanted Sans'; font-weight: 700; font-size: 24px; color: var(--mute); }
+.year .roll { height: 1.2em; overflow: hidden; }
+.year .roll span { display: block; height: 1.2em; color: var(--ink); animation: roll 1.2s var(--ease) .4s both; }
+@keyframes roll { from { transform: translateY(1.2em); opacity: 0; } }
+.year i { width: 60px; height: 2px; background: var(--line); }
+.txt { position: absolute; left: 110px; top: 260px; width: 860px; }
+.txt .eb { font-size: 22px; font-weight: 700; letter-spacing: .16em; color: var(--leaf); }
+.txt h1 { margin-top: 18px; font-size: 92px; }
+.txt h1 em { font-style: normal; color: var(--leaf); }
+.txt p { margin-top: 24px; font-size: 28px; line-height: 1.55; color: var(--mute); }
+.txt p b { color: var(--ink); }
+.stats { position: absolute; left: 110px; top: 760px; display: flex; gap: 70px; }
+.stats div { border-left: 2px solid var(--line); padding-left: 24px; }
+.stats b { display: block; font-family: 'Wanted Sans'; font-weight: 900; font-size: 80px; line-height: 1; letter-spacing: -0.04em; color: var(--ink); font-variant-numeric: tabular-nums; }
+.stats b small { font-size: 32px; margin-left: 4px; color: var(--leaf); }
+.stats div > span { display: block; margin-top: 10px; font-size: 22px; color: var(--mute); }
+.chap { position: absolute; right: 110px; top: 60px; display: flex; gap: 10px; }
+.chap i { width: 40px; height: 6px; border-radius: 3px; background: var(--line); }
+.chap i.on { background: var(--leaf); box-shadow: 0 0 10px var(--leaf); }
+.tag { position: absolute; padding: 8px 16px; border-radius: 999px; background: rgba(5,11,9,.8); border: 1px solid var(--line); font-size: 20px; font-weight: 700; white-space: nowrap; transform: translate(-50%, -150%); }
+.tag b { color: var(--leaf); font-family: 'Wanted Sans'; margin-left: 6px; }
