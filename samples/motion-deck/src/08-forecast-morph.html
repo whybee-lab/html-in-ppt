@@ -112,13 +112,9 @@ window.onStep = function (s) {
   var gl = document.getElementById('gapl'); gl.style.transform = 'translate(' + x(9.6) + 'px,' + (y(145) - 40) + 'px)';
 };
 window.FX = {
-  steps: 2,
-  horizon: .55, ground: { r: 900, flat: .16, alpha: .3 },
-  hero: { x: 960, y: 1040, h: 760, seed: 31, colors: ['cyan', 'lime', 'pink'], depth: 5, leaves: 90, spin: .05, grow: false },
-  camera: [{ x: 700, focus: 0 }, { x: 1100, scale: 1.2, rot: .9, tilt: .2, focus: 200 }, { x: 1450, scale: .9, rot: 2.2, tilt: .35, focus: 350 }]
+  steps: 2
 };
 </script>
 <script><!-- include:core.js --></script>
-<script><!-- include:@scene --></script>
 </body>
 </html>

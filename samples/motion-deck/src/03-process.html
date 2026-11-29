@@ -102,16 +102,11 @@
 </div>
 <script><!-- include:morph.js --></script>
 <script>
-window.FX = {
-  horizon: .55,
-  ground: { r: 1000, flat: .18, alpha: .3 },
-  hero: { x: 960, y: 1000, h: 820, seed: 11, colors: ['pink', 'lime', 'cyan'], depth: 5, leaves: 80, spin: .05, grow: false }
-};
+window.FX = {};
 window.onStep = function (s) {
   [].forEach.call(document.querySelectorAll('.tab'), function (el, i) { el.classList.toggle('on', i <= s); });
 };
 </script>
 <script><!-- include:core.js --></script>
-<script><!-- include:@scene --></script>
 </body>
 </html>

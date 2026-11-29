@@ -55,12 +55,7 @@ body[data-now="2"] .wire path, body[data-now="3"] .wire path { stroke-dashoffset
 </div>
 <script><!-- include:morph.js --></script>
 <script>
-window.FX = {
-  horizon: .55,
-  ground: { r: 900, flat: .16, alpha: .3 },
-  hero: { x: 1620, y: 1020, h: 880, seed: 21, colors: ['cyan', 'lime', 'pink'], depth: 5, leaves: 110, spin: .05, grow: false },
-  camera: [{ x: 1640, focus: 0 }, { x: 1600, scale: 1.1, rot: .8, focus: 150 }, { x: 1560, scale: 1.2, rot: -.5, tilt: .15, focus: 250 }, { x: 1700, scale: .85, rot: 2, focus: -300 }]
-};
+window.FX = {};
 // 흩어진 고객 신호: 이름표와 문서 아이콘이 사방에서 날아와 오른쪽에 떠 있다
 (function () {
   var names = ['CRM 리드', '견적서 v3', '미팅 메모', '매출 엑셀', '웹 문의', '전시회 명함', '제안서 초안', '계약 갱신일', '경쟁사 단가',
@@ -81,6 +76,5 @@ window.FX = {
 })();
 </script>
 <script><!-- include:core.js --></script>
-<script><!-- include:@scene --></script>
 </body>
 </html>

@@ -105,13 +105,9 @@ window.onStep = function (s) {
 // 목표선 위치(50% 기준이 아니라 38% 목표 표시)
 document.getElementById('goal').setAttribute('transform', 'rotate(' + 38 / MAXV * 360 + ')');
 window.FX = {
-  steps: 2,
-  horizon: .55, ground: { r: 900, flat: .16, alpha: .3 },
-  hero: { x: 1400, y: 1030, h: 700, seed: 14, colors: ['lime', 'cyan', 'lime'], depth: 5, leaves: 90, spin: .06, grow: false },
-  camera: [{ x: 1400, focus: 0 }, { x: 1250, scale: 1.25, rot: -1.1, tilt: .2, focus: 220 }, { x: 1500, scale: .8, rot: 1.4, tilt: -.1, focus: -200 }]
+  steps: 2
 };
 </script>
 <script><!-- include:core.js --></script>
-<script><!-- include:@scene --></script>
 </body>
 </html>

@@ -46,11 +46,7 @@
 <script><!-- include:morph.js --></script>
 <script>
 window.FX = {
-  steps: 3,
-  horizon: .55,
-  ground: { r: 900, flat: .16, alpha: .3 },
-  hero: { x: 1640, y: 1010, h: 900, seed: 4, colors: ['cyan', 'lime', 'lime', 'cyan'], depth: 5, leaves: 120, spin: .05, grow: false },
-  camera: [{ x: 1700, scale: 1, focus: -150 }, { x: 1640, scale: 1.12, rot: .9, focus: 0 }, { x: 1560, scale: .92, rot: -.7, tilt: .1, focus: 120 }, { x: 1500, scale: 1.2, rot: 1.8, focus: 220 }]
+  steps: 3
 };
 // 클릭할 때마다 다음 시기로 넘어간다: 지금 시기는 또렷하게, 나머지는 흐리게
 window.onStep = function (s) {
@@ -63,6 +59,5 @@ window.onStep = function (s) {
 };
 </script>
 <script><!-- include:core.js --></script>
-<script><!-- include:@scene --></script>
 </body>
 </html>
