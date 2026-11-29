@@ -79,16 +79,6 @@ body[data-now="1"] #bg, body[data-now="2"] #bg { opacity: .8; }
 </div>
 <script><!-- include:morph.js --></script>
 <script>
-// 1·2단계: 다 자란 장면의 빛 점이 세 조직 카드의 앱 화면 테두리로 날아가 빛나는 틀이 된다
-window.onStep = function (s) {
-  var items = [];
-  if (s >= 1) [].forEach.call(document.querySelectorAll('.card'), function (c, i) {
-    var b = Morph.box(c.querySelector('.shot'));
-    items.push({ rect: [b[0] - 12, b[1] - 12, b[2] + 24, b[3] + 24, 18], width: 7, color: Morph.css(['cyan', 'lime', 'pink'][i]) });
-  });
-  if (s >= 2) [].forEach.call(document.querySelectorAll('.more .pill'), function (p) { var b = Morph.box(p); items.push({ rect: [b[0] - 6, b[1] - 6, b[2] + 12, b[3] + 12, 30], width: 4, color: Morph.css('yellow') }); });
-  Morph.form(items.length ? items : null, { share: .8 });
-};
 window.FX = {
   horizon: .5,
   ground: { r: 1150, flat: .2 },

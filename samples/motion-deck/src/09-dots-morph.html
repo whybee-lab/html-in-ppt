@@ -8,7 +8,7 @@
 <!-- include:common.css -->
 <!-- include:@theme -->
 .chart { position: absolute; inset: 0; width: 1920px; height: 1080px; overflow: visible; }
-.dots circle { fill: var(--cyan); fill-opacity: .12; stroke: var(--cyan); stroke-opacity: .5; transition: transform 1.6s cubic-bezier(.65,0,.35,1), fill .8s, fill-opacity .8s, r 1.2s;
+.dots circle { fill: var(--cyan); fill-opacity: .9; stroke: var(--cyan); stroke-opacity: 1; transition: transform 1.6s cubic-bezier(.65,0,.35,1), fill .8s, fill-opacity .8s, r 1.2s;
   filter: drop-shadow(0 0 6px var(--glow-cyan)); }
 .dots circle.hot { fill: var(--pink); }
 body[data-now="0"] .dots circle { fill: var(--soft); fill-opacity: .55; filter: none; }
@@ -100,10 +100,6 @@ window.onStep = function (s) {
   mode = s;
   dots.forEach(function (d) { d.el.setAttribute('r', s === 2 ? 14 : d.r); });
   apply();
-  // 단계 1·2 에서는 배경 장면의 빛 점이 고객 점 하나하나를 채운다 (단계 0 은 장면 그대로)
-  Morph.form(s === 0 ? null : dots.map(function (d) {
-    var p = pos(d); return { circle: [p[0], p[1], s === 2 ? 14 : d.r], color: Morph.css(s === 2 && !d.g.hot ? 'muted' : d.g.hot ? 'pink' : 'cyan') };
-  }), { share: .92 });
 };
 window.FX = {
   steps: 2,

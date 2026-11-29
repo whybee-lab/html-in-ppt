@@ -8,9 +8,8 @@
 <!-- include:common.css -->
 <!-- include:@theme -->
 .chart { position: absolute; inset: 0; width: 1920px; height: 1080px; overflow: visible; }
-/* 도형의 몸통은 배경 장면의 빛 점이 채운다. SVG 는 옅은 면과 테두리만 */
-.chart path.seg { fill: var(--c); fill-opacity: .1; stroke: var(--c); stroke-opacity: .55; stroke-width: 1.5; transition: fill-opacity .8s, stroke-opacity .8s; }
-body[data-now="2"] .chart path.seg:not(.hot) { stroke-opacity: .2; }
+.chart path.seg { fill: var(--c); fill-opacity: .9; stroke: var(--c); stroke-opacity: 1; stroke-width: 1.5; transition: fill-opacity .8s, stroke-opacity .8s; }
+body[data-now="2"] .chart path.seg:not(.hot) { fill: var(--muted); fill-opacity: .35; stroke-opacity: .2; }
 .base { stroke: var(--line); stroke-width: 2; opacity: 0; transition: opacity .8s; }
 body[data-now="2"] .base { opacity: 1; }
 .center { position: absolute; left: 560px; top: 610px; translate: -50% -50%; text-align: center; transition: opacity .6s, filter .6s; }
@@ -94,10 +93,6 @@ function layout(s) {
     it.shown = true;
   });
   [].forEach.call(document.querySelectorAll('.note p'), function (p) { p.classList.toggle('on', +p.dataset.n === s); });
-  // 나무의 잎(테마마다 별·꽃잎·물결 점)이 날아가 도형의 몸통이 된다
-  Morph.form(data.map(function (it) {
-    return { pts: it.el._pts, color: Morph.css(s === 2 && !it.hot ? 'muted' : it.c), alpha: s === 2 && !it.hot ? .5 : 1 };
-  }), { share: .88, delay: s === 0 ? 1.2 : .1 });
 }
 window.onStep = layout;
 window.FX = {

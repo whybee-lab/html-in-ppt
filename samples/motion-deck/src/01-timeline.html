@@ -19,6 +19,11 @@
 .date { font-family: var(--font-title), sans-serif;  font-size: 104px; font-weight: 200; letter-spacing: -0.05em; }
 .item h2 { margin: 10px 0 8px; font-size: 38px; font-weight: 800; }
 .item p { margin: 0; font-size: 24px; color: var(--muted); }
+/* 지금 분기를 크게: 바뀔 때 아래에서 올라오며 바뀐다 */
+.qbig { position: absolute; left: 980px; top: 250px; font-family: var(--font-title), sans-serif; font-weight: 800; line-height: .9; letter-spacing: -0.06em; transition: opacity .5s, transform .7s var(--ease); }
+.qbig b { display: block; font-size: 430px; color: var(--c, var(--cyan)); }
+.qbig span { display: block; margin: 10px 0 0 20px; font-size: 120px; color: var(--soft); }
+.qbig.out { opacity: 0; transform: translateY(40px); }
 </style>
 </head>
 <body>
@@ -34,6 +39,7 @@
     <div class="item" style="top:840px"><div class="date">2026. Q1</div><h2>분기 매출 목표 <span class="lime">128%</span> 달성</h2><p>같은 방식을 파트너·고객성공 조직으로 확산</p></div>
   </div>
   </div>
+  <div class="qbig out" id="qbig"><b></b><span></span></div>
   <div class="progress" style="--p:.2"></div>
   <div class="pager">01 <span>/ 10</span></div>
 </div>
@@ -51,9 +57,9 @@ window.onStep = function (s) {
   document.getElementById('list').style.transform = 'translateY(' + (460 - s * 280) + 'px)';
   [].forEach.call(document.querySelectorAll('.item'), function (el, i) { el.classList.toggle('on', i === s); });
   document.querySelector('.progress').style.setProperty('--p', .04 + s * .02);
-  // 나무의 잎이 날아가 지금 분기를 큰 글자로 쓴다 (나무에는 잎이 조금 남는다)
-  Morph.form([{ text: ['Q1', 'Q2', 'Q4', 'Q1'][s], x: 980, y: 250, size: 430, color: Morph.css(s % 2 ? 'lime' : 'cyan') },
-    { text: ['2025', '2025', '2025', '2026'][s], x: 1000, y: 690, size: 120, color: Morph.css('soft') }], { share: .75, delay: s === 0 ? 1.3 : 0 });
+  var q = document.getElementById('qbig'); q.classList.add('out');
+  setTimeout(function () { q.querySelector('b').textContent = ['Q1', 'Q2', 'Q4', 'Q1'][s]; q.querySelector('span').textContent = ['2025', '2025', '2025', '2026'][s];
+    q.style.setProperty('--c', 'var(--' + (s % 2 ? 'lime' : 'cyan') + ')'); q.classList.remove('out'); }, s === 0 ? 900 : 350);
 };
 </script>
 <script><!-- include:core.js --></script>

@@ -8,10 +8,8 @@
 <!-- include:common.css -->
 <!-- include:@theme -->
 /* 액체처럼 녹아 바뀌는 숫자: 흐림이 겹친 부분을 문턱 필터로 다시 또렷하게 만든다 */
-/* 숫자의 몸통은 배경 장면의 빛 점이 채운다. 아래 숫자는 읽기 쉽게 옅게 깔아 둔 밑그림 */
-.goo { position: absolute; left: 140px; top: 420px; width: 900px; height: 360px; filter: url(#threshold); opacity: 0; }
+.goo { position: absolute; left: 140px; top: 420px; width: 900px; height: 360px; filter: url(#threshold); }
 .goo[data-step], .goo[data-step].in { filter: url(#threshold); transform: none; }
-.goo[data-step].in { opacity: 0; }
 .goo span { position: absolute; left: 0; top: 0; font-family: var(--font-title), sans-serif; font-size: 330px; font-weight: 800; letter-spacing: -0.06em; line-height: 1;
   color: var(--lime); white-space: nowrap; }
 .cap { position: absolute; left: 150px; top: 350px; height: 60px; width: 700px; }
@@ -20,7 +18,7 @@
 .cap span.on { opacity: 1; filter: none; transform: none; transition-delay: .35s; }
 .gauge { position: absolute; left: 1080px; top: 300px; width: 640px; height: 640px; overflow: visible; }
 .gauge .track { fill: none; stroke: var(--line); stroke-width: 30; }
-.gauge .val { fill: none; stroke: url(#gg); stroke-opacity: .3; stroke-width: 30; stroke-linecap: round; transition: stroke-dashoffset 1.6s cubic-bezier(.65,0,.35,1); filter: drop-shadow(0 0 16px var(--glow-cyan)); }
+.gauge .val { fill: none; stroke: url(#gg); stroke-width: 30; stroke-linecap: round; transition: stroke-dashoffset 1.6s cubic-bezier(.65,0,.35,1); filter: drop-shadow(0 0 16px var(--glow-cyan)); }
 .gauge .goal { stroke: var(--text); stroke-width: 4; }
 .gauge .blob { fill: url(#bgr); opacity: .5; }
 .gauge text { fill: var(--muted); font-size: 22px; font-family: inherit; text-anchor: middle; }
@@ -103,8 +101,6 @@ window.onStep = function (s) {
   // 배경 장면의 빛 점이 큰 숫자와 게이지 고리로 모인다. 단계가 바뀌면 점들이 새 숫자로 흩어졌다 다시 모인다
   var arc = [], a1 = VALS[s] / MAXV * Math.PI * 2;
   for (var i = 0; i <= 80; i++) { var a = a1 * i / 80; arc.push([1400 + Math.sin(a) * 250, 620 - Math.cos(a) * 250]); }
-  Morph.form([{ text: VALS[s] + '%', x: 140, y: 440, size: 330, color: Morph.css('lime') }, { pts: arc, open: true, width: 30, color: Morph.css('cyan') }],
-    { share: .9, delay: cur === s && s === 0 ? 1 : 0 });
 };
 // 목표선 위치(50% 기준이 아니라 38% 목표 표시)
 document.getElementById('goal').setAttribute('transform', 'rotate(' + 38 / MAXV * 360 + ')');

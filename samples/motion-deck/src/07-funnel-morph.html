@@ -8,8 +8,7 @@
 <!-- include:common.css -->
 <!-- include:@theme -->
 .chart { position: absolute; inset: 0; width: 1920px; height: 1080px; overflow: visible; }
-/* 깔때기의 몸통은 배경 장면의 빛 점이 채운다. SVG 는 옅은 면과 테두리만 */
-.chart path { fill: var(--c); fill-opacity: .08; stroke: var(--c); stroke-opacity: .5; stroke-width: 1.5; transition: fill .9s, stroke .9s; }
+.chart path { fill: var(--c); fill-opacity: var(--o); stroke: var(--c); stroke-opacity: 1; stroke-width: 1.5; transition: fill .9s, stroke .9s; }
 .lab { position: absolute; left: 0; top: 0; height: 130px; display: flex; flex-direction: column; justify-content: center; white-space: nowrap; }
 .lab span { font-size: 24px; font-weight: 700; color: var(--soft); }
 .lab b { font-family: var(--font-title), sans-serif; font-size: 54px; font-weight: 800; letter-spacing: -0.05em; line-height: 1.1; }
@@ -88,8 +87,6 @@ function layout(step) {
     s.lab.querySelector('em').textContent = s.b > s.a ? '+' + (s.b - s.a) : '';
     s.el.style.setProperty('--c', 'var(--' + (step === 2 && s.c2 ? s.c2 : s.c) + ')');
   });
-  // 배경 장면의 빛 점이 깔때기 칸을 채우며 흘러내린다
-  Morph.form(stages.map(function (s) { return { pts: s.el._pts, color: Morph.css(step === 2 && s.c2 ? s.c2 : s.c), alpha: s.o }; }), { share: .9, delay: step === 0 ? 1.2 : 0 });
 }
 window.onStep = layout;
 window.FX = {
