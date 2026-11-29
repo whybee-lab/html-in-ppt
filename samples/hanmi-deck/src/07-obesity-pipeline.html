@@ -1,0 +1,77 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>07 · 비만 파이프라인</title>
+<style>
+/* @font */
+<!-- include:common.css -->
+.lead2 { position: absolute; left: 144px; top: 250px; }
+.grid { position: absolute; left: 140px; top: 330px; width: 1100px; }
+.hdr, .prow { display: grid; grid-template-columns: 340px 1fr; align-items: center; }
+.hdr { height: 50px; border-bottom: 1px solid var(--line); }
+.stages { display: grid; grid-template-columns: repeat(5, 1fr); font-size: 18px; color: var(--muted); font-weight: 700; text-align: center; }
+.prow { height: 118px; border-bottom: 1px solid var(--line); }
+.prow .nm b { display: block; font: 800 32px/1 'A2Z', sans-serif; }
+.prow .nm span { display: block; margin-top: 8px; font-size: 18px; color: var(--muted); line-height: 1.45; }
+.lane { position: relative; height: 40px; background: repeating-linear-gradient(90deg, transparent 0 calc(20% - 1px), rgba(255,255,255,.08) calc(20% - 1px) 20%); }
+.lane .track { position: absolute; inset: 6px 0; border-radius: 20px; overflow: hidden; }
+.lane .bar { background: linear-gradient(90deg, rgba(47,116,255,.25), var(--blue) 70%, var(--sky)); box-shadow: 0 0 20px rgba(47,116,255,.5); border-radius: 20px; }
+.prow.done .bar { background: linear-gradient(90deg, rgba(255,51,64,.25), #e0101d 70%, #ff6a72); box-shadow: 0 0 26px rgba(255,51,64,.55); }
+.lane .lbl { position: absolute; top: 50%; transform: translate(14px, -50%); left: calc(var(--v) * 1%); font-size: 18px; font-weight: 700; white-space: nowrap; color: var(--soft);
+  opacity: 0; transition: opacity .6s 1.6s; }
+.prow.in .lane .lbl, .prow.in .lbl { opacity: 1; }
+.prow .lbl.inside { transform: translate(calc(-100% - 16px), -50%); color: #fff; }
+.side { position: absolute; left: 1300px; top: 320px; width: 480px; padding: 34px 36px; }
+.side h4 { font: 800 30px/1 'A2Z', sans-serif; }
+.side h4 small { display: block; margin-top: 10px; font: 500 18px/1.25 'Freesentation', sans-serif; color: var(--muted); letter-spacing: -0.02em; }
+.cmp { margin-top: 26px; }
+.cmp .lab { font-size: 20px; font-weight: 700; color: var(--soft); margin: 20px 0 10px; }
+.pair { display: grid; grid-template-columns: 120px 1fr 80px; gap: 12px; align-items: center; margin-bottom: 10px; font-size: 17px; color: var(--muted); }
+.pair .track { height: 22px; border-radius: 6px; background: rgba(255,255,255,.06); overflow: hidden; }
+.pair .bar { border-radius: 6px; background: #5d6c86; }
+.pair.me .bar { background: linear-gradient(90deg, #d9101e, #ff6a72); box-shadow: 0 0 18px rgba(255,51,64,.5); }
+.pair.me { color: #fff; font-weight: 700; }
+.pair .num { font-size: 24px; text-align: right; color: var(--text); }
+.side .fine { margin-top: 20px; font-size: 15px; color: var(--dim); line-height: 1.45; }
+</style>
+</head>
+<body>
+<div class="stage">
+  <canvas id="fx"></canvas>
+  <div class="eyebrow" data-step="0">06 <i>ObesityWeek 2026 · 3년 연속 참가, 연구 6건 발표</i></div>
+  <h1 class="title split" data-step="0" style="--d:.15s">‘살만 빼는’ 비만약, 그다음을 겨눕니다</h1>
+
+  <div class="grid">
+    <div class="hdr" data-step="0" style="--d:.4s"><span class="muted" style="font-size:18px;font-weight:700">파이프라인</span><div class="stages"><span>전임상</span><span>1상</span><span>2상</span><span>3상</span><span>허가</span></div></div>
+    <div class="prow done" data-step="0" style="--d:.6s"><div class="nm"><b>에페</b><span>GLP-1 · 주 1회</span></div>
+      <div class="lane"><div class="track"><div class="bar" style="--v:100"></div></div><span class="lbl inside" style="--v:100">2026.10 국내 허가</span></div></div>
+    <div class="prow" data-step="1"><div class="nm"><b>잔트루타이드</b><span>HM15275 · GLP-1·GIP·글루카곤 삼중작용</span></div>
+      <div class="lane"><div class="track"><div class="bar" style="--v:58"></div></div><span class="lbl" style="--v:58">미국 2상 · 2027 국내 3상 추진</span></div></div>
+    <div class="prow" data-step="1" style="--d:.15s"><div class="nm"><b>HM17321</b><span>근육은 늘리는 비만치료제</span></div>
+      <div class="lane"><div class="track"><div class="bar" style="--v:36; --d:.15s"></div></div><span class="lbl" style="--v:36">미국 1상 · 제넨텍에 권리 이전</span></div></div>
+    <div class="prow" data-step="1" style="--d:.3s"><div class="nm"><b>HM500197</b><span>LA-MSTN · 마이오스타틴만 골라 억제</span></div>
+      <div class="lane"><div class="track"><div class="bar" style="--v:17; --d:.3s"></div></div><span class="lbl" style="--v:17">전임상 · 내년 1상 진입 목표</span></div></div>
+  </div>
+
+  <div class="side glass" data-step="2">
+    <h4>잔트루타이드 vs 터제파타이드<small>식이유도 비만 동물모델 결과</small></h4>
+    <div class="cmp">
+      <div class="lab">체중 감소율</div>
+      <div class="pair me"><span>잔트루타이드</span><div class="track"><div class="bar" style="--v:60"></div></div><span class="num">39.9%</span></div>
+      <div class="pair"><span>터제파타이드</span><div class="track"><div class="bar" style="--v:38; --d:.15s"></div></div><span class="num">25.3%</span></div>
+      <div class="lab">체지방 감소율</div>
+      <div class="pair me"><span>잔트루타이드</span><div class="track"><div class="bar" style="--v:100; --d:.3s"></div></div><span class="num">66.5%</span></div>
+      <div class="pair"><span>터제파타이드</span><div class="track"><div class="bar" style="--v:57; --d:.45s"></div></div><span class="num">38.1%</span></div>
+    </div>
+    <p class="fine">동물 실험 결과로, 사람에서의 효과는 임상으로 확인해야 합니다.</p>
+  </div>
+  <p class="src">출처: EBN 2026.11.26 (인베스팅닷컴 게재), 데일리팜 2026.10.28</p>
+  <!-- foot:07 -->
+</div>
+<script>
+window.FX = { scene: { mols: 14, red: .3, seed: 71, alpha: .85 }, camera: [{ x: 800, focus: .1 }, { x: 900, focus: .5 }, { x: 1300, scale: 1.08, focus: .9 }] };
+</script>
+<!-- engine -->
+</body>
+</html>

@@ -1,0 +1,81 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>08 · MASH 2b상</title>
+<style>
+/* @font */
+<!-- include:common.css -->
+.gauges { position: absolute; left: 120px; top: 300px; display: flex; gap: 40px; }
+.g { width: 460px; text-align: center; }
+.g .dial { position: relative; width: 420px; height: 420px; margin: 0 auto; }
+.g svg { width: 100%; height: 100%; transform: rotate(-90deg); overflow: visible; }
+.g circle { fill: none; }
+.g .t1 { stroke: rgba(255,255,255,.07); stroke-width: 26; }
+.g .t2 { stroke: rgba(255,255,255,.05); stroke-width: 14; }
+.g .v1 { stroke: url(#gr1); stroke-width: 26; stroke-linecap: round; stroke-dasharray: 0 1000; transition: stroke-dasharray 2.2s var(--ease) var(--d, .3s); filter: drop-shadow(0 0 12px rgba(255,51,64,.6)); }
+.g .v2 { stroke: #5d6c86; stroke-width: 14; stroke-linecap: round; stroke-dasharray: 0 1000; transition: stroke-dasharray 2s var(--ease) calc(var(--d, .3s) + .3s); }
+.g.in .v1 { stroke-dasharray: var(--a) 1000; }
+.g.in .v2 { stroke-dasharray: var(--b) 1000; }
+.g .c { position: absolute; inset: 0; display: grid; place-content: center; }
+.g .c .num { font-size: 120px; }
+.g .c .num small { font-size: 50px; }
+.g .c p { margin-top: 8px; font-size: 20px; color: var(--muted); }
+.g h4 { margin-top: 26px; font: 800 30px/1 'A2Z', sans-serif; }
+.g h4 + p { margin-top: 10px; font-size: 20px; color: var(--soft); line-height: 1.45; }
+.g h4 + p b { color: #ff6a72; }
+.info { position: absolute; left: 1150px; top: 310px; width: 630px; }
+.facts { padding: 30px 34px; }
+.facts dl { margin: 0; display: grid; grid-template-columns: 150px 1fr; row-gap: 18px; font-size: 21px; }
+.facts dt { color: var(--muted); }
+.facts dd { margin: 0; font-weight: 700; }
+.deal { margin-top: 24px; padding: 28px 34px; border-radius: 22px; background: linear-gradient(120deg, rgba(47,116,255,.3), rgba(47,116,255,.08)); border: 1px solid rgba(125,184,255,.35); }
+.deal .num { font-size: 56px; }
+.deal .num small { font-size: 26px; margin-left: 6px; }
+.deal p { margin-top: 10px; font-size: 20px; color: var(--soft); line-height: 1.45; }
+.next { margin-top: 24px; }
+.legend2 { position: absolute; left: 160px; top: 880px; font-size: 18px; color: var(--muted); display: flex; gap: 26px; }
+.legend2 i { display: inline-block; width: 26px; height: 6px; border-radius: 3px; margin-right: 8px; vertical-align: 3px; }
+</style>
+</head>
+<body>
+<div class="stage">
+  <canvas id="fx"></canvas>
+  <div class="eyebrow" data-step="0">07 <i>에피노페그듀타이드 · MSD 글로벌 2b상 · AASLD 2026</i></div>
+  <h1 class="title split" data-step="0" style="--d:.15s">MASH 환자 <span class="red">63%</span>, 52주 만에 MASH 해소</h1>
+  <svg width="0" height="0" style="position:absolute"><defs><linearGradient id="gr1"><stop offset="0" stop-color="#ff6a72"/><stop offset="1" stop-color="#d9101e"/></linearGradient></defs></svg>
+
+  <div class="gauges">
+    <div class="g" data-step="0" style="--d:.5s">
+      <div class="dial"><svg viewBox="0 0 200 200"><circle class="t1" cx="100" cy="100" r="80"/><circle class="t2" cx="100" cy="100" r="58"/>
+        <circle class="v1" cx="100" cy="100" r="80" style="--a:316.7"/><circle class="v2" cx="100" cy="100" r="58" style="--b:47.4"/></svg>
+        <div class="c"><span class="num"><span data-count="63">0</span><small>%</small></span><p>위약 13%</p></div></div>
+      <h4>MASH 해소</h4><p>섬유화 악화 없이 · 7mg군<br>위약 보정 <b>49.5%p</b></p>
+    </div>
+    <div class="g" data-step="1">
+      <div class="dial"><svg viewBox="0 0 200 200"><circle class="t1" cx="100" cy="100" r="80"/><circle class="t2" cx="100" cy="100" r="58"/>
+        <circle class="v1" cx="100" cy="100" r="80" style="--a:261.4"/><circle class="v2" cx="100" cy="100" r="58" style="--b:76.5"/></svg>
+        <div class="c"><span class="num"><span data-count="52">0</span><small>%</small></span><p>위약 21%</p></div></div>
+      <h4>간 섬유화 1단계 이상 개선</h4><p>MASH 악화 없이 · 7mg군<br>위약 보정 <b>30.4%p</b></p>
+    </div>
+  </div>
+  <div class="legend2" data-step="1"><span><i style="background:#ff3340"></i>에피노페그듀타이드 7mg</span><span><i style="background:#5d6c86"></i>위약</span></div>
+
+  <div class="info">
+    <div class="facts glass" data-step="0" style="--d:.8s"><dl>
+      <dt>대상</dt><dd>조직검사로 확인한 MASH 환자 381명 (F2–F3)</dd>
+      <dt>기간·용량</dt><dd>52주 · 4 / 7 / 10mg, 위약, 세마글루타이드 2.4mg</dd>
+      <dt>작용</dt><dd>GLP-1 · 글루카곤 이중작용제</dd>
+    </dl></div>
+    <div class="deal" data-step="2"><span class="num">8억 7,000만<small>달러</small></span><p>2020년 MSD에 MASH 적응증으로 기술이전한 총 규모 (약 1조 1,500억 원)</p></div>
+    <div class="next" data-step="2" style="--d:.3s"><span class="bubble">글로벌 3상 진입 여부, <b>내년 상반기</b> 결정 전망</span></div>
+  </div>
+  <p class="src">출처: 머니투데이 더바이오 2026.11.17, 데일리팜 2026.01.17 · 3상 결정 시점은 증권가 전망</p>
+  <!-- foot:08 -->
+</div>
+<script>
+window.FX = { scene: { mols: 13, red: .2, seed: 88 }, camera: [{ x: 700, focus: .2 }, { x: 900, focus: .5 }, { x: 1300, scale: 1.08, focus: .9 }] };
+</script>
+<!-- engine -->
+</body>
+</html>

@@ -1,0 +1,47 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>01 · 표지</title>
+<style>
+/* @font */
+<!-- include:common.css -->
+.hero { inset: 0; --o: 92% 12%; }
+.shade { position: absolute; inset: 0; background:
+  linear-gradient(90deg, rgba(4,12,30,.94) 0%, rgba(4,12,30,.78) 34%, rgba(4,12,30,.15) 62%, rgba(4,12,30,0) 80%),
+  linear-gradient(0deg, rgba(4,12,30,.85), transparent 40%); }
+.brand { position: absolute; left: 140px; top: 150px; display: flex; align-items: center; gap: 20px; font: 800 34px/1 'A2Z', sans-serif; }
+.kicker { position: absolute; left: 140px; top: 330px; font-size: 26px; font-weight: 700; color: var(--sky); letter-spacing: .02em; }
+.cover-title { position: absolute; left: 140px; top: 385px; font-size: 104px; font-weight: 800; line-height: 1.15; }
+.cover-title .red { color: #ff3f4b; text-shadow: 0 0 40px rgba(255,50,64,.35); }
+.cover-lead { position: absolute; left: 144px; top: 640px; width: 820px; }
+.meta { position: absolute; left: 144px; top: 790px; display: flex; gap: 12px; }
+.ring { position: absolute; right: 640px; top: 140px; width: 260px; height: 260px; border-radius: 50%; border: 1px solid rgba(255,255,255,.35);
+  box-shadow: 0 0 60px rgba(125,184,255,.3) inset; }
+.ring::before, .ring::after { content: ''; position: absolute; inset: -40px; border-radius: 50%; border: 1px dashed rgba(255,255,255,.18); animation: spin 40s linear infinite; }
+.ring::after { inset: 40px; border: 1px solid rgba(255,70,80,.5); border-left-color: transparent; border-bottom-color: transparent; animation-duration: 9s; }
+@keyframes spin { to { transform: rotate(360deg); } }
+.foot, .pager { color: rgba(255,255,255,.7); }
+</style>
+</head>
+<body>
+<div class="stage">
+  <div class="photo hero"><img src="img:hq-sky" alt="한미약품 본사"></div>
+  <div class="shine" style="left:1350px; right:0; top:0; bottom:200px"></div>
+  <div class="shade"></div>
+  <canvas id="fx"></canvas>
+  <div class="ring" data-step="0" style="--d:1.4s"></div>
+
+  <div class="brand" data-step="0"><span class="logo">Hanmi</span>한미약품</div>
+  <div class="kicker" data-step="0" style="--d:.3s">2026 · 4분기 영업전략 브리핑</div>
+  <h1 class="cover-title split" data-step="0" style="--d:.45s">처방 1위의 신뢰 위에<br><span class="red">비만·대사 혁신</span>을 더하다</h1>
+  <p class="cover-lead lead" data-step="0" style="--d:1.2s">뉴스로 정리한 한미약품의 2026년 — 실적, 신약, 그리고 영업이 둘 다음 수</p>
+  <div class="meta" data-step="0" style="--d:1.5s"><span class="tag red">영업전략그룹</span><span class="tag">2026. 11</span></div>
+  <!-- foot:01 -->
+</div>
+<script>
+window.FX = { scene: { clear: true, mols: 10, red: .3, glow: false, dust: 140, alpha: .8, seed: 3 }, camera: [{ x: 960, y: 540, scale: 1, focus: -.3 }] };
+</script>
+<!-- engine -->
+</body>
+</html>

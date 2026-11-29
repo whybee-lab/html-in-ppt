@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="ko" class="light">
+<head>
+<meta charset="utf-8">
+<title>10 · 2030 점유율 목표</title>
+<style>
+/* @font */
+<!-- include:common.css -->
+.goal { position: absolute; left: 140px; top: 320px; width: 520px; height: 560px; padding: 40px; overflow: hidden;
+  background: linear-gradient(160deg, #0b1d42, #050d1f); color: #fff; border-radius: 26px; box-shadow: 0 30px 70px rgba(10,22,51,.3); }
+.goal .k { font-size: 20px; color: #7db8ff; font-weight: 700; }
+.goal .num { display: block; margin-top: 26px; font-size: 120px; color: #fff; }
+.goal .num small { font-size: 46px; margin-left: 6px; }
+.goal p { margin-top: 18px; font-size: 22px; color: #c6d0e3; line-height: 1.45; }
+.goal .cagr { position: absolute; left: 40px; bottom: 40px; display: flex; align-items: baseline; gap: 12px; }
+.goal .cagr .num { margin: 0; font-size: 72px; color: #ff4651; }
+.goal .cagr span { font-size: 22px; color: #c6d0e3; }
+.goal svg { position: absolute; right: -20px; bottom: 120px; width: 380px; height: 200px; }
+.goal path { fill: none; stroke: #ff4651; stroke-width: 5; stroke-linecap: round; stroke-dasharray: 600; stroke-dashoffset: 600; transition: stroke-dashoffset 2.4s var(--ease) .6s; filter: drop-shadow(0 0 10px rgba(255,70,81,.7)); }
+.goal.in path { stroke-dashoffset: 0; }
+.goal path.area { stroke: none; fill: url(#ga); opacity: 0; transition: opacity 1.4s 1.6s; filter: none; }
+.goal.in path.area { opacity: 1; }
+.db { position: absolute; left: 720px; top: 320px; width: 1060px; padding: 36px 44px; }
+.db h4 { font: 700 24px/1 'Freesentation', sans-serif; letter-spacing: -0.03em; display: flex; justify-content: space-between; }
+.db h4 span { color: var(--muted); font-weight: 500; font-size: 18px; }
+.axis { margin: 26px 0 0 260px; display: flex; justify-content: space-between; font-size: 15px; color: var(--muted); }
+.drow { display: grid; grid-template-columns: 260px 1fr; align-items: center; height: 104px; border-bottom: 1px solid var(--line); }
+.drow .nm b { display: block; font: 800 30px/1 'A2Z', sans-serif; }
+.drow .nm span { display: block; margin-top: 8px; font-size: 17px; color: var(--muted); }
+.line { position: relative; height: 40px; }
+.line::before { content: ''; position: absolute; left: 0; right: 0; top: 19px; height: 2px; background: var(--line); }
+.seg { position: absolute; top: 16px; height: 8px; border-radius: 4px; left: calc(var(--a) * 1% / .3); width: 0; background: linear-gradient(90deg, #9bbcf2, #e0141f);
+  transition: width 1.6s var(--ease) calc(var(--d, 0s) + .3s); }
+.drow.in .seg { width: calc((var(--b) - var(--a)) * 1% / .3); }
+.dot { position: absolute; top: 8px; width: 24px; height: 24px; margin-left: -12px; border-radius: 50%; }
+.dot.now { left: calc(var(--a) * 1% / .3); background: #fff; border: 4px solid #9bbcf2; }
+.dot.to { left: calc(var(--a) * 1% / .3); background: #e0141f; box-shadow: 0 0 0 6px rgba(224,20,31,.15); transition: left 1.6s var(--ease) calc(var(--d, 0s) + .3s); }
+.drow.in .dot.to { left: calc(var(--b) * 1% / .3); }
+.dot em { position: absolute; top: -34px; left: 50%; transform: translateX(-50%); font: 800 22px/1 'A2Z', sans-serif; font-style: normal; white-space: nowrap; }
+.dot.now em { color: var(--muted); font-size: 18px; top: 36px; }
+.dot.to em { color: #e0141f; }
+</style>
+</head>
+<body>
+<div class="stage">
+  <canvas id="fx"></canvas>
+  <div class="eyebrow" data-step="0">09 <i>중장기 목표</i></div>
+  <h1 class="title split" data-step="0" style="--d:.15s">2030년, 별도 매출 <span class="red">2조 9,000억</span>을 향해</h1>
+
+  <div class="goal" data-step="0" style="--d:.5s">
+    <div class="k">2030 별도 기준 매출 목표</div>
+    <span class="num">2.9<small>조 원</small></span>
+    <p>한미그룹 기업설명회에서<br>밝힌 성장 가이던스</p>
+    <svg viewBox="0 0 380 200"><defs><linearGradient id="ga" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="rgba(255,70,81,.45)"/><stop offset="1" stop-color="rgba(255,70,81,0)"/></linearGradient></defs>
+      <path class="area" d="M10 185 C 90 175, 150 150, 220 115 S 330 40, 370 12 L 370 200 L 10 200 Z"/>
+      <path d="M10 185 C 90 175, 150 150, 220 115 S 330 40, 370 12"/></svg>
+    <div class="cagr"><span class="num">20%</span><span>연평균 성장</span></div>
+  </div>
+
+  <div class="db glass" data-step="1">
+    <h4>제품별 시장점유율: 지금 → 2030 목표<span>3분기 IR 자료</span></h4>
+    <div class="axis"><span>0%</span><span>10%</span><span>20%</span><span>30%</span></div>
+    <div class="drow" data-step="1" style="--d:.2s"><div class="nm"><b>롤론티스</b><span>장기지속형 G-CSF</span></div>
+      <div class="line" style="--a:24.8; --b:30"><div class="seg"></div><div class="dot now"><em>24.8%</em></div><div class="dot to"><em>30%+</em></div></div></div>
+    <div class="drow" data-step="1" style="--d:.4s"><div class="nm"><b>오보덴스</b><span>골다공증 · 공동판매</span></div>
+      <div class="line" style="--a:8.5; --b:20"><div class="seg"></div><div class="dot now"><em>8.5%</em></div><div class="dot to"><em>20%+</em></div></div></div>
+    <div class="drow" data-step="1" style="--d:.6s"><div class="nm"><b>아모프렐</b><span>고혈압 3제 복합제</span></div>
+      <div class="line" style="--a:8.7; --b:10"><div class="seg"></div><div class="dot now"><em>8.7%</em></div><div class="dot to"><em>10%+</em></div></div></div>
+    <div class="drow" data-step="1" style="--d:.8s"><div class="nm"><b>히알루미니</b><span>점안제</span></div>
+      <div class="line" style="--a:5.6; --b:7"><div class="seg"></div><div class="dot now"><em>5.6%</em></div><div class="dot to"><em>7%+</em></div></div></div>
+  </div>
+  <p class="src">출처: 데일리팜 2026.01.17 (2030 매출 목표), 데일리팜 2026.10.28 (3분기 IR) · 현재값은 2025년 기준(오보덴스는 2025년 4분기)</p>
+  <!-- foot:10 -->
+</div>
+<script>
+window.FX = { scene: { mols: 8, red: .35, alpha: .5, seed: 101, dust: 90 }, camera: [{ x: 600, focus: .2 }, { x: 1200, focus: .7 }] };
+</script>
+<!-- engine -->
+</body>
+</html>

@@ -1,0 +1,60 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>11 · 기회와 점검 과제</title>
+<style>
+/* @font */
+<!-- include:common.css -->
+.half { position: absolute; top: 300px; width: 780px; height: 590px; padding: 40px 44px; border-radius: 26px; }
+.op { left: 140px; background: linear-gradient(160deg, rgba(47,116,255,.24), rgba(47,116,255,.04)); border: 1px solid rgba(125,184,255,.3); }
+.rk { left: 1000px; background: linear-gradient(200deg, rgba(255,51,64,.2), rgba(255,51,64,.03)); border: 1px solid rgba(255,90,100,.3); }
+.half h3 { font-size: 40px; font-weight: 800; display: flex; align-items: center; gap: 14px; }
+.half h3 i { width: 46px; height: 46px; border-radius: 14px; display: grid; place-items: center; font: 800 26px/1 'A2Z', sans-serif; font-style: normal; }
+.op h3 i { background: var(--blue); }
+.rk h3 i { background: var(--red-d); }
+.half ul { list-style: none; margin: 26px 0 0; padding: 0; }
+.half li { display: grid; grid-template-columns: 180px 1fr; gap: 20px; align-items: center; padding: 20px 0; border-top: 1px solid var(--line); }
+.half li .num { font-size: 40px; }
+.half li .num small { font-size: 20px; margin-left: 2px; }
+.op li .num { color: var(--sky); }
+.rk li .num { color: #ff6a72; }
+.half li p { font-size: 20px; color: var(--soft); line-height: 1.45; }
+.half li p b { color: var(--text); }
+.vs { position: absolute; left: 960px; top: 595px; width: 84px; height: 84px; margin: -42px; border-radius: 50%; display: grid; place-items: center; z-index: 2;
+  background: #fff; color: #0a1633; font: 800 30px/1 'A2Z', sans-serif; box-shadow: 0 0 0 10px rgba(255,255,255,.08), 0 10px 40px rgba(0,0,0,.4); }
+</style>
+</head>
+<body>
+<div class="stage">
+  <canvas id="fx"></canvas>
+  <div class="eyebrow" data-step="0">10 <i>숫자 뒤의 두 얼굴</i></div>
+  <h1 class="title split" data-step="0" style="--d:.15s">올라탈 기회와, 짚고 갈 과제</h1>
+
+  <div class="half op wipe" data-step="1">
+    <h3><i>+</i>기회</h3>
+    <ul>
+      <li><span class="num">에페</span><p><b>국산 첫 GLP-1 비만약</b> 허가·첫 출하<br>국내 GLP-1 시장 약 2조 원</p></li>
+      <li><span class="num">2b상</span><p>MASH 결과 발표, MSD의 <b>3상 결정</b>이<br>내년 상반기 나올 전망</p></li>
+      <li><span class="num">+32.6<small>%</small></span><p>한미정밀화학 3분기 매출 228억<br><b>흑자 전환</b></p></li>
+      <li><span class="num">57~71<small>만</small></span><p>증권사 4곳 목표주가 (원)<br>키움 71만 · KB 65만 · iM 60만 · DB 57만</p></li>
+    </ul>
+  </div>
+  <div class="vs pop" data-step="1" style="--d:.6s">VS</div>
+  <div class="half rk wipe" data-step="2">
+    <h3><i>!</i>점검 과제</h3>
+    <ul>
+      <li><span class="num">-31.3<small>%</small></span><p>3분기 영업이익 378억 — 2분기<br><b>일시 계약금의 기저효과</b></p></li>
+      <li><span class="num">793<small>억</small></span><p>북경한미 3분기 매출 (전년 941억)<br><b>매출채권 회수</b>까지 일부 신규 거래 중단</p></li>
+      <li><span class="num">34<small>%</small></span><p>로수젯·아모잘탄 처방 의존도<br><b>후속 품목</b>으로 분산 필요</p></li>
+    </ul>
+  </div>
+  <p class="src">출처: 바이오스펙테이터 2026.10.07, 머니투데이 2026.11.17, 데일리팜 2026.10.27·28, 자본시장뉴스 2026.10.28, 뉴스핌 2026.11.27</p>
+  <!-- foot:11 -->
+</div>
+<script>
+window.FX = { scene: { mols: 12, red: .5, seed: 111 }, camera: [{ focus: .2 }, { x: 600, focus: .6 }, { x: 1320, focus: .6 }] };
+</script>
+<!-- engine -->
+</body>
+</html>

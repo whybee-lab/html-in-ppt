@@ -1,0 +1,48 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>13 · 현장의 사람들</title>
+<style>
+/* @font */
+<!-- include:common.css -->
+.full { inset: 0; --o: 50% 40%; }
+.shade { position: absolute; inset: 0; background: linear-gradient(0deg, rgba(4,12,30,.95) 0%, rgba(4,12,30,.6) 38%, rgba(4,12,30,.05) 70%), linear-gradient(90deg, rgba(4,12,30,.5), transparent 50%); }
+.big { position: absolute; left: 140px; top: 640px; font-size: 96px; font-weight: 800; line-height: 1.15; }
+.big .red { color: #ff4651; }
+.trio { position: absolute; right: 140px; top: 700px; display: flex; gap: 18px; }
+.tile { width: 250px; padding: 24px 24px 26px; }
+.tile .num { font-size: 52px; }
+.tile .num small { font-size: 22px; margin-left: 4px; }
+.tile p { margin-top: 10px; font-size: 18px; color: var(--soft); line-height: 1.45; }
+.thumbs { position: absolute; right: 140px; top: 120px; display: flex; gap: 14px; }
+.thumbs .photo { position: relative; width: 210px; height: 260px; border-radius: 18px; border: 1px solid rgba(255,255,255,.25); box-shadow: 0 20px 50px rgba(0,0,0,.4); }
+.eyebrow { color: #ff6a72; }
+.foot, .pager { color: rgba(255,255,255,.75); }
+</style>
+</head>
+<body>
+<div class="stage">
+  <div class="photo full"><img src="img:freshman" alt="한미약품 신입사원 입문과정"></div>
+  <div class="shade"></div>
+  <canvas id="fx"></canvas>
+  <div class="thumbs">
+    <div class="photo" data-step="1"><img src="img:dashboard" alt="데이터로 실적을 분석하는 영업사원" style="--o:70% 40%"></div>
+    <div class="photo" data-step="1" style="--d:.15s"><img src="img:team10" alt="한미약품 영업팀 회의"></div>
+    <div class="photo" data-step="1" style="--d:.3s"><img src="img:mrs" alt="한미약품 영업사원"></div>
+  </div>
+  <div class="eyebrow" data-step="0">12 <i style="color:rgba(255,255,255,.7)">현장의 사람들</i></div>
+  <h1 class="big split" data-step="0" style="--d:.2s">처방 1위는<br><span class="red">현장에서</span> 증명됩니다</h1>
+  <div class="trio">
+    <div class="tile glass" data-step="2"><span class="num"><span data-count="7835">0</span><small>억</small></span><p>3분기 누적 원외처방</p></div>
+    <div class="tile glass" data-step="2" style="--d:.15s"><span class="num"><span data-count="652">0</span><small>억</small></span><p>로수젯 3분기 처방<br>전년보다 10.6% 증가</p></div>
+    <div class="tile glass" data-step="2" style="--d:.3s"><span class="num"><span data-count="45">0</span><small>호</small></span><p>국산 신약 에페<br>이제 현장의 차례</p></div>
+  </div>
+  <!-- foot:13 -->
+</div>
+<script>
+window.FX = { scene: { clear: true, mols: 6, red: .4, glow: false, dust: 120, alpha: .6, seed: 131 }, camera: [{ focus: .5 }] };
+</script>
+<!-- engine -->
+</body>
+</html>
