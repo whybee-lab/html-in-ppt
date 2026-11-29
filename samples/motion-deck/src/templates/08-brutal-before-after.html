@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>08 · 네오 브루탈리즘 전후 비교</title>
+<style>
+/* @font */
+<!-- include:templates/base.css -->
+:root { --bg: #fff4d6; --ink: #111; --pink: #ff6fa8; --green: #47e08a; --yellow: #ffd84a; --blue: #7cc6ff; }
+.stage { background-image: radial-gradient(rgba(0,0,0,.14) 1.5px, transparent 1.5px); background-size: 28px 28px; }
+.bx { border: 4px solid var(--ink); border-radius: 18px; box-shadow: 10px 10px 0 var(--ink); background: #fff; }
+.tag { position: absolute; left: 100px; top: 80px; padding: 10px 18px; font-size: 22px; font-weight: 800; background: var(--blue); border: 3px solid var(--ink); border-radius: 10px; box-shadow: 5px 5px 0 var(--ink); }
+h2 { position: absolute; left: 100px; top: 160px; font-size: 92px; }
+h2 mark { background: var(--yellow); padding: 0 12px; border: 4px solid var(--ink); border-radius: 12px; box-shadow: 6px 6px 0 var(--ink); }
+.card { position: absolute; top: 330px; width: 720px; height: 520px; overflow: hidden; }
+.card.l { left: 100px; } .card.r { left: 1100px; }
+.card .hd { padding: 24px 30px; border-bottom: 4px solid var(--ink); font-family: 'A2Z'; font-size: 40px; font-weight: 800; }
+.l .hd { background: var(--pink); } .r .hd { background: var(--green); }
+.card ul { list-style: none; margin: 0; padding: 18px 30px; }
+.card li { display: flex; align-items: center; gap: 18px; padding: 22px 0; border-bottom: 3px dashed rgba(0,0,0,.18); font-size: 30px; font-weight: 700; }
+.card li:last-child { border: 0; }
+.card li i { flex: none; display: grid; place-items: center; width: 46px; height: 46px; border: 3px solid var(--ink); border-radius: 10px; font-style: normal; font-size: 24px; font-weight: 900; }
+.l li i { background: #ffe1ec; } .r li i { background: #d8ffe8; }
+.card li small { margin-left: auto; font-size: 22px; font-weight: 600; color: #555; }
+.card[data-step] { transform: translateY(80px) rotate(-6deg); filter: none; transition-timing-function: var(--pop); }
+.card.r[data-step] { transform: translateY(80px) rotate(6deg); }
+.card.l[data-step].in { transform: rotate(-1.5deg); }
+.card.r[data-step].in { transform: rotate(1deg); }
+.arrow { position: absolute; left: 880px; top: 540px; width: 160px; height: 120px; }
+.arrow[data-step] { transform: translateX(-40px); filter: none; }
+.arrow[data-step].in { transform: none; }
+.sticker { position: absolute; left: 1700px; top: 290px; width: 150px; height: 150px; display: grid; place-items: center; text-align: center;
+  background: var(--yellow); border: 4px solid var(--ink); border-radius: 50%; font-family: 'A2Z'; font-size: 30px; font-weight: 800; box-shadow: 6px 6px 0 var(--ink); }
+.sticker[data-step] { transform: scale(0) rotate(-180deg); filter: none; transition-timing-function: var(--pop); transition-duration: .8s; }
+.sticker[data-step].in { transform: rotate(12deg); }
+/* 브루탈: '바꾼 뒤'가 들어오면 '지금' 카드는 빛이 바래 한쪽으로 밀려난다 */
+.card.l { transition: opacity .9s var(--ease), transform .9s var(--pop), filter .9s var(--ease); }
+body[data-now="2"] .card.l.in { filter: grayscale(1); opacity: .55; transform: rotate(-4deg) scale(.94); }
+</style>
+</head>
+<body>
+<div class="stage">
+  <canvas id="fx"></canvas>
+  <span class="tag" data-step="0">견적 후 72시간</span>
+  <h2 data-step="0" style="--d:.1s">견적 뒤 흐름, <mark>이렇게</mark> 바꿉니다</h2>
+  <div class="card bx l" data-step="1">
+    <div class="hd">지금</div>
+    <ul>
+      <li><i>✕</i>견적서 보내고 기다리기<small>평균 9일</small></li>
+      <li><i>✕</i>담당자 기억에 맡긴 후속 연락</li>
+      <li><i>✕</i>엑셀로 따로 관리하는 진행 현황</li>
+      <li><i>✕</i>놓친 견적 48건<small>지난 분기</small></li>
+    </ul>
+  </div>
+  <svg class="arrow" viewBox="0 0 160 120" data-step="2"><path d="M8 44h88V12l56 48-56 48V76H8z" fill="#ffd84a" stroke="#111" stroke-width="6" stroke-linejoin="round"/></svg>
+  <div class="card bx r" data-step="2" style="--d:.15s">
+    <div class="hd">바꾼 뒤</div>
+    <ul>
+      <li><i>✓</i>3일째 자동 알림, 바로 전화<small>72시간</small></li>
+      <li><i>✓</i>맞춤 제안서 템플릿으로 재제안</li>
+      <li><i>✓</i>CRM 한곳에서 단계별 확인</li>
+      <li><i>✓</i>수주율 2.1배<small>시범 운영</small></li>
+    </ul>
+  </div>
+  <div class="sticker" data-step="2" style="--d:.6s">NEW<br>룰!</div>
+</div>
+<script><!-- include:core.js --></script>
+</body>
+</html>

@@ -1,0 +1,96 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>웹사이트형 05 · 네온 간판</title>
+<style>
+/* @font */
+<!-- include:templates/base.css -->
+<!-- include:site/site.css -->
+:root { --bg: #f3f1ee; --ink: #15131a; --acc: #ff7a2f; --mute: #6f6a75; --nav-ink: #6f6a75; --nav-on: #15131a; --logo: #15131a; --hint: rgba(255,255,255,.55); --neon: #ff9a4d; }
+.site-nav a.on { padding: 8px 20px; border-radius: 999px; background: #ffe7d6; color: #c2410c; }
+.site-nav a.on::after { display: none; }
+/* 간판이 걸린 어두운 벽: 벽돌 줄무늬 + 간판 빛이 번진다 */
+.wall { position: absolute; left: 70px; right: 70px; top: 130px; height: 600px; border-radius: 34px; overflow: hidden;
+  background: repeating-linear-gradient(0deg, transparent 0 58px, rgba(255,255,255,.025) 58px 60px), radial-gradient(ellipse 60% 70% at 50% 55%, #2b1a12, #0d0a0c 75%); }
+.wall::after { content: ''; position: absolute; inset: 0; background: radial-gradient(ellipse 45% 50% at 50% 52%, var(--neon), transparent 70%); opacity: var(--glow, .22); transition: opacity .15s; mix-blend-mode: screen; }
+.badge { position: absolute; left: 36px; top: 30px; z-index: 2; display: flex; align-items: center; gap: 12px; padding: 10px 18px; border-radius: 999px; background: rgba(255,255,255,.08); color: #fff; font-size: 20px; font-weight: 600; }
+.badge i { font-style: normal; padding: 3px 10px; border-radius: 6px; background: #4f46e5; font-size: 15px; font-weight: 800; }
+.sign { position: absolute; left: 0; right: 0; top: 160px; display: flex; align-items: center; justify-content: center; gap: 50px; z-index: 2; }
+.sign svg { width: 250px; height: 250px; overflow: visible; }
+.sign svg path, .sign svg circle { fill: none; stroke: #fff4e8; stroke-width: 9; stroke-linecap: round; stroke-linejoin: round;
+  filter: drop-shadow(0 0 4px var(--neon)) drop-shadow(0 0 14px var(--neon)) drop-shadow(0 0 40px var(--neon)); }
+.word { font-family: 'Wanted Sans'; font-weight: 700; font-size: 170px; letter-spacing: -0.02em; color: #fff4e8; white-space: nowrap; }
+.word span { display: inline-block; text-shadow: 0 0 6px var(--neon), 0 0 22px var(--neon), 0 0 60px var(--neon); }
+/* 켜질 때: 글자마다 지직거리며 하나씩 들어온다 */
+.word span.off, .sign svg.off { opacity: .12; text-shadow: none; filter: none; }
+.word span.buzz { animation: buzz .5s steps(1) both; }
+@keyframes buzz { 0% { opacity: .1; } 20% { opacity: 1; } 30% { opacity: .2; } 45% { opacity: 1; } 55% { opacity: .4; } 70%, 100% { opacity: 1; } }
+/* 간판 고정 나사와 전선 */
+.wire { position: absolute; top: 0; width: 2px; height: 150px; background: linear-gradient(#000, #333); z-index: 1; }
+.spark { position: absolute; width: 6px; height: 6px; border-radius: 50%; background: #ffd2a8; box-shadow: 0 0 10px #ff9a4d; opacity: 0; z-index: 2; }
+.cap { position: absolute; left: 36px; bottom: 30px; z-index: 2; }
+.below { position: absolute; left: 110px; top: 790px; display: flex; align-items: flex-start; gap: 90px; width: 1700px; }
+.below h2 { font-family: 'Wanted Sans'; font-weight: 900; font-size: 64px; line-height: 1.2; letter-spacing: -0.04em; white-space: nowrap; }
+.below h2 em { font-style: normal; color: var(--acc); }
+.below p { margin-top: 8px; font-size: 25px; line-height: 1.55; color: var(--mute); }
+.dots { display: flex; gap: 10px; margin-top: 20px; }
+.dots i { width: 12px; height: 12px; border-radius: 50%; background: #d6d1cc; transition: background .3s, width .3s; }
+.dots i.on { width: 34px; border-radius: 6px; background: var(--acc); }
+</style>
+</head>
+<body>
+<div class="stage">
+  <canvas id="fx"></canvas>
+  <nav class="site-nav" data-step="0"><span class="logo">✦ 영업 원칙</span><a>홈</a><a class="on">전략</a><a>믿는 것</a><a>숫자</a><a>체험</a><a>맺음</a></nav>
+  <div class="wall touch" id="wall" data-step="0" style="--d:.1s">
+    <span class="badge"><i>NEW</i>영업전략그룹 · 2026년 1월 8일 킥오프</span>
+    <div class="wire" style="left:620px"></div><div class="wire" style="right:620px"></div>
+    <div class="sign"><svg id="icon" viewBox="-130 -130 260 260"></svg><div class="word" id="word"></div></div>
+    <p class="hint cap">간판을 눌러 보세요 · 원칙마다 모양이 바뀝니다</p>
+  </div>
+  <div class="below" data-step="0" style="--d:.5s">
+    <div><h2 id="h2">고객 먼저,<br><em>숫자로</em> 말합니다.</h2><div class="dots" id="dots"><i></i><i></i><i></i></div></div>
+    <p id="desc">제안서 첫 장은 우리 제품이 아니라 고객이 얻는 숫자로 시작합니다. 원칙 세 가지를 간판으로 걸어 두고, 매주 회의에서 하나씩 확인합니다.</p>
+  </div>
+</div>
+<script>
+// 원칙 세 가지: 간판 아이콘(과녁 · 번개 · 무한대), 글자, 아래 설명
+var P = [
+  { icon: '<circle r="110"/><circle r="66"/><circle r="20"/><path d="M0 -130 V-90 M0 90 V130 M-130 0 H-90 M90 0 H130"/>', word: '고객 먼저', c: '#ff9a4d',
+    h: '고객 먼저,<br><em>숫자로</em> 말합니다.', d: '제안서 첫 장은 우리 제품이 아니라 고객이 얻는 숫자로 시작합니다. 원칙 세 가지를 간판으로 걸어 두고, 매주 회의에서 하나씩 확인합니다.' },
+  { icon: '<path d="M30 -125 L-60 15 H5 L-30 125 L70 -20 H5 Z"/>', word: '빠르게', c: '#7fd4ff',
+    h: '먼저 도착한 답이<br><em>계약</em>을 가져옵니다.', d: '새 리드에는 30분 안에, 견적 뒤에는 72시간 안에 다시 연락합니다. 늦은 좋은 제안보다 제때 가는 제안이 이깁니다.' },
+  { icon: '<path d="M0 0 C-30 -60 -120 -60 -120 0 C-120 60 -30 60 0 0 C30 -60 120 -60 120 0 C120 60 30 60 0 0 Z"/>', word: '끝까지', c: '#ff6fb0',
+    h: '계약 뒤에도<br><em>끝까지</em> 곁에 있습니다.', d: '계약 뒤 60일 안에 사용 현황을 다시 확인하고, 갱신은 90일 전에 시작합니다. 갱신율 82%를 90%로 올립니다.' }
+];
+var cur = -1, wall = document.getElementById('wall'), icon = document.getElementById('icon'), word = document.getElementById('word');
+function light(k) {
+  if (k === cur) return; cur = k;
+  var p = P[k]; document.documentElement.style.setProperty('--neon', p.c);
+  icon.innerHTML = p.icon; icon.classList.add('off');
+  word.innerHTML = p.word.split('').map(function (ch) { return '<span class="off">' + (ch === ' ' ? '&nbsp;' : ch) + '</span>'; }).join('');
+  // 아이콘이 먼저 지직 켜지고, 글자가 하나씩 들어온다
+  setTimeout(function () { icon.classList.remove('off'); }, 250);
+  [].forEach.call(word.children, function (s, i) { setTimeout(function () { s.classList.remove('off'); s.classList.add('buzz'); }, 450 + i * 160 + Math.random() * 120); });
+  document.getElementById('h2').innerHTML = p.h; document.getElementById('desc').textContent = p.d;
+  [].forEach.call(document.getElementById('dots').children, function (d, i) { d.classList.toggle('on', i === k); });
+  sparks();
+}
+// 켜질 때 전선 쪽에서 불티가 튄다
+function sparks() {
+  for (var i = 0; i < 14; i++) (function () {
+    var s = document.createElement('i'); s.className = 'spark'; s.style.left = (600 + Math.random() * 600) + 'px'; s.style.top = (150 + Math.random() * 40) + 'px'; wall.appendChild(s);
+    var vx = (Math.random() - .5) * 8, vy = -Math.random() * 6, x = 0, y = 0, a = 1;
+    (function f() { x += vx; y += vy; vy += .35; a -= .03; s.style.transform = 'translate(' + x + 'px,' + y + 'px)'; s.style.opacity = a; if (a > 0) requestAnimationFrame(f); else s.remove(); })();
+  })();
+}
+// 네온 특유의 미세한 떨림: 벽에 번진 빛의 세기가 가끔 흔들린다
+setInterval(function () { wall.style.setProperty('--glow', Math.random() < .08 ? .08 : .2 + Math.random() * .06); }, 120);
+wall.addEventListener('click', function (e) { e.stopPropagation(); light((cur + 1) % 3); });
+window.FX = { steps: 2 };
+window.onStep = function (s) { light(s); };
+</script>
+<script><!-- include:core.js --></script>
+</body>
+</html>

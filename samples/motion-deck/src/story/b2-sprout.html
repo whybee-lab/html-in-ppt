@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>스토리 B2 · 새싹</title>
+<style>
+/* @font */
+<!-- include:templates/base.css -->
+<!-- include:story/b.css -->
+</style>
+</head>
+<body>
+<div class="stage">
+  <canvas id="fx"></canvas>
+  <canvas id="world" width="1920" height="1080"></canvas>
+  <div class="chap"><i class="on"></i><i class="on"></i><i class=""></i><i class=""></i></div>
+  <div class="year"><span>씨앗에서 숲으로</span><i></i><span class="roll"><span>2025. 上</span></span></div>
+  <div class="txt"><div class="eb" data-step="0">02 · 새싹</div><h1 class="split" data-step="0" style="--d:.15s">숫자가 먼저<br><em>싹을 틔웠습니다</em></h1><p data-step="0" style="--d:.6s">석 달 만에 수주율이 오르자 옆 팀이 물어 왔습니다. <b>"그거 우리도 해 볼 수 있어요?"</b></p></div>
+  <div class="stats"><div data-step="0" style="--d:0.20s"><b><span data-count="3">0</span><small>팀</small></b><span>함께하는 팀</span></div><div data-step="1" style="--d:0.35s"><b><span data-count="31">0</span><small>%</small></b><span>시범팀 수주율</span></div><div data-step="1" style="--d:0.50s"><b><span data-count="7">0</span><small>%p</small></b><span>석 달 사이 상승</span></div></div>
+</div>
+<script>
+window.SB = { grow: [.1, .42], forest: [0, 0], steps: [null, { grow: .5 }] };
+window.FX = { steps: 1 };
+</script>
+<script><!-- include:story/b.js --></script>
+<script><!-- include:core.js --></script>
+</body>
+</html>

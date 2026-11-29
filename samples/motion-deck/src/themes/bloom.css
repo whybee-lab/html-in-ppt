@@ -1,0 +1,10 @@
+/* 빛꽃: 짙은 자줏빛 밤, 장밋빛·호박색·라벤더 꽃잎. 제목 함렛(명조) */
+:root { --font-title: 'Hahmlet';
+  --bg: #10050c; --text: #fbf1f4; --soft: #dcc8d0; --muted: #a08893; --dim: #6a5560; --dim-bg: #44303a;
+  --line: rgba(255,220,235,.13); --panel: rgba(28,10,20,.72); --panel-line: rgba(255,210,230,.2);
+  --pink: #ff6f9c; --lime: #ffbf6b; --cyan: #c3a4ff; --yellow: #ffe2a8; --on-accent: #1a0710;
+  --bubble-bg: #fff4f7; --bubble-fg: #2a0d1a; --bubble-shadow: rgba(255,140,180,.25);
+  --hit-bg: rgba(60,10,30,.72); --hit-fg: #f0c6d6; --ok-bg: rgba(60,36,10,.6); --ok-fg: #f6e2c8;
+  --node-bg: #1c0a14; --hub-bg: #2e1a0a; --glow-cyan: rgba(195,164,255,.55); --card-shadow: rgba(0,0,0,.55);
+}
+.title, .display, h1, h2, h3, h4 { letter-spacing: -0.04em; }

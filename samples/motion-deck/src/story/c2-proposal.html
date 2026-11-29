@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>스토리 C2 · 제안</title>
+<style>
+/* @font */
+<!-- include:templates/base.css -->
+<!-- include:story/c.css -->
+</style>
+</head>
+<body>
+<div class="stage">
+  <canvas id="fx"></canvas>
+  <canvas id="road" width="1920" height="1080"></canvas>
+  <nav class="top"><span class="logo">한 고객의 1년</span><a class="">리드</a><a class="on">제안</a><a class="">수주</a><a class="">갱신</a><span class="d">여정 <b id="day">D+0</b></span></nav>
+  <div class="txt"><div class="eb" data-step="0" style="--d:3.2s">D+3 · 제안</div><h1 class="split" data-step="0" style="--d:3.4s">72시간 안에<br><em>다시</em> 찾아갔습니다</h1><p data-step="0" style="--d:3.9s">견적을 보낸 뒤 사흘째, 답이 없을 때 먼저 전화했습니다. <b>"마침 비교 중이었어요."</b></p></div>
+  <div class="big" data-step="0" style="--d:4.1s"><b><span data-count="72">0</span><small>시간</small></b><span>견적 뒤 재연락 약속</span></div>
+  <div class="note" data-step="1">재연락한 견적의 수주율은 <b>38%</b>, 하지 않은 견적은 <b>18%</b>였습니다.</div>
+</div>
+<script>
+window.SC = { from: 0, to: 1 };
+window.FX = { steps: 1 };
+</script>
+<script><!-- include:story/c.js --></script>
+<script><!-- include:core.js --></script>
+</body>
+</html>

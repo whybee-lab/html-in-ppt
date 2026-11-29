@@ -1,0 +1,104 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>웹사이트형 09 · LED 픽셀 터널</title>
+<style>
+/* @font */
+<!-- include:templates/base.css -->
+<!-- include:site/site.css -->
+:root { --bg: #02040a; --ink: #fff; --acc: #38bdf8; --mute: rgba(255,255,255,.6); }
+#tun { position: absolute; inset: 0; }
+#blk { position: absolute; inset: 0; z-index: 8; pointer-events: none; }
+.core { position: absolute; left: 0; right: 0; top: 330px; text-align: center; z-index: 5; }
+.core small { display: inline-block; padding: 8px 18px; border: 1px solid rgba(56,189,248,.5); border-radius: 999px; font-size: 19px; font-weight: 700; letter-spacing: .12em; color: var(--acc); background: rgba(2,4,10,.6); }
+.core .num { margin-top: 26px; font-family: 'Wanted Sans'; font-weight: 900; font-size: 210px; line-height: 1; letter-spacing: -0.04em; font-variant-numeric: tabular-nums;
+  text-shadow: 0 0 40px rgba(56,189,248,.55), 0 0 2px #fff; }
+.core .num i { font-style: normal; font-size: 90px; color: var(--acc); margin-left: 10px; }
+.core p { margin-top: 18px; font-size: 27px; color: var(--mute); }
+.core p b { color: #fff; }
+/* 해가 위로 굴러가는 연도 */
+.yr { display: inline-block; height: 1.2em; overflow: hidden; vertical-align: bottom; }
+.yr span { display: block; transition: transform 1s cubic-bezier(.7,0,.2,1); }
+.yr span i { display: block; font-style: normal; height: 1.2em; }
+.page { position: absolute; inset: 0; z-index: 5; opacity: 0; pointer-events: none; }
+.page h2 { position: absolute; left: 0; right: 0; top: 330px; text-align: center; font-family: 'Wanted Sans'; font-weight: 900; font-size: 120px; line-height: 1.12; letter-spacing: -0.05em; }
+.page h2 em { font-style: normal; color: var(--acc); text-shadow: 0 0 30px rgba(56,189,248,.6); }
+.page p { position: absolute; left: 0; right: 0; top: 640px; text-align: center; font-size: 28px; color: var(--mute); }
+body.p2 .page { opacity: 1; } body.p2 .core { opacity: 0; }
+.hint { position: absolute; left: 0; right: 0; bottom: 60px; text-align: center; z-index: 5; }
+</style>
+</head>
+<body>
+<div class="stage">
+  <canvas id="fx"></canvas>
+  <canvas id="tun" width="1920" height="1080"></canvas>
+  <nav class="site-nav" data-step="0"><span class="logo">영업전략그룹</span><a>홈</a><a>믿는 것</a><a class="on">숫자</a><a>체험</a><a>전략</a><a>맺음</a><span class="right"><span>● LIVE</span></span></nav>
+  <div class="core">
+    <small>LIVE · <span class="yr"><span id="yr"><i>2024</i><i>2025</i><i>2026</i></span></span> 누적 수주</small>
+    <div class="num"><span id="live">0</span><i>건</i></div>
+    <p>지금 이 순간에도 <b>파이프라인이 흐릅니다</b> · 평균 4분마다 1건</p>
+  </div>
+  <div class="page"><h2>속도가 쌓이면<br><em>방향</em>이 됩니다.</h2><p>2026년 목표 · 수주 4,800건 · 첫 답 30분 · 갱신율 90%</p></div>
+  <p class="hint">클릭하면 픽셀이 화면을 갈아 끼웁니다</p>
+  <canvas id="blk" width="1920" height="1080"></canvas>
+</div>
+<script>
+// LED 터널: 원근으로 늘어선 픽셀 점(위·아래·좌·우 벽)이 앞으로 다가오고, 색 물결이 흐른다
+(function () {
+  var cv = document.getElementById('tun'), g = cv.getContext('2d'), CX = 960, CY = 540, F = 420, Z = 0;
+  var COLS = 40, ROWS = 26, DEPTH = 34;
+  (function loop(now) {
+    var t = now / 1000; Z = (t * 1.6) % .5;
+    g.fillStyle = '#02040a'; g.fillRect(0, 0, 1920, 1080);
+    for (var d = DEPTH; d >= .5; d -= .5) {
+      var z = d - Z, s = F / z, fade = Math.min(1, (DEPTH - z) / 8) * Math.min(1, z / 1.5);
+      if (s < 2) continue;
+      for (var w = 0; w < 4; w++) {
+        var n = w < 2 ? COLS : ROWS;
+        for (var k = 0; k < n; k++) {
+          var u = k / (n - 1) * 2 - 1, x, y;
+          if (w === 0) { x = u * 2.4; y = -1.35; } else if (w === 1) { x = u * 2.4; y = 1.35; } else if (w === 2) { x = -2.4; y = u * 1.35; } else { x = 2.4; y = u * 1.35; }
+          var px = CX + x * s, py = CY + y * s;
+          if (px < -10 || px > 1930 || py < -10 || py > 1090) continue;
+          var wave = .5 + .5 * Math.sin(u * 3 + (d + Z) * .5 - t * 2.4 + w), hue = 195 + 70 * Math.sin(t * .4 + d * .08 + w);
+          var a = fade * (.3 + .7 * Math.pow(wave, 3)), sz = Math.max(1.2, s * .035);
+          g.fillStyle = 'hsla(' + hue + ',90%,' + (55 + wave * 20) + '%,' + a + ')';
+          g.fillRect(px - sz / 2, py - sz / 2, sz, sz);
+        }
+      }
+    }
+    requestAnimationFrame(loop);
+  })(0);
+})();
+// 실시간 카운터: 불규칙하게 한 건씩 올라간다
+(function () {
+  var el = document.getElementById('live'), v = 0, target = 3612, start = performance.now();
+  (function up(now) { var u = Math.min(1, (now - start) / 2200); v = Math.round(target * (1 - Math.pow(1 - u, 3))); el.textContent = v.toLocaleString(); if (u < 1) requestAnimationFrame(up); else tick(); })(start);
+  function tick() { setTimeout(function () { v += 1 + (Math.random() < .2 ? 1 : 0); el.textContent = v.toLocaleString(); tick(); }, 700 + Math.random() * 1400); }
+  var yr = document.getElementById('yr'), k = 0;
+  var iv = setInterval(function () { k = Math.min(2, k + 1); yr.style.transform = 'translateY(' + (-1.2 * k) + 'em)'; if (k === 2) clearInterval(iv); }, 900);
+})();
+// 픽셀 블록 전환: 사각 블록이 무작위로 화면을 덮었다가 걷히며 다음 화면이 나온다
+(function () {
+  var cv = document.getElementById('blk'), g = cv.getContext('2d'), S = 80, cells = [], c, r;
+  for (c = 0; c < 24; c++) for (r = 0; r < 14; r++) cells.push([c, r, Math.random()]);
+  var cur = false;
+  window.onStep = function (s) {
+    var on = s >= 1; if (on === cur) return; cur = on; var t0 = performance.now(), swapped = false;
+    (function f(now) {
+      var u = (now - t0) / 900; g.clearRect(0, 0, 1920, 1080);
+      cells.forEach(function (q) {
+        var a = u < .5 ? (u * 2 > q[2] ? 1 : 0) : ((u - .5) * 2 > q[2] ? 0 : 1);
+        if (a) { g.fillStyle = 'hsl(' + (195 + q[2] * 60) + ',90%,' + (45 + q[2] * 20) + '%)'; g.fillRect(q[0] * S, q[1] * S, S - 4, S - 4); }
+      });
+      if (u >= .5 && !swapped) { swapped = true; document.body.classList.toggle('p2', on); }
+      if (u < 1) requestAnimationFrame(f); else g.clearRect(0, 0, 1920, 1080);
+    })(t0);
+  };
+})();
+window.FX = { steps: 1 };
+</script>
+<script><!-- include:core.js --></script>
+</body>
+</html>

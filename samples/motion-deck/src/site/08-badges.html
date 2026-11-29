@@ -1,0 +1,100 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>웹사이트형 08 · 떨어져 쌓이는 스티커</title>
+<style>
+/* @font */
+<!-- include:templates/base.css -->
+<!-- include:site/site.css -->
+:root { --bg: #e9d9bf; --ink: #2a1d12; --acc: #e4572e; --mute: #6b5640; --nav-ink: #6b5640; --nav-on: #2a1d12; --logo: #2a1d12; --hint: #7d6a52; }
+/* 나무 판자 배경: 판자 이음새 + 결 */
+.stage { background:
+  repeating-linear-gradient(90deg, transparent 0 318px, rgba(60,35,15,.22) 318px 320px),
+  repeating-linear-gradient(90deg, rgba(120,80,40,.05) 0 7px, transparent 7px 23px),
+  repeating-linear-gradient(0deg, rgba(255,255,255,.05) 0 2px, transparent 2px 41px),
+  linear-gradient(#ecdcc2, #dcc4a0); }
+.site-nav { background: rgba(255,248,236,.7); backdrop-filter: blur(6px); border-bottom: 1px solid rgba(60,35,15,.1); }
+.site-nav a.on::after { background: var(--acc); }
+.head { position: absolute; left: 110px; top: 160px; z-index: 3; pointer-events: none; }
+.head small { display: inline-block; padding: 8px 16px; border-radius: 8px; background: var(--ink); color: #f7ead6; font-size: 19px; font-weight: 700; }
+.head h1 { margin-top: 18px; font-family: 'Wanted Sans'; font-weight: 900; font-size: 104px; line-height: 1.08; letter-spacing: -0.05em; }
+.head h1 em { font-style: normal; color: var(--acc); }
+.head p { margin-top: 20px; width: 640px; font-size: 26px; line-height: 1.5; color: var(--mute); }
+.tally { position: absolute; right: 110px; top: 160px; z-index: 3; text-align: right; pointer-events: none; }
+.tally b { display: block; font-family: 'Wanted Sans'; font-weight: 900; font-size: 92px; line-height: 1; letter-spacing: -0.04em; }
+.tally small { font-size: 21px; color: var(--mute); }
+#pile { position: absolute; inset: 0; z-index: 2; }
+/* 둥근 스티커: 흰 테두리 + 그림자, 글자는 가운데 */
+.st { position: absolute; left: 0; top: 0; border-radius: 50%; display: grid; place-items: center; text-align: center; color: #fff; cursor: grab; user-select: none;
+  box-shadow: 0 0 0 7px #fffaf2, 0 14px 22px rgba(60,35,15,.28); font-weight: 800; line-height: 1.15; will-change: transform; }
+.st b { display: block; font-family: 'Wanted Sans'; font-weight: 900; letter-spacing: -0.04em; }
+.st.big { box-shadow: 0 0 0 10px #fffaf2, 0 0 0 16px var(--acc), 0 24px 36px rgba(60,35,15,.35); }
+.hint { position: absolute; right: 110px; top: 300px; z-index: 3; }
+</style>
+</head>
+<body>
+<div class="stage">
+  <canvas id="fx"></canvas>
+  <nav class="site-nav" data-step="0"><span class="logo">영업전략그룹</span><a>홈</a><a>믿는 것</a><a class="on">숫자</a><a>체험</a><a>전략</a><a>맺음</a></nav>
+  <div class="head" data-step="0"><small>2026 상반기 · 영업 습관 스티커</small><h1>작은 약속이<br><em>쌓여서</em> 숫자가 됩니다.</h1><p>지킨 약속마다 스티커 한 장. 30분 첫 답, 72시간 재연락, 60일 점검이 판 위에 쌓입니다.</p></div>
+  <div class="tally" data-step="0"><b><span id="n">0</span>장</b><small>이번 분기 지킨 약속</small></div>
+  <p class="hint" data-step="0">스티커를 잡아 던져 보세요</p>
+  <div id="pile" class="touch"></div>
+</div>
+<script>
+// 스티커 물리: 원끼리 부딪치고, 바닥·벽에 쌓인다. 잡아서 던질 수 있다
+(function () {
+  var pile = document.getElementById('pile'), B = [], W = 1920, H = 1080, FLOOR = 1080, G = .55, grab = null, total = 0;
+  var KIND = [
+    ['30분', '첫 답', '#e4572e'], ['72h', '재연락', '#2f6fde'], ['60일', '사용 점검', '#16a34a'], ['90일', '갱신 시작', '#9333ea'],
+    ['✓', '견적 회신', '#f59e0b'], ['+1', '신규 고객', '#0ea5a4'], ['82%', '갱신율', '#db2777'], ['★', '추천 받음', '#475569']
+  ];
+  function add(k, x, r, big) {
+    var d = document.createElement('div'), K = KIND[k % KIND.length]; d.className = 'st' + (big ? ' big' : '');
+    d.style.width = d.style.height = r * 2 + 'px'; d.style.background = big ? 'var(--acc)' : K[2];
+    d.style.fontSize = (big ? 30 : r * .28) + 'px';
+    d.innerHTML = big ? '<span><b style="font-size:84px">1,000</b>번째 약속</span>' : '<span><b style="font-size:' + r * .5 + 'px">' + K[0] + '</b>' + K[1] + '</span>';
+    pile.appendChild(d);
+    B.push({ el: d, x: x, y: -r - Math.random() * 200, vx: (Math.random() - .5) * 6, vy: 0, r: r, a: (Math.random() - .5) * 24, va: (Math.random() - .5) * 2 });
+    total++; document.getElementById('n').textContent = (big ? 1000 : 940 + total);
+  }
+  function drop(n, gap) { for (var i = 0; i < n; i++) (function (i) { setTimeout(function () { add(i, 700 + Math.random() * 1100, 62 + Math.random() * 30); }, i * gap); })(i); }
+  setTimeout(function () { drop(22, 140); }, 400);
+  pile.addEventListener('pointerdown', function (e) {
+    var p = pt(e), hit = null; B.forEach(function (b) { if (Math.hypot(b.x - p[0], b.y - p[1]) < b.r) hit = b; });
+    if (!hit) return; e.stopPropagation(); grab = { b: hit, px: p[0], py: p[1] }; pile.setPointerCapture(e.pointerId); hit.el.style.cursor = 'grabbing';
+  });
+  pile.addEventListener('pointermove', function (e) { if (!grab) return; var p = pt(e), b = grab.b; b.vx = (p[0] - grab.px); b.vy = (p[1] - grab.py); b.x = p[0]; b.y = p[1]; grab.px = p[0]; grab.py = p[1]; });
+  pile.addEventListener('pointerup', function () { if (grab) grab.b.el.style.cursor = ''; grab = null; });
+  pile.addEventListener('click', function (e) { if (e.target !== pile) e.stopPropagation(); });
+  function pt(e) { var r = pile.getBoundingClientRect(), s = r.width / W; return [(e.clientX - r.left) / s, (e.clientY - r.top) / s]; }
+  (function loop() {
+    for (var it = 0; it < 2; it++) {
+      B.forEach(function (b) {
+        if (grab && grab.b === b) return;
+        b.vy += G / 2; b.x += b.vx / 2; b.y += b.vy / 2; b.a += b.va / 2; b.va *= .9; b.a *= .96; // 회전은 금방 멈추고 글자가 바로 서도록 되돌린다
+        if (b.y > FLOOR - b.r) { b.y = FLOOR - b.r; b.vy *= -.25; b.vx *= .9; b.va *= .8; }
+        if (b.x < b.r) { b.x = b.r; b.vx *= -.5; } if (b.x > W - b.r) { b.x = W - b.r; b.vx *= -.5; }
+      });
+      for (var i = 0; i < B.length; i++) for (var j = i + 1; j < B.length; j++) {
+        var a = B[i], c = B[j], dx = c.x - a.x, dy = c.y - a.y, d = Math.hypot(dx, dy), m = a.r + c.r;
+        if (d < m && d > 0) {
+          var nx = dx / d, ny = dy / d, o = (m - d) / 2;
+          a.x -= nx * o; a.y -= ny * o; c.x += nx * o; c.y += ny * o;
+          var rv = (c.vx - a.vx) * nx + (c.vy - a.vy) * ny;
+          if (rv < 0) { var imp = -rv * .6; a.vx -= nx * imp; a.vy -= ny * imp; c.vx += nx * imp; c.vy += ny * imp; a.va += imp * .05; c.va -= imp * .05; }
+        }
+      }
+    }
+    B.forEach(function (b) { b.el.style.transform = 'translate(' + (b.x - b.r) + 'px,' + (b.y - b.r) + 'px) rotate(' + b.a + 'deg)'; });
+    requestAnimationFrame(loop);
+  })();
+  // 1단계: 큰 기념 스티커가 위에서 쿵 떨어져 더미를 흩뜨린다
+  window.onStep = function (s) { if (s === 1 && !B.some(function (b) { return b.big; })) { add(0, 1250, 150, true); B[B.length - 1].big = true; B[B.length - 1].vy = 8; } };
+})();
+window.FX = { steps: 1 };
+</script>
+<script><!-- include:core.js --></script>
+</body>
+</html>

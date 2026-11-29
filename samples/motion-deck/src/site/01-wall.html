@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>웹사이트형 01 · 거래처 카드 벽</title>
+<style>
+/* @font */
+<!-- include:templates/base.css -->
+<!-- include:site/site.css -->
+:root { --bg: #070608; --ink: #f6f2f0; --acc: #ff3b30; --mute: rgba(246,242,240,.62); }
+/* 기울어진 거래처 카드 벽: 열마다 위아래로 천천히 흐른다 */
+.wall { position: absolute; left: 50%; top: 50%; width: 2600px; height: 2200px; margin: -1100px 0 0 -1300px; display: flex; gap: 26px; justify-content: center;
+  transform: perspective(2200px) rotateX(calc(24deg + var(--my, 0) * 6deg)) rotateZ(calc(-14deg + var(--mx, 0) * 5deg)) scale(1.08); transform-origin: 50% 50%; transition: transform 1.2s var(--ease); }
+.col { display: flex; flex-direction: column; gap: 26px; animation: up var(--t) linear infinite; }
+.col.dn { animation-name: dn; }
+@keyframes up { from { transform: translateY(0); } to { transform: translateY(-50%); } }
+@keyframes dn { from { transform: translateY(-50%); } to { transform: translateY(0); } }
+.card { position: relative; flex: none; width: 250px; height: 340px; border-radius: 14px; padding: 22px; overflow: hidden; color: #fff;
+  background: linear-gradient(160deg, var(--c1), var(--c2)); box-shadow: 0 18px 40px rgba(0,0,0,.5);
+  transition: opacity .8s, filter .8s, box-shadow .6s, transform .4s var(--pop); }
+.card .rk { position: absolute; right: 14px; bottom: -14px; font-family: 'Wanted Sans'; font-weight: 900; font-size: 150px; line-height: 1; opacity: .22; letter-spacing: -0.06em; }
+.card b { display: block; font-size: 27px; font-weight: 800; letter-spacing: -0.03em; }
+.card small { display: block; margin-top: 6px; font-size: 17px; opacity: .75; }
+.card i { position: absolute; left: 22px; bottom: 22px; font-style: normal; font-family: 'Wanted Sans'; font-weight: 900; font-size: 22px; padding: 4px 10px; border-radius: 6px; background: rgba(0,0,0,.35); }
+.card:hover { transform: translateY(-10px) scale(1.04); }
+/* 1단계: 상위 82곳만 빨갛게 빛나고 나머지는 어두워진다 */
+body[data-now="1"] .card:not(.top) { opacity: .16; filter: grayscale(1); }
+body[data-now="1"] .card.top { box-shadow: 0 0 0 3px var(--acc), 0 0 50px rgba(255,59,48,.55); }
+/* 장 넘김: 벽 전체가 세로 빛줄기로 늘어났다 돌아온다 */
+.wall.streak { animation: streak .9s cubic-bezier(.6,0,.3,1); }
+@keyframes streak { 40% { filter: blur(14px) brightness(1.8); transform: perspective(2200px) rotateX(24deg) rotateZ(-14deg) scale(1.08) scaleY(2.4); } }
+.shade { position: absolute; inset: 0; background: radial-gradient(ellipse 60% 55% at 50% 50%, rgba(7,6,8,.92), rgba(7,6,8,.5) 70%, rgba(7,6,8,.7)),
+  linear-gradient(180deg, rgba(7,6,8,.9), transparent 22%, transparent 70%, rgba(7,6,8,.95)); pointer-events: none; }
+.glow { position: absolute; left: -10%; right: -10%; bottom: -380px; height: 600px; border-radius: 50%; background: radial-gradient(ellipse at 50% 0, rgba(255,59,48,.55), transparent 65%); pointer-events: none; }
+.hero { position: absolute; left: 0; right: 0; top: 230px; text-align: center; }
+.tags { display: flex; justify-content: center; gap: 12px; }
+.tags span { padding: 6px 14px; border-radius: 6px; font-size: 18px; font-weight: 700; background: rgba(255,255,255,.1); }
+.tags span:first-child { background: var(--acc); }
+.hero h1 { margin-top: 30px; font-family: 'Wanted Sans'; font-weight: 900; font-size: 104px; line-height: 1.14; letter-spacing: -0.045em; }
+.hero .q { margin-top: 30px; font-size: 26px; font-style: italic; color: var(--mute); }
+.hero .s { margin-top: 12px; font-size: 26px; color: var(--mute); }
+.cta { margin-top: 40px; display: flex; justify-content: center; gap: 16px; }
+.cta .btn:first-child { background: #fff; color: #111; }
+.cta .btn:last-child { background: rgba(255,255,255,.16); color: #fff; }
+.chips { margin-top: 26px; display: flex; justify-content: center; gap: 10px; }
+.chips span { padding: 8px 22px; border-radius: 999px; border: 1.5px solid rgba(255,255,255,.35); font-size: 19px; font-weight: 700; color: var(--mute); }
+.chips span.on { background: #fff; color: #111; border-color: #fff; }
+.stats { position: absolute; left: 0; right: 0; bottom: 64px; display: flex; justify-content: center; gap: 120px; text-align: center; }
+.stats b { display: block; font-family: 'Wanted Sans'; font-weight: 900; font-size: 54px; color: var(--acc); letter-spacing: -0.03em; }
+.stats small { font-size: 19px; color: var(--mute); }
+.hint { position: absolute; right: 84px; bottom: 74px; }
+</style>
+</head>
+<body>
+<div class="stage">
+  <canvas id="fx"></canvas>
+  <div class="wall" id="wall"></div>
+  <div class="shade"></div><div class="glow"></div>
+  <nav class="site-nav" data-step="0"><span class="logo">영업전략그룹</span><a class="on">홈</a><a>믿는 것</a><a>숫자</a><a>체험</a><a>전략</a><a>맺음</a>
+    <span class="right">2026 상반기 · 전사 킥오프</span></nav>
+  <div class="hero">
+    <div class="tags" data-step="0" style="--d:.2s"><span>2026 상반기 전략</span><span>고객 · 신호 · 플레이북 · 확산</span></div>
+    <h1 class="split" data-step="0" style="--d:.35s">한 번에 한 고객을 위해,<br>전사가 함께 움직입니다.</h1>
+    <p class="q" data-step="0" style="--d:1s">"이길 곳에 먼저 간다."</p>
+    <p class="s" data-step="0" style="--d:1.1s">거래처 412곳의 신호를 모아, 상위 20% 고객에게 먼저 갑니다.</p>
+    <div class="cta" data-step="0" style="--d:1.3s"><span class="btn wt">▶ 전략 보기</span><span class="btn wt">ⓘ 상세 정보</span></div>
+    <div class="chips" data-step="0" style="--d:1.45s"><span class="on">고객</span><span>신호</span><span>플레이북</span><span>확산</span></div>
+  </div>
+  <div class="stats" data-step="0" style="--d:1.6s">
+    <div><b data-count="412">0</b><small>관리 거래처</small></div>
+    <div><b data-count="82">0</b><small>상위 20% 고객</small></div>
+    <div><b><span data-count="64">0</span>%</b><small>상위 고객 매출 비중</small></div>
+  </div>
+  <p class="hint">마우스를 움직이면 벽이 기울어요 · 클릭하면 상위 82곳</p>
+</div>
+<script>
+// 거래처 카드 벽: 가상의 거래처 이름·업종·점수. 열을 두 번 이어 붙여 끝없이 흐르게 한다
+(function () {
+  var names = ['한빛정밀', '새솔물류', '대오테크', '미래식품', '동아정밀', '세원기공', '태광산업', '대성제약', '그린텍', '오션로지스', '해담식품', '한결제지', '누리전자', '서진화학', '가온모빌리티', '청림건설', '바른소재', '도담에너지', '하늘항공부품', '우진기계'];
+  var inds = ['정밀 가공', '물류', '반도체 장비', '식품', '화학', '제지', '전자 부품', '건설 자재', '에너지', '제약'];
+  var pal = [['#e50914', '#5a0a10'], ['#2a2a3a', '#0f0f18'], ['#7a1f2b', '#2a0a10'], ['#3b3b4f', '#16161f'], ['#b81d24', '#3d0a0d'], ['#1e3a5f', '#0b1626'], ['#4a2a5e', '#170c20']];
+  var wall = document.getElementById('wall'), k = 0;
+  var seed = 7; function rnd() { seed = (seed * 16807) % 2147483647; return seed / 2147483647; }
+  for (var c = 0; c < 9; c++) {
+    var col = document.createElement('div'); col.className = 'col' + (c % 2 ? ' dn' : ''); col.style.setProperty('--t', (70 + c * 9) + 's');
+    var html = '';
+    for (var i = 0; i < 6; i++) {
+      var rank = 1 + Math.floor(rnd() * 412), top = rank <= 82, p = pal[top ? (rnd() < .6 ? 0 : 4) : 1 + Math.floor(rnd() * 6)];
+      html += '<div class="card' + (top ? ' top' : '') + '" style="--c1:' + p[0] + ';--c2:' + p[1] + '"><b>' + names[(k++) % names.length] + '</b><small>' + inds[Math.floor(rnd() * inds.length)] + '</small><span class="rk">' + rank + '</span><i>' + Math.round(99 - rank / 412 * 70) + '점</i></div>';
+    }
+    col.innerHTML = html + html; wall.appendChild(col);
+  }
+})();
+// 마우스를 움직이면 벽이 그쪽으로 살짝 기운다
+addEventListener('mousemove', function (e) { var w = document.getElementById('wall'); w.style.setProperty('--mx', (e.clientX / innerWidth - .5).toFixed(3)); w.style.setProperty('--my', (e.clientY / innerHeight - .5).toFixed(3)); });
+window.FX = { steps: 1 };
+var last = 0;
+window.onStep = function (s) {
+  var w = document.getElementById('wall');
+  if (s !== last) { w.classList.remove('streak'); void w.offsetWidth; w.classList.add('streak'); }
+  last = s;
+  [].forEach.call(document.querySelectorAll('.chips span'), function (c, i) { c.classList.toggle('on', i === s); });
+};
+</script>
+<script><!-- include:core.js --></script>
+</body>
+</html>

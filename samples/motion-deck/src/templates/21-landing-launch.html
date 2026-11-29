@@ -1,0 +1,67 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>21 · 랜딩 페이지 출시 소개</title>
+<style>
+/* @font */
+<!-- include:templates/base.css -->
+:root { --bg: #ffffff; --ink: #0d0f14; --mute: #6b7180; --acc: #3d5afe; --line: #e8eaf0; }
+.stage { background: radial-gradient(ellipse 70% 60% at 50% -10%, #dfe5ff, #fff 70%); }
+.nav { position: absolute; left: 120px; right: 120px; top: 44px; display: flex; align-items: center; gap: 40px; font-size: 20px; font-weight: 600; color: var(--mute); }
+.nav b { font-family: 'A2Z'; font-size: 28px; color: var(--ink); margin-right: 30px; }
+.nav .cta { margin-left: auto; padding: 12px 22px; border-radius: 12px; background: var(--ink); color: #fff; }
+.hero { position: absolute; left: 0; right: 0; top: 160px; text-align: center; }
+.badge { display: inline-flex; gap: 10px; align-items: center; padding: 8px 8px 8px 18px; border-radius: 40px; border: 1px solid var(--line); background: #fff; font-size: 19px; font-weight: 600; }
+.badge i { font-style: normal; padding: 6px 12px; border-radius: 30px; background: var(--acc); color: #fff; }
+.hero h1 { margin-top: 30px; font-size: 104px; }
+.hero h1 em { font-style: normal; background: linear-gradient(90deg, var(--acc), #a24bff); -webkit-background-clip: text; background-clip: text; color: transparent; }
+.hero p { margin-top: 26px; font-size: 28px; color: var(--mute); }
+.btns { margin-top: 36px; display: flex; justify-content: center; gap: 14px; }
+.btns span { padding: 20px 32px; border-radius: 14px; font-size: 24px; font-weight: 700; border: 1px solid var(--line); background: #fff; }
+.btns span:first-child { background: var(--acc); color: #fff; border-color: var(--acc); box-shadow: 0 12px 30px rgba(61,90,254,.35); }
+.shot { position: absolute; left: 260px; right: 260px; top: 700px; height: 560px; border-radius: 22px 22px 0 0; background: #fff; border: 1px solid var(--line);
+  box-shadow: 0 -10px 60px rgba(40,50,120,.12); overflow: hidden; transform-origin: 50% 0; }
+.shot[data-step] { transform: perspective(1400px) rotateX(28deg) translateY(120px); filter: none; transition: transform 1.6s var(--ease), opacity 1s; }
+.shot[data-step].in { transform: none; }
+body[data-now="1"] .hero { transform: translateY(-30px); }
+.hero { transition: transform 1.4s var(--ease); }
+.chrome { height: 46px; display: flex; align-items: center; gap: 8px; padding: 0 18px; border-bottom: 1px solid var(--line); background: #f7f8fb; }
+.chrome i { width: 12px; height: 12px; border-radius: 50%; background: #e1e3ea; }
+.app { display: grid; grid-template-columns: 220px 1fr; height: 100%; }
+.side { border-right: 1px solid var(--line); padding: 20px; display: grid; gap: 10px; align-content: start; font-size: 17px; color: var(--mute); }
+.side span { padding: 10px 12px; border-radius: 8px; } .side span.on { background: #eef1ff; color: var(--acc); font-weight: 700; }
+.main { padding: 24px 30px; }
+.row { display: grid; grid-template-columns: 2fr 1fr 1fr 1fr; gap: 20px; align-items: center; padding: 16px 0; border-bottom: 1px solid var(--line); font-size: 18px; }
+.row.h { color: var(--mute); font-size: 15px; }
+.sc { height: 10px; border-radius: 6px; background: linear-gradient(90deg, var(--acc) var(--s), #eceef4 0); }
+.pill { justify-self: start; padding: 5px 10px; border-radius: 20px; font-size: 14px; font-weight: 700; background: #e7f8ef; color: #12a46b; }
+</style>
+</head>
+<body>
+<div class="stage">
+  <canvas id="fx"></canvas>
+  <div class="nav" data-step="0"><b>Salesboard</b><span>기능</span><span>도입 사례</span><span>요금</span><span class="cta">사내 시범 신청</span></div>
+  <div class="hero">
+    <span class="badge" data-step="0" style="--d:.1s">사내 영업 플랫폼 <i>2.0 출시</i></span>
+    <h1 class="split" data-step="0" style="--d:.25s">오늘 만날 고객을<br><em>아침에 알려 드려요</em></h1>
+    <p data-step="0" style="--d:1s">CRM 기록과 견적·미팅 신호를 모아 구매 가능성 순서대로 줄 세웁니다</p>
+    <div class="btns" data-step="0" style="--d:1.2s"><span>2월부터 전사 사용</span><span>시범팀 결과 보기</span></div>
+  </div>
+  <div class="shot" data-step="1">
+    <div class="chrome"><i></i><i></i><i></i></div>
+    <div class="app">
+      <div class="side"><span class="on">오늘의 고객</span><span>파이프라인</span><span>견적</span><span>리포트</span></div>
+      <div class="main">
+        <div class="row h"><span>고객사</span><span>구매 가능성</span><span>마지막 연락</span><span>상태</span></div>
+        <div class="row"><span>한빛정밀</span><div class="sc" style="--s:92%"></div><span>2일 전</span><span class="pill">견적 검토</span></div>
+        <div class="row"><span>새솔물류</span><div class="sc" style="--s:84%"></div><span>오늘</span><span class="pill">미팅 확정</span></div>
+        <div class="row"><span>대오테크</span><div class="sc" style="--s:77%"></div><span>5일 전</span><span class="pill">갱신 D-21</span></div>
+        <div class="row"><span>미래식품</span><div class="sc" style="--s:69%"></div><span>1주 전</span><span class="pill">재제안</span></div>
+      </div>
+    </div>
+  </div>
+</div>
+<script><!-- include:core.js --></script>
+</body>
+</html>

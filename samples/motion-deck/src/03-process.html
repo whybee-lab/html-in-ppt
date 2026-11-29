@@ -1,0 +1,112 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>03 · 영업 전략 실행</title>
+<style>
+/* @font */
+<!-- include:common.css -->
+<!-- include:@theme -->
+#bg { opacity: .75; }
+.tabs { position: absolute; left: 150px; right: 150px; top: 330px; display: grid; grid-template-columns: repeat(4, 1fr); gap: 40px;
+  border-bottom: 1px solid var(--line); }
+.tab { display: flex; align-items: center; gap: 14px; padding-bottom: 22px; font-size: 24px; font-weight: 700; color: var(--dim);
+  position: relative; transition: color .6s; }
+.tab b { width: 32px; height: 32px; border-radius: 50%; display: grid; place-items: center; font-size: 17px; color: var(--on-accent); background: var(--dim-bg); transition: background .6s, box-shadow .6s; }
+.tab::after { content: ''; position: absolute; left: 0; bottom: -1px; height: 3px; width: 0; background: var(--c); transition: width .9s var(--ease); }
+.tab.on { color: var(--text); }
+.tab.on b { background: var(--c); box-shadow: 0 0 18px var(--c); }
+.tab.on::after { width: 100%; }
+.col { position: absolute; top: 410px; width: 375px; }
+.c1 { left: 150px; } .c2 { left: 565px; } .c3 { left: 980px; } .c4 { left: 1395px; }
+/* 1. 흩어진 파일 */
+.c1 .chip { position: absolute; }
+/* 2. 연결 그래프 */
+.graph { width: 375px; height: 330px; }
+.graph line { stroke: var(--cyan); stroke-opacity: .7; stroke-width: 2; stroke-dasharray: 200; stroke-dashoffset: 200; transition: stroke-dashoffset 1.2s var(--ease) .3s; }
+.graph path { fill: none; stroke: var(--cyan); stroke-opacity: .5; stroke-width: 2; stroke-dasharray: 400; stroke-dashoffset: 400; transition: stroke-dashoffset 1.6s var(--ease) .6s; }
+.c2.in .graph line, .c2.in .graph path { stroke-dashoffset: 0; }
+.graph circle { fill: var(--node-bg); stroke: var(--cyan); stroke-width: 2; }
+.graph circle.hub { fill: var(--hub-bg); stroke: var(--lime); stroke-width: 3; filter: drop-shadow(0 0 14px color-mix(in srgb, var(--lime) 60%, transparent)); }
+.graph text { fill: var(--text); font-size: 17px; font-weight: 700; text-anchor: middle; dominant-baseline: middle; font-family: inherit; }
+.graph text.big { font-family: var(--font-title), sans-serif; font-size: 34px; font-weight: 800; }
+.cap { margin: 16px 0 0; font-size: 22px; line-height: 1.5; color: var(--soft); }
+.cap b { color: var(--text); }
+/* 3. 기능 목록 */
+.list { margin: 0; padding: 0; list-style: none; }
+.list li { padding: 18px 0 18px 30px; border-bottom: 1px solid var(--line); position: relative; font-size: 28px; font-weight: 800; }
+.list li::before { content: ''; position: absolute; left: 4px; top: 30px; width: 10px; height: 10px; border-radius: 50%; background: var(--lime); box-shadow: 0 0 10px var(--lime); }
+.list small { display: block; margin-top: 4px; font-size: 20px; font-weight: 400; color: var(--muted); }
+/* 4. 결과 */
+.prod { font-family: var(--font-title), sans-serif; letter-spacing: -0.05em; font-size: 44px; font-weight: 800; color: var(--lime); }
+.c4 > p { margin: 6px 0 22px; font-size: 20px; color: var(--muted); }
+.c4 .bubble { font-size: 19px; padding: 12px 20px; }
+.answer { margin-top: 22px; padding: 20px 22px; border-radius: 12px; border: 1.5px solid var(--lime); background: var(--ok-bg);
+  box-shadow: 0 0 34px color-mix(in srgb, var(--lime) 25%, transparent); }
+.answer h4 { margin: 0 0 10px; font-size: 30px; color: var(--lime); }
+.answer p { margin: 0; font-size: 19px; line-height: 1.5; color: var(--ok-fg); }
+</style>
+</head>
+<body>
+<div class="stage">
+  <canvas id="fx"></canvas>
+  <div class="eyebrow" data-step="0">영업 전략 · 해결 <span style="margin:0 6px">→</span> 결과</div>
+  <h1 class="title split" data-step="0" style="--d:.15s">고객 신호를 이어, <span class="pink">이길 곳에 집중하는 영업</span>으로</h1>
+
+  <div class="tabs" data-step="0" style="--d:.3s">
+    <div class="tab" style="--c:var(--pink)"><b>1</b>흩어진 고객 신호</div>
+    <div class="tab" style="--c:var(--lime)"><b>2</b>신호 통합·점수화</div>
+    <div class="tab" style="--c:var(--yellow)"><b>3</b>공략 플레이북</div>
+    <div class="tab" style="--c:var(--cyan)"><b>4</b>결과</div>
+  </div>
+
+  <div class="col c1" data-step="0" style="--d:.5s; height:330px">
+    <span class="chip" style="left:0;top:10px;rotate:-4deg">CRM 리드</span><span class="chip" style="left:170px;top:20px;rotate:5deg">견적서</span>
+    <span class="chip" style="left:20px;top:70px;rotate:3deg">미팅 메모</span><span class="chip" style="left:180px;top:80px;rotate:-6deg">매출 엑셀</span>
+    <span class="chip" style="left:0;top:135px;rotate:-2deg">웹 문의</span><span class="chip" style="left:160px;top:140px;rotate:4deg">전시회 명함</span>
+    <span class="chip" style="left:30px;top:200px;rotate:6deg">계약 갱신일</span><span class="chip" style="left:200px;top:205px;rotate:-3deg">콜 기록</span>
+    <span class="chip" style="left:10px;top:265px;rotate:-5deg">사용량 리포트</span><span class="chip" style="left:190px;top:270px;rotate:2deg">입찰 공고</span>
+  </div>
+
+  <div class="col c2" data-step="1">
+    <svg class="graph" viewBox="0 0 375 330">
+      <path d="M70 70 Q 187 0 300 70"/>
+      <line x1="187" y1="170" x2="70" y2="70"/><line x1="187" y1="170" x2="300" y2="70"/><line x1="187" y1="170" x2="340" y2="190"/>
+      <line x1="187" y1="170" x2="210" y2="290"/><line x1="187" y1="170" x2="40" y2="210"/>
+      <circle cx="70" cy="70" r="34"/><text x="70" y="70">CRM</text>
+      <circle cx="300" cy="70" r="34"/><text x="300" y="70">견적</text>
+      <circle cx="340" cy="190" r="30"/><text x="340" y="190">미팅</text>
+      <circle cx="210" cy="290" r="34"/><text x="210" y="290">계약</text>
+      <circle cx="40" cy="210" r="34"/><text x="40" y="210">웹</text>
+      <circle class="hub" cx="187" cy="170" r="58"/><text x="187" y="150" style="font-size:15px; fill:var(--lime)">고객사</text><text class="big" x="187" y="183" data-count="1240">0</text>
+    </svg>
+    <p class="cap">고객별로 <b>견적·미팅·계약·방문 기록</b>을<br>하나로 모아 구매 가능성 점수를 매겼습니다</p>
+  </div>
+
+  <ul class="col c3 list" data-step="2">
+    <li>우선순위 점수<small>구매 가능성 상위 20%부터</small></li>
+    <li>맞춤 제안 자동화<small>업종별 제안서 템플릿</small></li>
+    <li>갱신 선제 접촉<small>만료 60일 전 알림</small></li>
+    <li>주간 파이프라인 리뷰<small>단계별 전환율 추적</small></li>
+  </ul>
+
+  <div class="col c4" data-step="3">
+    <div class="prod">수주율 +<span data-count="38">0</span>%</div>
+    <p>점수 상위 고객에 영업 시간의 70% 집중</p>
+    <span class="bubble">“이번 주, 누구부터 만날까요?”</span>
+    <div class="answer"><h4>✔ A사 · C사 먼저 방문</h4><p>갱신 D-21 · 견적서 3회 열람<br>수주 가능성 82% → 담당자 미팅 제안</p></div>
+  </div>
+
+  <div class="progress" style="--p:.3"></div>
+  <div class="pager">03 <span>/ 10</span></div>
+</div>
+<script><!-- include:morph.js --></script>
+<script>
+window.FX = {};
+window.onStep = function (s) {
+  [].forEach.call(document.querySelectorAll('.tab'), function (el, i) { el.classList.toggle('on', i <= s); });
+};
+</script>
+<script><!-- include:core.js --></script>
+</body>
+</html>

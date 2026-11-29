@@ -1,0 +1,50 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>14 · 유리 파동 결정 요청</title>
+<style>
+/* @font */
+<!-- include:templates/base.css -->
+:root { --bg: #0a0b14; --ink: #f3f4ff; --mute: #9aa0c3; }
+.blob { position: absolute; border-radius: 50%; filter: blur(60px); animation: fl var(--t) ease-in-out infinite alternate; }
+@keyframes fl { to { transform: translate(var(--x), var(--y)) scale(1.1); } }
+.b1 { left: 560px; top: 300px; width: 420px; height: 420px; background: #ff4fa0; --t: 7s; --x: 220px; --y: 40px; }
+.b2 { left: 980px; top: 360px; width: 380px; height: 380px; background: #4f7bff; --t: 8s; --x: -200px; --y: -30px; }
+.b3 { left: 800px; top: 520px; width: 300px; height: 300px; background: #3df0c0; --t: 6s; --x: 120px; --y: -90px; }
+.eyebrow { position: absolute; left: 0; right: 0; top: 120px; text-align: center; font-size: 22px; font-weight: 600; color: var(--mute); }
+h2 { position: absolute; left: 0; right: 0; top: 170px; text-align: center; font-size: 84px; }
+.cap { position: absolute; left: 50%; top: 470px; translate: -50% 0; padding: 50px 90px; border-radius: 120px; font-family: 'A2Z'; font-size: 64px; font-weight: 800; white-space: nowrap;
+  background: linear-gradient(135deg, rgba(255,255,255,.22), rgba(255,255,255,.06)); backdrop-filter: blur(18px) saturate(1.8) contrast(1.1); -webkit-backdrop-filter: blur(18px) saturate(1.8);
+  border: 1.5px solid rgba(255,255,255,.5); box-shadow: inset 0 2px 0 rgba(255,255,255,.7), inset 0 -10px 30px rgba(255,255,255,.08), 0 40px 80px rgba(0,0,0,.45); overflow: hidden; }
+.cap::after { content: ''; position: absolute; top: 0; bottom: 0; width: 200px; left: -260px; background: linear-gradient(100deg, transparent, rgba(255,255,255,.45), transparent); animation: sweep 4s ease-in-out 1.5s infinite; }
+@keyframes sweep { 60%, 100% { left: 110%; } }
+.cap[data-step] { transform: scale(.7); }
+.cap[data-step].in { transform: none; transition-timing-function: var(--pop); }
+body[data-now="1"] .cap { animation: press .5s var(--ease); }
+@keyframes press { 30% { scale: .94; } }
+.ring { position: absolute; left: 960px; top: 560px; width: 10px; height: 10px; margin: -5px; border-radius: 50%; border: 2px solid rgba(255,255,255,.6); opacity: 0; }
+body[data-now="1"] .ring { animation: rip 2.4s var(--ease) var(--w) infinite; }
+@keyframes rip { 0% { opacity: .9; transform: scale(1); } 100% { opacity: 0; transform: scale(140) ; border-width: .1px; } }
+.opts { position: absolute; left: 0; right: 0; top: 790px; display: flex; justify-content: center; gap: 24px; }
+.opts div { width: 400px; padding: 30px 32px; border-radius: 28px; background: rgba(255,255,255,.06); border: 1px solid rgba(255,255,255,.14); backdrop-filter: blur(14px); font-size: 28px; font-weight: 700; }
+.opts small { display: block; margin-bottom: 14px; font-size: 18px; font-weight: 600; color: var(--mute); }
+</style>
+</head>
+<body>
+<div class="stage">
+  <canvas id="fx"></canvas>
+  <div class="blob b1"></div><div class="blob b2"></div><div class="blob b3"></div>
+  <p class="eyebrow" data-step="0">결정 요청 · 1월 경영회의</p>
+  <h2 class="split" data-step="0" style="--d:.15s">이번 분기, 정할 것은 하나</h2>
+  <span class="ring" style="--w:0s"></span><span class="ring" style="--w:.8s"></span><span class="ring" style="--w:1.6s"></span>
+  <div class="cap" data-step="0" style="--d:.7s">상위 20% 고객 전담제</div>
+  <div class="opts">
+    <div data-step="1" style="--d:.3s"><small>바뀌는 것</small>영업 1인당 전담 고객 40곳</div>
+    <div data-step="1" style="--d:.42s"><small>필요한 것</small>CRM 점수 기준 확정</div>
+    <div data-step="1" style="--d:.54s"><small>시작</small>2월 첫째 주부터</div>
+  </div>
+</div>
+<script><!-- include:core.js --></script>
+</body>
+</html>
