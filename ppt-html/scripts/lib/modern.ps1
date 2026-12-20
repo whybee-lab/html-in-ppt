@@ -7,9 +7,10 @@
 # Adds to each page: docM (document), pngM (picture, Scale x the canvas), bgM (#RRGGBB), titleM, modernLines, modernProblem, scrolls.
 # Returns: Ok ($false when Edge cannot be used as the build tool: Why says why), Problem, Report, Fatal, FatalCode, Sheet.
 function Invoke-ModernPrep {
-  param([Parameter(Mandatory)]$Pages, [Parameter(Mandatory)][string]$WorkDir, [int]$SettleMs = 1500, [int]$Scale = 2, [string]$Fonts = 'auto', [string]$Images = 'auto', [string]$Probe = '')
+  param([Parameter(Mandatory)]$Pages, [Parameter(Mandatory)][string]$WorkDir, [int]$SettleMs = 1500, [int]$Scale = 2, [string]$Fonts = 'auto', [string]$Images = 'auto', [string]$Probe = '', [switch]$Portable)
   $ret = [pscustomobject]@{ Ok = $false; Why = ''; Problem = $false; Report = ''; Fatal = $null; FatalCode = 0; Sheet = ''; ReportFile = '' }
   Initialize-HtmlPrep
+  [PptHtml.HtmlPrep]::PerfReset()    # perf findings in files that pages share are reported with the first page of this pass only
   $headH = Read-Asset 'harness-head-wv.txt'; $tailH = Read-Asset 'harness-tail-wv.txt'
   $pagesDir = Join-Path $WorkDir 'pages'
   if (-not (Test-Path -LiteralPath $pagesDir)) { New-Item -ItemType Directory -Force $pagesDir | Out-Null }
@@ -25,7 +26,7 @@ function Invoke-ModernPrep {
       $src = $null; $st = $null
       try { $src = [PptHtml.HtmlPrep]::ReadPage($p.html) } catch { $ret.Fatal = ($denied -f $p.html); $ret.FatalCode = 3; return $ret }
       [PptHtml.HtmlPrep]::ImageMaxSide = $(if (@('keep', 'off', 'never', 'false') -contains $Images.ToLowerInvariant()) { 0 } else { [Math]::Max(1920, 3 * [Math]::Max([int]$p.canvasW, [int]$p.canvasH)) })
-      try { $st = [PptHtml.HtmlPrep]::Begin($src, (Split-Path -Parent $p.html)) }
+      try { $st = [PptHtml.HtmlPrep]::Begin($src, (Split-Path -Parent $p.html), $true) }
       catch {
         $e = $_.Exception; while ($e.InnerException) { $e = $e.InnerException }
         if ($e -is [UnauthorizedAccessException]) { $ret.Fatal = ($denied -f "a file used by $($p.html): $($e.Message)"); $ret.FatalCode = 3 } else { $ret.Fatal = "Preparing $($p.html) failed: $($e.Message)"; $ret.FatalCode = 1 }
@@ -72,7 +73,10 @@ function Invoke-ModernPrep {
       foreach ($x in $st.R.Notes) { $out.Add("    note: $x") }
       foreach ($x in $lines) { $out.Add($x) }
       foreach ($x in $st.R.Missing) { $out.Add("    ERROR missing file: $x"); $problem = $true }
-      foreach ($x in $st.R.External) { $out.Add("    warn  needs internet during the show: $x") }
+      foreach ($x in $st.R.External) {
+        if ($Portable) { $out.Add("    ERROR native content blocks cannot load this network resource; bundle it locally: $x"); $problem = $true }
+        else { $out.Add("    warn  needs internet during the show: $x") }
+      }
       $errText = ''; if ($info) { $errText = [string]$info['errors'] }
       if ($errText) { $out.Add("    ERROR script error(s) while loading: $errText"); $problem = $true }
       elseif ($info -and -not [bool]$info['ready']) { $out.Add('    ERROR the page script did not run to the end'); $problem = $true }
@@ -107,6 +111,7 @@ function Invoke-ModernPrep {
       if ($ret.Sheet) { [void]$report.AppendLine("all pages on one sheet (look at this first): $($ret.Sheet)") }
     } catch { }
   }
+  $sweptNote = Get-EdgeSweptNote; if ($sweptNote) { [void]$report.AppendLine($sweptNote) }
   $ret.Report = $report.ToString().TrimEnd()
   $ret.ReportFile = Join-Path $WorkDir 'page-report.txt'
   [IO.File]::WriteAllText($ret.ReportFile, $ret.Report, $script:Utf8NoBom)
