@@ -3,8 +3,8 @@
 HTML로 만든 슬라이드를 PowerPoint 슬라이드 쇼 안에서 그대로 움직이게 합니다.
 
 [@autoxsea 님의 Threads 글](https://www.threads.com/@autoxsea/post/DgQ7gqqkUgG)에서 소개된 오픈소스 스킬
-[Krocean/PPHTML-BD](https://github.com/Krocean/PPHTML-BD)(MIT, v3.0.0)를 [`ppt-html/`](ppt-html/) 폴더에 그대로 담았습니다.
-가져온 원본 커밋: `553592d901c30531d93207b33480cfa5bc64b07f`. 저작권과 라이선스는 [`ppt-html/LICENSE`](ppt-html/LICENSE), [`ppt-html/THIRD-PARTY-NOTICES.md`](ppt-html/THIRD-PARTY-NOTICES.md)를 따릅니다.
+[Krocean/PPHTML-BD](https://github.com/Krocean/PPHTML-BD)(MIT, v3.7.0)를 [`ppt-html/`](ppt-html/) 폴더에 그대로 담았습니다.
+가져온 원본 커밋: `5e5df40106f5035fff89fea16d64ec23ae02597c`. 저작권과 라이선스는 [`ppt-html/LICENSE`](ppt-html/LICENSE), [`ppt-html/THIRD-PARTY-NOTICES.md`](ppt-html/THIRD-PARTY-NOTICES.md)를 따릅니다.
 
 ## 어떻게 동작하나
 
@@ -15,7 +15,7 @@ HTML로 만든 슬라이드를 PowerPoint 슬라이드 쇼 안에서 그대로 �
 
 ## 필요한 것
 
-- **Windows 10/11 + PowerPoint 데스크톱 앱.** Mac과 웹 PowerPoint에서는 `.pptm` 이 움직이지 않습니다(정지 그림만 보임).
+- **Windows 10/11 + PowerPoint 데스크톱 앱.** 원작 3.2부터는 Mac용 `발표_Mac.pptm` 이 함께 만들어져 PowerPoint for Mac(Microsoft 365 대화형 콘텐츠)에서도 움직입니다. Windows용 `발표.pptm` 은 Mac에서 정지 그림입니다. 자세한 내용: [`ppt-html/references/mac-powerpoint.md`](ppt-html/references/mac-powerpoint.md)
 - Claude Code (또는 Codex, Gemini CLI). 웹 채팅창에서는 동작하지 않습니다.
 
 ## 설치 (Windows, Claude Code)
