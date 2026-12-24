@@ -1,0 +1,10 @@
+/* 은하: 먹빛 우주, 금빛 중심, 산호·하늘색 나선팔. 제목 페이퍼로지 */
+:root { --font-title: 'Paperlogy';
+  --bg: #05040b; --text: #f6f2ea; --soft: #d4cec2; --muted: #958e84; --dim: #5f5a54; --dim-bg: #3b3631;
+  --line: rgba(255,240,220,.13); --panel: rgba(14,11,10,.72); --panel-line: rgba(255,230,200,.2);
+  --pink: #ff7a5c; --lime: #ffc85a; --cyan: #7fb2ff; --yellow: #ffd98a; --on-accent: #120d08;
+  --bubble-bg: #fff6e8; --bubble-fg: #1a130c; --bubble-shadow: rgba(255,200,120,.22);
+  --hit-bg: rgba(48,16,10,.72); --hit-fg: #ecc8bc; --ok-bg: rgba(46,34,8,.62); --ok-fg: #f2e4c4;
+  --node-bg: #120e0a; --hub-bg: #2a1f08; --glow-cyan: rgba(127,178,255,.55); --card-shadow: rgba(0,0,0,.55);
+}
+.title, .display, h1, h2, h3, h4 { letter-spacing: -0.035em; }

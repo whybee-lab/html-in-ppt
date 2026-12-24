@@ -1,0 +1,65 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>12 · 클레이모피즘 목표 진행</title>
+<style>
+/* @font */
+<!-- include:templates/base.css -->
+:root { --bg: #ebe7ff; --ink: #2b2550; --mute: #7c76a8; --vio: #7a5cff; --mint: #6fe0b8; --peach: #ffb08f; --yel: #ffd45c; }
+.clay { border-radius: 40px; background: #f6f4ff; box-shadow: 18px 18px 40px rgba(110,90,200,.22), -12px -12px 30px rgba(255,255,255,.9), inset -6px -6px 14px rgba(110,90,200,.10), inset 6px 6px 14px rgba(255,255,255,.9); }
+.top { position: absolute; left: 120px; top: 100px; }
+.top p { display: inline-block; padding: 12px 22px; border-radius: 30px; font-size: 22px; font-weight: 700; color: var(--vio); }
+.top h2 { margin-top: 34px; font-size: 92px; }
+.top h2 em { font-style: normal; color: var(--vio); }
+.panel { position: absolute; left: 120px; top: 470px; width: 1180px; height: 450px; padding: 56px 60px; }
+.nums { display: flex; justify-content: space-between; align-items: flex-end; }
+.nums div { font-size: 24px; font-weight: 600; color: var(--mute); }
+.nums b { display: block; margin-top: 12px; font-family: 'A2Z'; font-size: 100px; font-weight: 800; color: var(--ink); }
+.nums b i { font-style: normal; font-size: 40px; margin-left: 6px; }
+.nums .goal { text-align: right; }
+.nums .goal b { color: var(--mute); font-size: 64px; }
+.tube { position: relative; margin-top: 50px; height: 90px; border-radius: 50px; background: #e3dff8; box-shadow: inset 8px 8px 18px rgba(110,90,200,.25), inset -8px -8px 16px rgba(255,255,255,.9); }
+.fill { position: absolute; left: 10px; top: 10px; bottom: 10px; width: 0; border-radius: 40px; background: linear-gradient(180deg, #9d86ff, var(--vio));
+  box-shadow: inset 0 8px 10px rgba(255,255,255,.45), inset 0 -8px 12px rgba(60,30,180,.35); transition: width 2s var(--ease) .3s; }
+body[data-now="1"] .fill, body[data-now="2"] .fill { width: calc((100% - 20px) * .685); }
+.mark { position: absolute; top: -50px; left: calc(10px + (100% - 20px) * .685); translate: -50% 0; padding: 8px 14px; border-radius: 14px; background: var(--ink); color: #fff; font-size: 20px; font-weight: 700;
+  opacity: 0; transition: opacity .6s 2s; }
+body[data-now="1"] .mark, body[data-now="2"] .mark { opacity: 1; }
+.coin { position: absolute; left: 1420px; top: 160px; width: 300px; height: 300px; border-radius: 50%; display: grid; place-items: center;
+  background: radial-gradient(circle at 35% 30%, #fff2b8, var(--yel) 50%, #e0a510); box-shadow: 20px 30px 50px rgba(200,140,0,.3), inset -14px -18px 30px rgba(170,110,0,.35), inset 12px 12px 24px rgba(255,255,255,.7);
+  font-family: 'A2Z'; font-size: 150px; font-weight: 800; color: #c98a00; animation: bob 4s ease-in-out infinite alternate; }
+@keyframes bob { to { transform: translateY(-30px) rotate(8deg); } }
+.blob { position: absolute; border-radius: 40%; animation: bob var(--t) ease-in-out infinite alternate; }
+.b1 { left: 1700px; top: 520px; width: 120px; height: 120px; background: radial-gradient(circle at 35% 30%, #c9fff0, var(--mint) 55%, #2cb886); --t: 5s; }
+.b2 { left: 1380px; top: 560px; width: 90px; height: 90px; background: radial-gradient(circle at 35% 30%, #ffe1d4, var(--peach) 55%, #ef7a50); --t: 6s; border-radius: 50%; }
+.side { position: absolute; left: 1380px; top: 700px; width: 420px; padding: 38px 40px; }
+.side small { font-size: 22px; font-weight: 600; color: var(--mute); }
+.side b { display: block; margin-top: 16px; font-family: 'A2Z'; font-size: 72px; font-weight: 800; color: var(--vio); }
+.side b i { font-style: normal; font-size: 30px; }
+.side p { margin-top: 14px; font-size: 22px; color: var(--mute); }
+.side[data-step] { transform: translateY(40px) scale(.9); transition-timing-function: var(--pop); }
+.side[data-step].in { transform: none; }
+</style>
+</head>
+<body>
+<div class="stage">
+  <canvas id="fx"></canvas>
+  <div class="top">
+    <p class="clay" data-step="0">연간 목표 진행 · 9월 말 기준</p>
+    <h2 class="split" data-step="0" style="--d:.15s">목표 <em>890억</em>,<br>지금 610억까지 왔어요</h2>
+  </div>
+  <div class="coin" data-step="0" style="--d:.4s">₩</div>
+  <div class="blob b1"></div><div class="blob b2"></div>
+  <div class="panel clay" data-step="1">
+    <div class="nums">
+      <div>지금까지<b><span data-count="610">0</span><i>억</i></b></div>
+      <div class="goal">목표<b>890<i>억</i></b></div>
+    </div>
+    <div class="tube"><div class="fill"></div><span class="mark">68.5%</span></div>
+  </div>
+  <div class="side clay" data-step="2"><small>남은 석 달, 한 달에</small><b>93<i>억</i></b><p>지난 석 달 평균은 78억이었어요</p></div>
+</div>
+<script><!-- include:core.js --></script>
+</body>
+</html>

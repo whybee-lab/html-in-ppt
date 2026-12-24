@@ -1,0 +1,63 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>01 · 영업 성과 타임라인</title>
+<style>
+/* @font */
+<!-- include:common.css -->
+<!-- include:@theme -->
+.rail { position: absolute; left: 210px; top: 170px; bottom: 150px; width: 2px;
+  background: linear-gradient(transparent, var(--line) 15%, var(--line) 85%, transparent); }
+.view { position: absolute; inset: 0; -webkit-mask-image: linear-gradient(transparent 120px, #000 300px, #000 760px, transparent 960px); mask-image: linear-gradient(transparent 120px, #000 300px, #000 760px, transparent 960px); }
+.list { position: absolute; left: 0; top: 0; width: 1000px; transition: transform 1.1s var(--ease); }
+.item { position: absolute; left: 260px; width: 900px; transition: opacity 1.1s var(--ease), filter 1.1s var(--ease); opacity: .22; filter: blur(5px); }
+.item.on { opacity: 1; filter: none; }
+.item::before { content: ''; position: absolute; left: -58px; top: 58px; width: 14px; height: 14px; border-radius: 50%;
+  background: var(--dim-bg); transition: background .6s, box-shadow .6s; }
+.item.on::before { background: var(--lime); box-shadow: 0 0 0 6px color-mix(in srgb, var(--lime) 18%, transparent), 0 0 24px var(--lime); }
+.date { font-family: var(--font-title), sans-serif;  font-size: 104px; font-weight: 200; letter-spacing: -0.05em; }
+.item h2 { margin: 10px 0 8px; font-size: 38px; font-weight: 800; }
+.item p { margin: 0; font-size: 24px; color: var(--muted); }
+/* 지금 분기를 크게: 바뀔 때 아래에서 올라오며 바뀐다 */
+.qbig { position: absolute; left: 980px; top: 250px; font-family: var(--font-title), sans-serif; font-weight: 800; line-height: .9; letter-spacing: -0.06em; transition: opacity .5s, transform .7s var(--ease); }
+.qbig b { display: block; font-size: 430px; color: var(--c, var(--cyan)); }
+.qbig span { display: block; margin: 10px 0 0 20px; font-size: 120px; color: var(--soft); }
+.qbig.out { opacity: 0; transform: translateY(40px); }
+</style>
+</head>
+<body>
+<div class="stage">
+  <canvas id="fx"></canvas>
+  <div class="eyebrow" data-step="0">영업 전략 · 지난 1년</div>
+  <div class="rail" data-step="0" style="--d:.1s"></div>
+  <div class="view">
+  <div class="list" id="list" data-step="0" style="--d:.2s">
+    <div class="item" style="top:0px"><div class="date">2025. Q1</div><h2>신규 시장 진입 전략 수립</h2><p>제조·물류 업종 120곳을 1순위 공략 대상으로 선정</p></div>
+    <div class="item" style="top:280px"><div class="date">2025. Q2</div><h2>파이프라인 재정비</h2><p>방치된 견적 48건 정리 · 단계별 전환율 첫 측정</p></div>
+    <div class="item" style="top:560px"><div class="date">2025. Q4</div><h2>대형 고객 3곳 수주</h2><p>평균 계약 규모 <b class="lime">1.6배</b> · 경쟁 입찰 승률 41%</p></div>
+    <div class="item" style="top:840px"><div class="date">2026. Q1</div><h2>분기 매출 목표 <span class="lime">128%</span> 달성</h2><p>같은 방식을 파트너·고객성공 조직으로 확산</p></div>
+  </div>
+  </div>
+  <div class="qbig out" id="qbig"><b></b><span></span></div>
+  <div class="progress" style="--p:.2"></div>
+  <div class="pager">01 <span>/ 10</span></div>
+</div>
+<script><!-- include:morph.js --></script>
+<script>
+window.FX = {
+  steps: 3
+};
+// 클릭할 때마다 다음 시기로 넘어간다: 지금 시기는 또렷하게, 나머지는 흐리게
+window.onStep = function (s) {
+  document.getElementById('list').style.transform = 'translateY(' + (460 - s * 280) + 'px)';
+  [].forEach.call(document.querySelectorAll('.item'), function (el, i) { el.classList.toggle('on', i === s); });
+  document.querySelector('.progress').style.setProperty('--p', .04 + s * .02);
+  var q = document.getElementById('qbig'); q.classList.add('out');
+  setTimeout(function () { q.querySelector('b').textContent = ['Q1', 'Q2', 'Q4', 'Q1'][s]; q.querySelector('span').textContent = ['2025', '2025', '2025', '2026'][s];
+    q.style.setProperty('--c', 'var(--' + (s % 2 ? 'lime' : 'cyan') + ')'); q.classList.remove('out'); }, s === 0 ? 900 : 350);
+};
+</script>
+<script><!-- include:core.js --></script>
+</body>
+</html>

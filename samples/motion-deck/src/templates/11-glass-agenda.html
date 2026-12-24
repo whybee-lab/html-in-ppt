@@ -1,0 +1,58 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>11 · 리퀴드 글래스 목차</title>
+<style>
+/* @font */
+<!-- include:templates/base.css -->
+:root { --bg: #3a2bd6; --ink: #fff; --soft: rgba(255,255,255,.75); }
+.stage { background: linear-gradient(135deg, #5b3cf0, #2a1fa8 60%, #1a1570); }
+.orb { position: absolute; border-radius: 50%; animation: fl var(--t) ease-in-out infinite alternate; }
+@keyframes fl { to { transform: translate(var(--x), var(--y)); } }
+.o1 { left: 1420px; top: -260px; width: 620px; height: 620px; background: radial-gradient(circle at 35% 30%, #ffd1e8, #ff5fa8 45%, #c2207a); --t: 9s; --x: -60px; --y: 50px; }
+.o2 { left: 60px; top: 640px; width: 520px; height: 520px; background: radial-gradient(circle at 35% 30%, #fff1c4, #ff9a3d 45%, #d4500e); --t: 11s; --x: 80px; --y: -40px; }
+.o3 { left: 1640px; top: 800px; width: 380px; height: 380px; background: radial-gradient(circle at 35% 30%, #d8fff2, #3de0b0 45%, #0b8f6c); --t: 8s; --x: -50px; --y: -70px; }
+.o4 { left: 760px; top: 760px; width: 240px; height: 240px; background: radial-gradient(circle at 35% 30%, #d6e6ff, #5a9bff 45%, #1d4fd0); --t: 10s; --x: 60px; --y: 40px; }
+.glass { background: linear-gradient(135deg, rgba(255,255,255,.28), rgba(255,255,255,.08)); backdrop-filter: blur(26px) saturate(1.6); -webkit-backdrop-filter: blur(26px) saturate(1.6);
+  border: 1.5px solid rgba(255,255,255,.45); box-shadow: inset 0 1px 0 rgba(255,255,255,.6), 0 30px 60px rgba(20,10,80,.3); }
+.nav { position: absolute; left: 50%; top: 60px; translate: -50% 0; display: flex; gap: 8px; padding: 10px; border-radius: 40px; font-size: 20px; font-weight: 600; }
+.nav span { padding: 10px 22px; border-radius: 30px; color: var(--soft); }
+.nav span.on { background: #fff; color: #3a2bd6; }
+.main { position: absolute; left: 140px; top: 220px; width: 760px; height: 600px; border-radius: 44px; padding: 70px 64px; }
+.main p { font-size: 24px; font-weight: 600; color: var(--soft); }
+.main h1 { margin-top: 26px; font-size: 120px; }
+.main .s { margin-top: 40px; font-size: 28px; color: var(--soft); }
+.list { position: absolute; left: 980px; top: 220px; width: 800px; display: grid; gap: 20px; }
+.it { display: flex; align-items: center; gap: 28px; height: 132px; padding: 0 40px; border-radius: 34px; font-size: 38px; font-weight: 700;
+  transition: transform .8s var(--ease), background .6s; }
+.it b { font-family: 'A2Z'; font-size: 30px; width: 64px; height: 64px; display: grid; place-items: center; border-radius: 50%; background: rgba(255,255,255,.22); }
+.it small { margin-left: auto; font-size: 22px; font-weight: 500; color: var(--soft); }
+body[data-now="2"] .it.now { background: linear-gradient(135deg, rgba(255,255,255,.75), rgba(255,255,255,.45)); color: #2a1fa8; transform: scale(1.04) translateX(-20px); }
+body[data-now="2"] .it.now b { background: #3a2bd6; color: #fff; }
+body[data-now="2"] .it:not(.now) { opacity: .55; }
+.it[data-step] { transform: translateX(80px); }
+.it[data-step].in { transform: none; }
+</style>
+</head>
+<body>
+<div class="stage">
+  <canvas id="fx"></canvas>
+  <div class="orb o1"></div><div class="orb o2"></div><div class="orb o3"></div><div class="orb o4"></div>
+  <div class="nav glass" data-step="0"><span class="on">목차</span><span>현황</span><span>전략</span><span>실행</span><span>Q&amp;A</span></div>
+  <div class="main glass" data-step="0" style="--d:.15s">
+    <p>2026 영업전략 · 목차</p>
+    <h1 class="split" data-step="0" style="--d:.4s">오늘<br>나눌 이야기</h1>
+    <p class="s">40분 · 질문은 마지막에 받습니다</p>
+  </div>
+  <div class="list">
+    <div class="it glass" data-step="1"><b>1</b>지난 1년 돌아보기<small>5분</small></div>
+    <div class="it glass now" data-step="1" style="--d:.1s"><b>2</b>고객 고르는 법<small>10분</small></div>
+    <div class="it glass" data-step="1" style="--d:.2s"><b>3</b>공략 플레이북<small>15분</small></div>
+    <div class="it glass" data-step="1" style="--d:.3s"><b>4</b>전사 확산 계획<small>10분</small></div>
+  </div>
+</div>
+<script>window.FX = { steps: 2 };</script>
+<script><!-- include:core.js --></script>
+</body>
+</html>

@@ -1,0 +1,69 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>17 · 알약 탭 시나리오 비교</title>
+<style>
+/* @font */
+<!-- include:templates/base.css -->
+:root { --bg: #101114; --ink: #f4f4f2; --mute: #8d8f96; --c: #ff7a45; }
+.stage { transition: background .8s; }
+.halo { position: absolute; left: 50%; top: 520px; width: 1400px; height: 900px; translate: -50% 0; border-radius: 50%;
+  background: radial-gradient(closest-side, color-mix(in srgb, var(--c) 30%, transparent), transparent); transition: background .8s; }
+.eyebrow { position: absolute; left: 0; right: 0; top: 100px; text-align: center; font-size: 22px; font-weight: 600; color: var(--mute); }
+h2 { position: absolute; left: 0; right: 0; top: 150px; text-align: center; font-size: 80px; }
+.nav { position: absolute; left: 50%; top: 300px; translate: -50% 0; display: flex; padding: 10px; border-radius: 60px; background: #1d1e23; border: 1px solid #2c2d33; }
+.nav span { position: relative; z-index: 1; width: 230px; padding: 22px 0; text-align: center; font-size: 28px; font-weight: 700; color: var(--mute); transition: color .4s; }
+.nav span.on { color: #111; }
+.ind { position: absolute; z-index: 0; top: 10px; bottom: 10px; left: 10px; width: 230px; border-radius: 50px; background: var(--c);
+  transition: transform .7s cubic-bezier(.5,1.6,.4,.8), background .6s, width .3s; box-shadow: 0 10px 30px color-mix(in srgb, var(--c) 50%, transparent); }
+.body { position: absolute; left: 160px; right: 160px; top: 470px; height: 480px; }
+.sc { position: absolute; inset: 0; display: grid; grid-template-columns: 1.7fr 1fr .6fr .6fr; gap: 40px; align-items: end; opacity: 0; transform: translateY(30px); filter: blur(8px);
+  transition: opacity .6s var(--ease), transform .7s var(--ease), filter .6s; }
+.sc.on { opacity: 1; transform: none; filter: none; }
+.big { font-family: 'A2Z'; font-size: 180px; font-weight: 800; letter-spacing: -0.06em; color: var(--c); }
+.big i { font-style: normal; font-size: 70px; margin-left: 6px; }
+.lab { font-size: 26px; color: var(--mute); margin-top: 44px; }
+.m { border-top: 2px solid #2c2d33; padding-top: 24px; font-size: 22px; color: var(--mute); }
+.m b { display: block; margin-top: 14px; font-family: 'A2Z'; font-size: 56px; color: var(--ink); }
+.m a { display: inline-block; margin-top: 16px; color: var(--ink); font-weight: 600; text-decoration: none; background: linear-gradient(var(--c), var(--c)) 0 100% / 0 3px no-repeat;
+  transition: background-size .8s var(--ease) .6s; padding-bottom: 4px; }
+.sc.on .m a { background-size: 100% 3px; }
+</style>
+</head>
+<body>
+<div class="stage">
+  <canvas id="fx"></canvas>
+  <div class="halo"></div>
+  <p class="eyebrow" data-step="0">2026 매출 계획 · 세 가지 시나리오</p>
+  <h2 class="split" data-step="0" style="--d:.1s">어디까지 갈 수 있을까요?</h2>
+  <div class="nav" id="nav" data-step="0" style="--d:.5s"><i class="ind" id="ind"></i><span>보수적</span><span>기본</span><span>도전</span></div>
+  <div class="body" id="body"></div>
+</div>
+<script>
+var S = [
+  { c: '#7fb4ff', v: '1,020', g: '+6%', who: '기존 고객 유지 중심', p: '28%', hire: '0명', note: '갱신율 82% 유지' },
+  { c: '#ff7a45', v: '1,180', g: '+23%', who: '상위 20% 전담제', p: '34%', hire: '4명', note: '수주율 +6%p 가정' },
+  { c: '#c8ff3d', v: '1,420', g: '+48%', who: '파트너 채널 두 배', p: '41%', hire: '11명', note: '신규 파트너 80곳' }
+];
+var body = document.getElementById('body'), nav = document.getElementById('nav'), ind = document.getElementById('ind');
+S.forEach(function (s) {
+  var d = document.createElement('div'); d.className = 'sc';
+  d.innerHTML = '<div><div class="big">' + s.v + '<i>억</i></div><p class="lab">연 매출 · 지난해보다 ' + s.g + '</p></div>' +
+    '<div class="m">핵심 전략<b style="font-size:34px">' + s.who + '</b><a>' + s.note + '</a></div>' +
+    '<div class="m">수주율<b>' + s.p + '</b></div><div class="m">추가 인력<b>' + s.hire + '</b></div>';
+  body.appendChild(d);
+});
+// 클릭 1·2·3: 알약이 미끄러지며 시나리오 전환 (처음엔 기본)
+window.onStep = function (n) {
+  var k = [1, 0, 1, 2][Math.min(n, 3)];
+  ind.style.transform = 'translateX(' + k * 230 + 'px)';
+  document.documentElement.style.setProperty('--c', S[k].c);
+  [].forEach.call(nav.querySelectorAll('span'), function (s, i) { s.classList.toggle('on', i === k); });
+  [].forEach.call(body.children, function (s, i) { s.classList.toggle('on', i === k); });
+};
+window.FX = { steps: 3 };
+</script>
+<script><!-- include:core.js --></script>
+</body>
+</html>

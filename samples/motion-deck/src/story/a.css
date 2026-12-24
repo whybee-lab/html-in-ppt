@@ -1,0 +1,36 @@
+/* 스토리 덱 A · 장 구성형: 위쪽 알약 탭이 지금 어느 장인지 알려 주고, 장 표지마다 큰 외곽선 숫자가 깔린다 */
+:root { --bg: #07070f; --ink: #f3f2ff; --mute: #8f8ca8; --line: rgba(255,255,255,.1); --card: rgba(255,255,255,.04);
+  --vio: #7c6cff; --cyan: #5ee0ff; --pink: #ff6b9a; --lime: #c4f25a; }
+.stage { background: radial-gradient(ellipse 60% 50% at 50% 115%, rgba(124,108,255,.22), transparent 70%), var(--bg); }
+.tabs { position: absolute; left: 70px; right: 70px; top: 40px; height: 56px; display: flex; align-items: center; gap: 8px; z-index: 10; font-size: 19px; font-weight: 600; color: var(--mute); }
+.tabs .logo { display: flex; align-items: center; gap: 10px; margin-right: 26px; font-family: 'Wanted Sans'; font-weight: 900; font-size: 22px; letter-spacing: -0.02em; color: var(--ink); }
+.tabs .logo i { width: 22px; height: 22px; border-radius: 50%; border: 3px solid var(--vio); box-shadow: 0 0 12px var(--vio); }
+.tabs a { padding: 9px 18px; border-radius: 999px; border: 1px solid transparent; }
+.tabs a.on { color: var(--ink); background: rgba(124,108,255,.22); border-color: rgba(124,108,255,.6); }
+.tabs a.done { color: #c9c5e8; }
+.tabs .pg { margin-left: auto; font-family: 'Wanted Sans'; font-weight: 700; color: var(--mute); }
+.tabs .pg b { color: var(--ink); }
+/* 아래 진행 막대: 장 순서대로 차오른다 */
+.bar { position: absolute; left: 70px; right: 70px; bottom: 44px; height: 3px; border-radius: 2px; background: var(--line); z-index: 10; }
+.bar i { position: absolute; left: 0; top: 0; bottom: 0; width: var(--p); border-radius: 2px; background: linear-gradient(90deg, var(--vio), var(--cyan)); box-shadow: 0 0 12px var(--vio);
+  animation: barIn 1.2s var(--ease) both; }
+@keyframes barIn { from { width: var(--p0, 0); } }
+.eb { font-size: 22px; font-weight: 700; letter-spacing: .18em; color: var(--vio); }
+.num { font-family: 'Wanted Sans'; font-weight: 900; letter-spacing: -0.04em; font-variant-numeric: tabular-nums; }
+.card { border-radius: 24px; background: var(--card); border: 1px solid var(--line); }
+/* 장 표지: 가운데 제목, 뒤에 큰 외곽선 숫자 */
+.chap { position: absolute; inset: 0; display: grid; place-items: center; text-align: center; }
+.chap .big { position: absolute; left: 0; right: 0; top: 200px; font-family: 'Wanted Sans'; font-weight: 900; font-size: 560px; line-height: 1; letter-spacing: -0.06em;
+  color: transparent; -webkit-text-stroke: 3px rgba(124,108,255,.28); }
+.chap .big[data-step].in { animation: bigIn 1.6s var(--ease) both; }
+@keyframes bigIn { from { letter-spacing: .1em; opacity: 0; } }
+.chap .in-wrap { position: relative; margin-top: 40px; }
+.chap h1 { margin-top: 22px; font-size: 120px; }
+.chap h1 em { font-style: normal; color: var(--vio); text-shadow: 0 0 40px rgba(124,108,255,.6); }
+.chap p { margin-top: 26px; font-size: 30px; color: var(--mute); }
+/* 장 표지를 지나가는 빛줄기 */
+.sweep { position: absolute; left: -40%; top: 0; bottom: 0; width: 30%; background: linear-gradient(90deg, transparent, rgba(124,108,255,.18), transparent); transform: skewX(-18deg);
+  animation: sweep 2.2s var(--ease) .2s both; pointer-events: none; }
+@keyframes sweep { to { left: 120%; } }
+.title { position: absolute; left: 110px; top: 170px; font-size: 64px; }
+.title em { font-style: normal; color: var(--vio); }

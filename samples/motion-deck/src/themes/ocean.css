@@ -1,0 +1,10 @@
+/* 입자 바다: 깊은 청록 밤바다, 물마루는 민트, 파문은 산호색. 제목 원티드 산스 */
+:root { --font-title: 'Wanted Sans';
+  --bg: #020c12; --text: #effbfb; --soft: #c6dcdd; --muted: #85a0a3; --dim: #52696c; --dim-bg: #2c4246;
+  --line: rgba(200,255,250,.13); --panel: rgba(4,20,26,.72); --panel-line: rgba(180,255,245,.2);
+  --pink: #ff7d7d; --lime: #6ff5d2; --cyan: #3f9bff; --yellow: #ffe08a; --on-accent: #02131a;
+  --bubble-bg: #f2fffd; --bubble-fg: #04202a; --bubble-shadow: rgba(110,245,210,.22);
+  --hit-bg: rgba(50,12,16,.72); --hit-fg: #f0c8c8; --ok-bg: rgba(8,46,40,.6); --ok-fg: #d2f5ec;
+  --node-bg: #04161c; --hub-bg: #06302a; --glow-cyan: rgba(63,155,255,.6); --card-shadow: rgba(0,0,0,.55);
+}
+.title, .display, h1, h2, h3, h4 { letter-spacing: -0.04em; }

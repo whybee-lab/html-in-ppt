@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>스토리 B1 · 씨앗</title>
+<style>
+/* @font */
+<!-- include:templates/base.css -->
+<!-- include:story/b.css -->
+</style>
+</head>
+<body>
+<div class="stage">
+  <canvas id="fx"></canvas>
+  <canvas id="world" width="1920" height="1080"></canvas>
+  <div class="chap"><i class="on"></i><i class=""></i><i class=""></i><i class=""></i></div>
+  <div class="year"><span>씨앗에서 숲으로</span><i></i><span class="roll"><span>2024. 下</span></span></div>
+  <div class="txt"><div class="eb" data-step="0">01 · 씨앗</div><h1 class="split" data-step="0" style="--d:.15s">작은 팀 하나가<br><em>먼저</em> 바꿨습니다</h1><p data-step="0" style="--d:.6s">2024년 가을, 기업영업 1팀이 <b>새 리드에 30분 안에 답하기</b>를 혼자 시작했습니다.</p></div>
+  <div class="stats"><div data-step="0" style="--d:0.20s"><b><span data-count="1">0</span><small>팀</small></b><span>시작한 팀</span></div><div data-step="1" style="--d:0.35s"><b><span data-count="30">0</span><small>분</small></b><span>첫 응답 약속</span></div></div>
+</div>
+<script>
+window.SB = { grow: [0, .06], forest: [0, 0], steps: [null, { grow: .1 }] };
+window.FX = { steps: 1 };
+</script>
+<script><!-- include:story/b.js --></script>
+<script><!-- include:core.js --></script>
+</body>
+</html>

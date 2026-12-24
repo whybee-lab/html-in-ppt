@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>19 · 미니멀 질문 한 줄</title>
+<style>
+/* @font */
+<!-- include:templates/base.css -->
+:root { --bg: #fafaf8; --ink: #121212; --mute: #9b9b96; }
+.meta { position: absolute; left: 160px; right: 160px; top: 90px; display: flex; justify-content: space-between; font-size: 18px; color: var(--mute); }
+h1 { position: absolute; left: 156px; top: 380px; font-size: 104px; font-weight: 400; letter-spacing: -0.055em; }
+h1 b { font-weight: 800; }
+.ln { position: absolute; left: 160px; top: 660px; height: 1px; width: 0; background: var(--ink); transition: width 1.6s var(--ease); }
+.ln.in { width: 1600px; }
+.ans { position: absolute; left: 160px; top: 710px; display: flex; gap: 120px; font-size: 22px; color: var(--mute); }
+.ans b { display: block; margin-bottom: 14px; font-family: 'A2Z'; font-size: 44px; font-weight: 700; color: var(--ink); }
+.dot { position: absolute; left: 160px; top: 340px; width: 14px; height: 14px; border-radius: 50%; background: var(--ink); animation: pulse 2.4s ease-in-out infinite; }
+@keyframes pulse { 50% { transform: scale(.5); opacity: .4; } }
+.foot { position: absolute; left: 160px; bottom: 80px; font-size: 18px; color: var(--mute); }
+</style>
+</head>
+<body>
+<div class="stage">
+  <canvas id="fx"></canvas>
+  <div class="meta" data-step="0"><span>영업전략그룹</span><span>질문 3 / 5</span></div>
+  <span class="dot" data-step="0"></span>
+  <h1 class="split" data-step="0" style="--d:.3s">이번 주, <b>만나지 않아도 되는</b><br>고객은 누구인가요?</h1>
+  <div class="ln" data-step="1"></div>
+  <div class="ans">
+    <div data-step="1" style="--d:.5s"><b>212곳</b>점수 하위 50%</div>
+    <div data-step="1" style="--d:.65s"><b>이메일로</b>월 1회 소식만</div>
+    <div data-step="1" style="--d:.8s"><b>주 6시간</b>상위 고객에게 돌려쓰는 시간</div>
+  </div>
+  <p class="foot" data-step="0" style="--d:1.4s">답을 먼저 생각해 보고 넘겨 주세요</p>
+</div>
+<script><!-- include:core.js --></script>
+</body>
+</html>

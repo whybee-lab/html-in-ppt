@@ -1,0 +1,107 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>웹사이트형 07 · 점 지구본과 연결 호</title>
+<style>
+/* @font */
+<!-- include:templates/base.css -->
+<!-- include:site/site.css -->
+:root { --bg: #fbfbfe; --ink: #0a2540; --acc: #635bff; --mute: #5b6b82; --nav-ink: #5b6b82; --nav-on: #0a2540; --logo: #0a2540; --hint: #8a97ab; }
+.stage { background: radial-gradient(ellipse 50% 60% at 75% 50%, #eeeaff, transparent 70%), var(--bg); }
+.site-nav a.on { padding: 8px 18px; border-radius: 10px; background: #eceaff; color: var(--acc); }
+.site-nav a.on::after { display: none; }
+.site-nav .right span { padding: 10px 20px; border-radius: 999px; background: var(--acc); color: #fff; font-weight: 700; opacity: 1; }
+.eb { position: absolute; left: 120px; top: 200px; font-size: 20px; font-weight: 700; color: var(--acc); }
+h1 { position: absolute; left: 120px; top: 240px; font-family: 'Hahmlet', serif; font-weight: 600; font-size: 72px; line-height: 1.22; letter-spacing: -0.04em; }
+h1 em { font-style: normal; color: var(--acc); }
+.code { position: absolute; left: 120px; top: 545px; width: 660px; padding: 26px 30px; border-radius: 18px; background: #fff; box-shadow: 0 30px 60px rgba(10,37,64,.1), 0 1px 0 rgba(10,37,64,.06);
+  font-family: ui-monospace, Menlo, monospace; font-size: 20px; line-height: 1.7; color: #3c4b63; }
+.code .k { color: var(--acc); } .code .s { color: #0e9f6e; } .code .c { color: #a0aabb; }
+.feed { position: absolute; left: 120px; top: 815px; width: 660px; display: flex; flex-direction: column; gap: 10px; }
+.feed div { display: flex; align-items: center; gap: 14px; padding: 14px 20px; border-radius: 14px; background: #fff; box-shadow: 0 10px 24px rgba(10,37,64,.07); font-size: 21px; font-weight: 600;
+  animation: feed .6s var(--pop) both; }
+.feed div i { width: 12px; height: 12px; border-radius: 50%; background: var(--c); box-shadow: 0 0 0 5px color-mix(in srgb, var(--c) 20%, transparent); }
+.feed div b { margin-left: auto; font-family: 'Wanted Sans'; color: var(--ink); }
+@keyframes feed { from { opacity: 0; transform: translateY(-14px) scale(.96); } }
+#globe { position: absolute; left: 860px; top: 120px; width: 1000px; height: 900px; }
+.hint { position: absolute; right: 120px; bottom: 50px; }
+.count { position: absolute; right: 150px; top: 180px; text-align: right; }
+.count b { display: block; font-family: 'Wanted Sans'; font-weight: 900; font-size: 64px; letter-spacing: -0.03em; }
+.count small { font-size: 20px; color: var(--mute); }
+</style>
+</head>
+<body>
+<div class="stage">
+  <canvas id="fx"></canvas>
+  <nav class="site-nav" data-step="0"><span class="logo">영업전략그룹</span><a>홈</a><a>믿는 것</a><a class="on">발자취</a><a>숫자</a><a>체험</a><span class="right"><span>해외 영업</span></span></nav>
+  <p class="eb" data-step="0">권역 영업 · 2026</p>
+  <h1 class="split" data-step="0" style="--d:.15s">어디에 있든,<br>같은 <em>파이프라인</em>에서<br>만납니다.</h1>
+  <div class="code" data-step="0" style="--d:.6s"><span class="c">// 견적이 들어오면 권역과 상관없이 같은 점수로 줄 세운다</span><br><span class="k">const</span> lead = crm.<span class="k">score</span>({ region: <span class="s">"베트남"</span>, quote: <span class="s">"센서 40개"</span> });<br>lead.<span class="k">assign</span>(<span class="s">"상위 20% 전담팀"</span>); <span class="c">// 30분 안에 첫 답</span></div>
+  <div class="feed" id="feed"></div>
+  <canvas id="globe" width="1000" height="900" class="touch"></canvas>
+  <div class="count" data-step="0" style="--d:.8s"><b><span id="cnt">0</span>건</b><small>이번 주 권역 간 견적 연결</small></div>
+  <p class="hint">지구본을 끌어 돌려 보세요</p>
+</div>
+<script>
+// 점 지구본: 위도·경도 격자 점(뒤쪽은 옅게) + 거래처 도시 사이를 잇는 빛나는 호
+(function () {
+  var cv = document.getElementById('globe'), g = cv.getContext('2d'), CX = 500, CY = 450, R = 360, rot = -2.2, tilt = .35, vel = .0025, drag = null, i, j;
+  var P = [];
+  for (i = -80; i <= 80; i += 4) { var n = Math.max(6, Math.round(90 * Math.cos(i * Math.PI / 180))); for (j = 0; j < n; j++) P.push([i * Math.PI / 180, j / n * Math.PI * 2]); }
+  // 도시(위도, 경도): 서울, 부산, 하노이, 자카르타, 도쿄, 상하이, 프랑크푸르트, 댈러스, 뭄바이, 시드니
+  var C = [[37.5, 127], [35.1, 129], [21, 105.8], [-6.2, 106.8], [35.7, 139.7], [31.2, 121.5], [50.1, 8.7], [32.8, -96.8], [19, 72.8], [-33.9, 151.2]].map(function (c) { return [c[0] * Math.PI / 180, c[1] * Math.PI / 180]; });
+  var NAMES = ['서울', '부산', '하노이', '자카르타', '도쿄', '상하이', '프랑크푸르트', '댈러스', '뭄바이', '시드니'], COLS = ['#635bff', '#00d4ff', '#ff5996', '#0e9f6e', '#ffb020'];
+  var arcs = [], cnt = 0;
+  function proj(lat, lon, h) {
+    var x = Math.cos(lat) * Math.sin(lon + rot), y = Math.sin(lat), z = Math.cos(lat) * Math.cos(lon + rot);
+    var y2 = y * Math.cos(tilt) - z * Math.sin(tilt), z2 = y * Math.sin(tilt) + z * Math.cos(tilt), r = R * (h || 1);
+    return [CX + x * r, CY - y2 * r, z2];
+  }
+  function newArc() {
+    var a = Math.random() < .6 ? 0 : Math.floor(Math.random() * C.length), b; do { b = Math.floor(Math.random() * C.length); } while (b === a);
+    arcs.push({ a: C[a], b: C[b], t: 0, c: COLS[arcs.length % COLS.length], na: NAMES[a], nb: NAMES[b] });
+    cnt++; document.getElementById('cnt').textContent = 1280 + cnt;
+    var f = document.getElementById('feed'), d = document.createElement('div'); d.style.setProperty('--c', arcs[arcs.length - 1].c);
+    d.innerHTML = '<i></i>' + NAMES[a] + ' → ' + NAMES[b] + ' 견적 배정<b>' + (60 + Math.floor(Math.random() * 39)) + '점</b>';
+    f.insertBefore(d, f.firstChild); while (f.children.length > 3) f.lastChild.remove();
+  }
+  function slerp(a, b, u) {
+    var A = [Math.cos(a[0]) * Math.cos(a[1]), Math.cos(a[0]) * Math.sin(a[1]), Math.sin(a[0])], B = [Math.cos(b[0]) * Math.cos(b[1]), Math.cos(b[0]) * Math.sin(b[1]), Math.sin(b[0])];
+    var v = [A[0] + (B[0] - A[0]) * u, A[1] + (B[1] - A[1]) * u, A[2] + (B[2] - A[2]) * u], l = Math.hypot(v[0], v[1], v[2]);
+    return [Math.asin(v[2] / l), Math.atan2(v[1], v[0])];
+  }
+  cv.addEventListener('pointerdown', function (e) { drag = e.clientX; cv.setPointerCapture(e.pointerId); e.stopPropagation(); });
+  cv.addEventListener('pointermove', function (e) { if (drag != null) { vel = (e.clientX - drag) * .0006; rot += vel * 4; drag = e.clientX; } });
+  cv.addEventListener('pointerup', function () { drag = null; });
+  cv.addEventListener('click', function (e) { e.stopPropagation(); });
+  var last = 0;
+  (function loop(now) {
+    var t = now / 1000, s = window.Deck ? Deck.step : 0;
+    if (drag == null) { rot += vel; vel += (.0025 - vel) * .02; }
+    if (t - last > (s >= 1 ? .45 : 1.1)) { last = t; newArc(); }
+    g.clearRect(0, 0, 1000, 900);
+    var halo = g.createRadialGradient(CX, CY, R * .8, CX, CY, R * 1.25); halo.addColorStop(0, 'rgba(99,91,255,.12)'); halo.addColorStop(1, 'rgba(99,91,255,0)');
+    g.fillStyle = halo; g.beginPath(); g.arc(CX, CY, R * 1.25, 0, 7); g.fill();
+    P.forEach(function (p) { var q = proj(p[0], p[1]); if (q[2] < -.2) return; g.fillStyle = 'rgba(10,37,64,' + (q[2] > 0 ? .12 + q[2] * .3 : .05) + ')'; g.fillRect(q[0] - 1.6, q[1] - 1.6, 3.2, 3.2); });
+    arcs.forEach(function (a) { a.t += .009; });
+    arcs = arcs.filter(function (a) { return a.t < 1.6; });
+    arcs.forEach(function (a) {
+      var head = Math.min(1, a.t), tail = Math.max(0, a.t - .5), k, pts = [];
+      for (k = tail; k <= head + .001; k += .02) { var ll = slerp(a.a, a.b, k), q = proj(ll[0], ll[1], 1 + Math.sin(k * Math.PI) * .28); pts.push(q); }
+      if (pts.length < 2) return;
+      g.lineWidth = 3; g.lineCap = 'round'; g.strokeStyle = a.c; g.globalAlpha = Math.min(1, (1.6 - a.t) * 2);
+      g.beginPath(); pts.forEach(function (q, i) { i ? g.lineTo(q[0], q[1]) : g.moveTo(q[0], q[1]); }); g.stroke();
+      var h = pts[pts.length - 1]; g.fillStyle = a.c; g.beginPath(); g.arc(h[0], h[1], 6, 0, 7); g.fill();
+      g.globalAlpha = 1;
+    });
+    C.forEach(function (c, i) { var q = proj(c[0], c[1]); if (q[2] < 0) return; g.fillStyle = '#635bff'; g.beginPath(); g.arc(q[0], q[1], 5 + Math.sin(t * 3 + i) * 1.5, 0, 7); g.fill();
+      g.fillStyle = '#0a2540'; g.font = '600 18px Freesentation, sans-serif'; g.fillText(NAMES[i], q[0] + 10, q[1] - 8); });
+    requestAnimationFrame(loop);
+  })(0);
+})();
+window.FX = { steps: 1 };
+</script>
+<script><!-- include:core.js --></script>
+</body>
+</html>

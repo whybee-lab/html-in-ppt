@@ -1,0 +1,80 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>02 · 흩어진 고객 신호</title>
+<style>
+/* @font */
+<!-- include:common.css -->
+<!-- include:@theme -->
+.lead { position: absolute; left: 150px; top: 168px; margin: 0; }
+.title { top: 214px; }
+.cloud { position: absolute; inset: 0; transition: opacity 1s var(--ease), filter 1s var(--ease); }
+body[data-now="3"] .cloud { opacity: .35; filter: blur(3px); }
+.cloud > * { position: absolute; animation: drift var(--t, 9s) ease-in-out infinite alternate;
+  transform: translate3d(var(--fx), var(--fy), 0) scale(1.8); opacity: 0; filter: blur(14px);
+  transition: transform 1.6s var(--ease) var(--w), opacity 1.2s var(--ease) var(--w), filter 1.4s var(--ease) var(--w); }
+.cloud.in > * { transform: none; opacity: 1; filter: none; }
+.cloud.in > .far { opacity: .45; filter: blur(2.5px); }
+@keyframes drift { to { translate: var(--dx, 14px) var(--dy, -18px); } }
+.doc { width: 34px; height: 44px; border: 1.5px solid color-mix(in srgb, var(--pink) 75%, transparent); border-radius: 3px; background: color-mix(in srgb, var(--pink) 6%, transparent);
+  box-shadow: 0 0 12px color-mix(in srgb, var(--pink) 25%, transparent); }
+.doc::before { content: ''; position: absolute; inset: 9px 7px; background: repeating-linear-gradient(color-mix(in srgb, var(--pink) 60%, transparent) 0 1.5px, transparent 1.5px 6px); }
+.bubble { position: absolute; left: 720px; top: 460px; }
+.hit { position: absolute; padding: 16px 22px; border-radius: 12px; border: 1.5px solid var(--pink); background: var(--hit-bg);
+  box-shadow: 0 0 30px color-mix(in srgb, var(--pink) 35%, transparent); font-size: 26px; font-weight: 700; }
+.hit small { display: block; margin-top: 4px; font-size: 18px; font-weight: 400; color: var(--hit-fg); }
+.hit em { font-style: normal; color: var(--pink); }
+.tag { display: inline-block; margin-right: 8px; padding: 2px 8px; border-radius: 4px; background: var(--pink); color: #fff; font-size: 14px; vertical-align: 3px; }
+.wire { position: absolute; inset: 0; pointer-events: none; }
+.wire path { fill: none; stroke: var(--pink); stroke-width: 1.5; stroke-dasharray: 600; stroke-dashoffset: 600; transition: stroke-dashoffset 1.4s var(--ease) .3s; }
+body[data-now="2"] .wire path, body[data-now="3"] .wire path { stroke-dashoffset: 0; }
+.ask { font-family: var(--font-title), sans-serif; letter-spacing: -0.05em; position: absolute; left: 150px; bottom: 160px; margin: 0; font-size: 38px; font-weight: 700; color: var(--soft); }
+</style>
+</head>
+<body>
+<div class="stage">
+  <canvas id="fx"></canvas>
+
+  <div class="cloud" id="cloud" data-step="0" style="--d:.4s"></div>
+
+  <p class="lead" data-step="0">고객 데이터는 쌓였지만, <b>영업은 여전히 감</b>에 기대고 있었습니다.</p>
+  <div class="eyebrow" data-step="0">영업 전략 · 문제</div>
+  <h1 class="title split" data-step="0" style="--d:.15s"><span class="pink">고객 신호</span>는 넘치는데<br>기회는 흩어져 있습니다</h1>
+
+  <div class="bubble" data-step="1">“이번 분기, 어느 고객부터 만나야 하죠?”</div>
+
+  <svg class="wire" viewBox="0 0 1920 1080"><path d="M880 530 C 820 600, 700 620, 600 645"/><path d="M1160 460 C 1200 420, 1300 380, 1380 340"/></svg>
+  <div class="hit" data-step="2" style="left:340px; top:640px"><span class="tag">갱신</span>계약 갱신 D-30 <em><span data-count="12">0</span>곳</em><small>최근 3개월 문의 없음 · 이탈 위험</small></div>
+  <div class="hit" data-step="2" style="left:1240px; top:250px; --d:.2s"><span class="tag">견적</span>견적 후 미응답 <em><span data-count="48">0</span>건</em><small>평균 21일째 후속 연락 없음</small></div>
+
+  <p class="ask" data-step="3">흩어진 신호를 모아, <span class="pink">지금 이길 고객을 고를 수는 없을까요?</span></p>
+
+  <div class="progress" style="--p:.2"></div>
+  <div class="pager">02 <span>/ 10</span></div>
+</div>
+<script><!-- include:morph.js --></script>
+<script>
+window.FX = {};
+// 흩어진 고객 신호: 이름표와 문서 아이콘이 사방에서 날아와 오른쪽에 떠 있다
+(function () {
+  var names = ['CRM 리드', '견적서 v3', '미팅 메모', '매출 엑셀', '웹 문의', '전시회 명함', '제안서 초안', '계약 갱신일', '경쟁사 단가',
+    '고객 이메일', '데모 요청', '콜 기록', '할인 승인', '구매 담당자 변경', '입찰 공고', '세금계산서', '파트너 리드', '사용량 리포트'];
+  var cloud = document.getElementById('cloud'), seed = 3;
+  function R() { seed = (seed * 16807) % 2147483647; return seed / 2147483647; }
+  function put(el) {
+    el.style.left = (880 + R() * 960) + 'px'; el.style.top = (130 + R() * 760) + 'px';
+    el.style.rotate = (R() * 24 - 12) + 'deg';
+    el.style.setProperty('--t', (6 + R() * 6) + 's'); el.style.setProperty('--dx', (R() * 40 - 20) + 'px'); el.style.setProperty('--dy', (R() * 40 - 20) + 'px');
+    if (R() < .3) el.classList.add('far');
+    el.style.setProperty('--fx', (R() * 1600 - 800) + 'px'); el.style.setProperty('--fy', (R() * 900 - 450) + 'px');
+    el.style.setProperty('--w', (.3 + R() * 1.2) + 's');
+    cloud.appendChild(el);
+  }
+  names.forEach(function (n) { var c = document.createElement('span'); c.className = 'chip'; c.textContent = n; put(c); });
+  for (var i = 0; i < 34; i++) { var d = document.createElement('i'); d.className = 'doc'; put(d); }
+})();
+</script>
+<script><!-- include:core.js --></script>
+</body>
+</html>

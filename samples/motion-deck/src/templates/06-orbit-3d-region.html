@@ -1,0 +1,87 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>06 · 3D 궤도 권역 현황</title>
+<style>
+/* @font */
+<!-- include:templates/base.css -->
+:root { --bg: #04060f; --ink: #e7ecff; --mute: #7b86ad; --blue: #5d8bff; --cy: #6ff0ff; }
+.label { position: absolute; left: 120px; top: 120px; font-size: 20px; letter-spacing: .2em; color: var(--mute); }
+h2 { position: absolute; left: 116px; top: 170px; font-size: 92px; font-weight: 700; color: rgba(231,236,255,.25); }
+h2 b { color: var(--ink); }
+.list { position: absolute; left: 120px; top: 520px; width: 640px; }
+.it { display: grid; grid-template-columns: 30px 1fr auto; align-items: center; gap: 16px; padding: 20px 0; border-top: 1px solid rgba(120,140,220,.2); font-size: 28px; }
+.it i { width: 12px; height: 12px; border-radius: 50%; background: var(--c); box-shadow: 0 0 14px var(--c); }
+.it b { font-family: 'A2Z'; font-size: 40px; }
+.it b small { font-size: 20px; color: var(--mute); margin-left: 4px; }
+.hint { position: absolute; right: 120px; bottom: 80px; font-size: 19px; color: var(--mute); }
+.hint::before { content: '◎ '; color: var(--cy); }
+</style>
+</head>
+<body>
+<div class="stage">
+  <canvas id="fx"></canvas>
+  <p class="label" data-step="0">ORBIT · 전국 거래처 지도</p>
+  <h2 class="split" data-step="0" style="--d:.1s"><b>하나의 고객,</b><br>모든 접점에서.</h2>
+  <div class="list">
+    <div class="it" data-step="1" style="--c:#6ff0ff"><i></i>수도권<b><span data-count="412">0</span><small>곳</small></b></div>
+    <div class="it" data-step="1" style="--c:#5d8bff;--d:.1s"><i></i>영남권<b><span data-count="238">0</span><small>곳</small></b></div>
+    <div class="it" data-step="1" style="--c:#a98bff;--d:.2s"><i></i>충청권<b><span data-count="156">0</span><small>곳</small></b></div>
+    <div class="it" data-step="1" style="--c:#ff8bd0;--d:.3s"><i></i>호남권<b><span data-count="121">0</span><small>곳</small></b></div>
+  </div>
+  <p class="hint" data-step="1" style="--d:.6s">점 하나가 거래처 열 곳입니다</p>
+</div>
+<script>window.FX = { steps: 1 };</script>
+<script><!-- include:core.js --></script>
+<script>
+// 철사 구체: 위도·경도 선 + 권역별 빛 점. 단계 1에서 오른쪽으로 비켜 서며 크게 돈다
+(function () {
+  var ctx = Deck.ctx, R = Deck.rng(7), pts = [], cols = ['111,240,255', '93,139,255', '169,139,255', '255,139,208'], counts = [41, 24, 16, 12];
+  counts.forEach(function (n, c) {
+    var lat0 = .5 - c * .32, lon0 = c * 1.7;
+    for (var i = 0; i < n; i++) pts.push({ lat: lat0 + Deck.gauss(R) * .35, lon: lon0 + Deck.gauss(R) * .6, c: c, ph: R() * 6 });
+  });
+  var cx = 1250, cy = 560, r = 380;
+  function P(lat, lon, rot) {
+    var x = Math.cos(lat) * Math.sin(lon + rot), y = Math.sin(lat), z = Math.cos(lat) * Math.cos(lon + rot);
+    var tz = y * Math.sin(.35) + z * Math.cos(.35), ty = y * Math.cos(.35) - z * Math.sin(.35);
+    return [cx + x * r, cy - ty * r, tz];
+  }
+  Deck.scene = { frame: function (t) {
+    var on = Deck.step >= 1, k = .04;
+    cx += ((on ? 1340 : 1250) - cx) * k; r += ((on ? 430 : 380) - r) * k;
+    var rot = t * .15;
+    ctx.clearRect(0, 0, 1920, 1080);
+    var g = ctx.createRadialGradient(cx, cy, r * .2, cx, cy, r * 1.6);
+    g.addColorStop(0, 'rgba(60,90,255,.18)'); g.addColorStop(1, 'rgba(60,90,255,0)');
+    ctx.fillStyle = g; ctx.fillRect(0, 0, 1920, 1080);
+    ctx.lineWidth = 1;
+    for (var a = -75; a <= 75; a += 15) line(function (s) { return P(a * Math.PI / 180, s, rot); });
+    for (var b = 0; b < 180; b += 15) line(function (s) { return P(s / 2, b * Math.PI / 180, rot); });
+    function line(f) {
+      ctx.beginPath();
+      for (var s = 0; s <= 6.3; s += .08) { var p = f(s); ctx.strokeStyle = 'rgba(110,140,255,.22)'; if (s === 0) ctx.moveTo(p[0], p[1]); else ctx.lineTo(p[0], p[1]); }
+      ctx.stroke();
+    }
+    var grow = Math.min(1, t / 2);
+    pts.forEach(function (q, i) {
+      if (i / pts.length > grow) return;
+      var p = P(q.lat, q.lon, rot); if (p[2] < -.1) return;
+      var s = (on ? 4 : 3) * (1 + .4 * Math.sin(t * 2 + q.ph)), al = .4 + .6 * Math.max(0, p[2]);
+      ctx.fillStyle = 'rgba(' + cols[q.c] + ',' + al + ')';
+      ctx.shadowColor = 'rgba(' + cols[q.c] + ',1)'; ctx.shadowBlur = 12;
+      ctx.beginPath(); ctx.arc(p[0], p[1], s, 0, 7); ctx.fill();
+    });
+    ctx.shadowBlur = 0;
+    // 바깥 궤도 고리
+    ctx.strokeStyle = 'rgba(111,240,255,.35)'; ctx.lineWidth = 1.5;
+    ctx.beginPath(); ctx.ellipse(cx, cy, r * 1.35, r * .32, -.25, 0, 7); ctx.stroke();
+    var sa = t * .6, sx = cx + Math.cos(sa) * r * 1.35 * Math.cos(-.25) - Math.sin(sa) * r * .32 * Math.sin(-.25),
+        sy = cy + Math.cos(sa) * r * 1.35 * Math.sin(-.25) + Math.sin(sa) * r * .32 * Math.cos(-.25);
+    ctx.fillStyle = '#6ff0ff'; ctx.shadowColor = '#6ff0ff'; ctx.shadowBlur = 20; ctx.beginPath(); ctx.arc(sx, sy, 6, 0, 7); ctx.fill(); ctx.shadowBlur = 0;
+  } };
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,68 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>18 · 실 배경 큰 숫자</title>
+<style>
+/* @font */
+<!-- include:templates/base.css -->
+:root { --bg: #060606; --ink: #f5f5f0; --mute: #8a8a84; --acc: #b9a7ff; }
+.eyebrow { position: absolute; left: 140px; top: 140px; font-size: 24px; font-weight: 600; color: var(--acc); }
+.words { position: absolute; left: 136px; top: 190px; font-family: 'A2Z'; font-size: 76px; font-weight: 700; letter-spacing: -0.05em; }
+.words span { display: inline-block; margin-right: .22em; opacity: 0; transform: translateY(70%) rotate(4deg); filter: blur(8px);
+  transition: opacity .7s var(--ease), transform .8s var(--ease), filter .7s; transition-delay: calc(.2s + var(--i) * 110ms); }
+.words.in span { opacity: 1; transform: none; filter: none; }
+.words[data-step] { opacity: 1; transform: none; filter: none; }
+.num { position: absolute; left: 120px; top: 330px; font-family: 'Freesentation'; font-size: 560px; letter-spacing: -0.07em; line-height: .9;
+  font-variation-settings: 'wght' 100; animation: wg 3.6s ease-in-out 1s infinite alternate; }
+@keyframes wg { to { font-variation-settings: 'wght' 900; } }
+.num small { font-size: 120px; letter-spacing: -0.04em; margin-left: 10px; }
+.side { position: absolute; right: 140px; bottom: 140px; width: 520px; }
+.side p { font-size: 30px; line-height: 1.5; color: var(--ink); }
+.side small { display: block; margin-top: 20px; font-size: 22px; color: var(--mute); }
+</style>
+</head>
+<body>
+<div class="stage">
+  <canvas id="fx"></canvas>
+  <p class="eyebrow" data-step="0">영업 1인 · 한 달 평균</p>
+  <p class="words" data-step="0"><span style="--i:0">한</span><span style="--i:1">사람이</span><span style="--i:2">한</span><span style="--i:3">달에</span><span style="--i:4">여는</span><span style="--i:5">문</span></p>
+  <p class="num" data-step="0" style="--d:.8s"><span data-count="214">0</span><small>번</small></p>
+  <div class="side" data-step="1"><p>그중 계약으로 이어지는 문은 9번입니다. 여는 횟수보다 어떤 문을 여느냐가 중요해요.</p><small>2025년 영업 활동 기록 18,400건 분석</small></div>
+</div>
+<script>window.FX = { steps: 1 };</script>
+<script><!-- include:core.js --></script>
+<script>
+// 실 배경: 가는 선들이 화면 오른쪽 한 점으로 모였다 흩어진다. 클릭하면 불꽃이 튄다
+(function () {
+  var ctx = Deck.ctx, N = 70, sparks = [], last = -1;
+  Deck.scene = { frame: function (t, cam, pulse) {
+    ctx.clearRect(0, 0, 1920, 1080);
+    var fx = 1500, fy = 380, pinch = .5 + .5 * Math.sin(t * .4);
+    ctx.lineWidth = 1;
+    for (var i = 0; i < N; i++) {
+      var u = i / (N - 1), y0 = u * 1080;
+      ctx.strokeStyle = 'rgba(185,167,255,' + (.06 + .14 * (1 - Math.abs(u - .5) * 2)) + ')';
+      ctx.beginPath();
+      for (var x = 0; x <= 1920; x += 24) {
+        var k = Math.exp(-Math.pow((x - fx) / 520, 2)) * (.55 + .4 * pinch);
+        var y = y0 + (fy - y0) * k + Math.sin(x * .004 + t * .8 + i * .2) * 18 * (1 - k);
+        if (x === 0) ctx.moveTo(x, y); else ctx.lineTo(x, y);
+      }
+      ctx.stroke();
+    }
+    if (Deck.step !== last) {
+      if (Deck.step > last && Deck.step > 0) for (var s = 0; s < 40; s++) { var a = Math.random() * 6.28, v = 4 + Math.random() * 10; sparks.push({ x: fx, y: fy, vx: Math.cos(a) * v, vy: Math.sin(a) * v, l: 1 }); }
+      last = Deck.step;
+    }
+    sparks = sparks.filter(function (p) { return p.l > 0; });
+    sparks.forEach(function (p) {
+      p.x += p.vx; p.y += p.vy; p.vy += .15; p.vx *= .98; p.l -= .018;
+      ctx.strokeStyle = 'rgba(255,240,200,' + p.l + ')'; ctx.lineWidth = 2;
+      ctx.beginPath(); ctx.moveTo(p.x, p.y); ctx.lineTo(p.x - p.vx * 2, p.y - p.vy * 2); ctx.stroke();
+    });
+  } };
+})();
+</script>
+</body>
+</html>

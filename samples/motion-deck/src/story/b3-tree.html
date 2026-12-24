@@ -1,0 +1,31 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>스토리 B3 · 나무</title>
+<style>
+/* @font */
+<!-- include:templates/base.css -->
+<!-- include:story/b.css -->
+</style>
+</head>
+<body>
+<div class="stage">
+  <canvas id="fx"></canvas>
+  <canvas id="world" width="1920" height="1080"></canvas>
+  <div class="chap"><i class="on"></i><i class="on"></i><i class="on"></i><i class=""></i></div>
+  <div class="year"><span>씨앗에서 숲으로</span><i></i><span class="roll"><span>2025. 下</span></span></div>
+  <div class="txt"><div class="eb" data-step="0">03 · 나무</div><h1 class="split" data-step="0" style="--d:.15s">다른 조직으로<br><em>가지를 뻗었습니다</em></h1><p data-step="0" style="--d:.6s">파트너영업과 고객성공이 같은 고객 점수를 보기 시작했습니다. <b>한 줄기에서 세 가지</b>가 자랐습니다.</p></div>
+  <div class="stats"><div data-step="0" style="--d:0.20s"><b><span data-count="3">0</span><small>조직</small></b><span>같은 점수를 보는 조직</span></div><div data-step="1" style="--d:0.35s"><b><span data-count="412">0</span><small>곳</small></b><span>공유 고객</span></div><div data-step="2" style="--d:0.50s"><b><span data-count="82">0</span><small>%</small></b><span>갱신율</span></div></div>
+  <div class="tag" data-step="1" style="left:1180px;top:520px">기업영업<b>412곳</b></div>
+  <div class="tag" data-step="1" style="--d:.2s;left:1500px;top:470px">파트너영업<b>+38</b></div>
+  <div class="tag" data-step="2" style="left:1340px;top:330px">고객성공<b>82%</b></div>
+</div>
+<script>
+window.SB = { grow: [.5, .8], forest: [0, 0], steps: [null, { grow: 1 }, { grow: 1 }] };
+window.FX = { steps: 2 };
+</script>
+<script><!-- include:story/b.js --></script>
+<script><!-- include:core.js --></script>
+</body>
+</html>

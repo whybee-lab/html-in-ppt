@@ -1,0 +1,46 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>05 · 키네틱 타이포 메시지</title>
+<style>
+/* @font */
+<!-- include:templates/base.css -->
+:root { --bg: #0b0b0b; --ink: #f2f2ee; --lime: #c8ff3d; --mute: #6d6d68; }
+.rows { position: absolute; left: 0; right: 0; top: 110px; transition: opacity 1s var(--ease), filter 1s var(--ease), transform 1.2s var(--ease); }
+body[data-now="1"] .rows { opacity: .12; filter: blur(6px); transform: scale(1.05); }
+.row { white-space: nowrap; font-family: 'A2Z'; font-weight: 800; font-size: 200px; letter-spacing: -0.06em; line-height: 1; }
+.row > span { display: inline-block; padding-right: 60px; animation: mq var(--t, 26s) linear infinite; }
+.row.rev > span { animation-direction: reverse; }
+@keyframes mq { to { transform: translateX(-100%); } }
+.o { color: transparent; -webkit-text-stroke: 2px var(--ink); }
+.l { color: var(--lime); }
+.row[data-step] { transform: translateX(160px); filter: blur(20px); }
+.row[data-step].in { transform: none; filter: none; }
+.msg { position: absolute; left: 0; right: 0; top: 330px; text-align: center; }
+.msg h1 { display: inline-block; position: relative; font-size: 200px; padding: 10px 40px; color: var(--bg); }
+.msg h1::before { content: ''; position: absolute; inset: 0; background: var(--lime); transform: scaleX(0); transform-origin: left; transition: transform .9s var(--ease) .1s; z-index: -1; }
+.msg.in h1::before { transform: none; }
+.msg h1 { z-index: 0; }
+.msg p { margin-top: 40px; font-size: 34px; color: var(--ink); }
+.msg[data-step] { transform: scale(.9); }
+.msg[data-step].in { transform: none; }
+.foot { position: absolute; left: 80px; right: 80px; bottom: 60px; display: flex; justify-content: space-between; font-size: 20px; color: var(--mute); }
+.foot b { color: var(--lime); }
+</style>
+</head>
+<body>
+<div class="stage">
+  <canvas id="fx"></canvas>
+  <div class="rows">
+    <div class="row" data-step="0"><span style="--t:30s">길게 말하면 · 짧게 남는다 · 길게 말하면 · 짧게 남는다 · </span><span style="--t:30s">길게 말하면 · 짧게 남는다 · 길게 말하면 · 짧게 남는다 · </span></div>
+    <div class="row rev o" data-step="0" style="--d:.15s"><span style="--t:36s">SALES MESSAGE ✦ ONE SLIDE ONE IDEA ✦ </span><span style="--t:36s">SALES MESSAGE ✦ ONE SLIDE ONE IDEA ✦ </span></div>
+    <div class="row l" data-step="0" style="--d:.3s"><span style="--t:24s">고객은 한 가지만 기억한다 ✦ 고객은 한 가지만 기억한다 ✦ </span><span style="--t:24s">고객은 한 가지만 기억한다 ✦ 고객은 한 가지만 기억한다 ✦ </span></div>
+    <div class="row rev o" data-step="0" style="--d:.45s"><span style="--t:40s">2026 영업전략 ✦ 2026 영업전략 ✦ 2026 영업전략 ✦ </span><span style="--t:40s">2026 영업전략 ✦ 2026 영업전략 ✦ 2026 영업전략 ✦ </span></div>
+  </div>
+  <div class="msg" data-step="1"><h1>한 장에 한 메시지</h1><p>제안서의 첫 장에는 고객이 얻는 숫자 하나만 남깁니다</p></div>
+  <div class="foot" data-step="0" style="--d:.8s"><span>영업전략그룹 · 제안서 원칙</span><span><b>01</b> / 05</span></div>
+</div>
+<script><!-- include:core.js --></script>
+</body>
+</html>

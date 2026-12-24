@@ -1,0 +1,28 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>스토리 B4 · 숲</title>
+<style>
+/* @font */
+<!-- include:templates/base.css -->
+<!-- include:story/b.css -->
+</style>
+</head>
+<body>
+<div class="stage">
+  <canvas id="fx"></canvas>
+  <canvas id="world" width="1920" height="1080"></canvas>
+  <div class="chap"><i class="on"></i><i class="on"></i><i class="on"></i><i class="on"></i></div>
+  <div class="year"><span>씨앗에서 숲으로</span><i></i><span class="roll"><span>2026</span></span></div>
+  <div class="txt"><div class="eb" data-step="0">04 · 숲</div><h1 class="split" data-step="0" style="--d:.15s">이제는<br><em>숲</em>입니다</h1><p data-step="0" style="--d:.6s">2026년, 전사 12개 팀이 같은 방식으로 일합니다. <b>한 팀의 습관이 회사의 방식</b>이 되었습니다.</p></div>
+  <div class="stats"><div data-step="0" style="--d:0.20s"><b><span data-count="12">0</span><small>팀</small></b><span>전사 적용</span></div><div data-step="1" style="--d:0.35s"><b><span data-count="4800">0</span><small>건</small></b><span>올해 수주 목표</span></div><div data-step="1" style="--d:0.50s"><b><span data-count="90">0</span><small>%</small></b><span>갱신율 목표</span></div></div>
+</div>
+<script>
+window.SB = { grow: [1, 1], forest: [0, .5], steps: [null, { forest: 1 }] };
+window.FX = { steps: 1 };
+</script>
+<script><!-- include:story/b.js --></script>
+<script><!-- include:core.js --></script>
+</body>
+</html>

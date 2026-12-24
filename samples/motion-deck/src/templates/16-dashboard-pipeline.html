@@ -1,0 +1,79 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>16 · 대시보드 파이프라인</title>
+<style>
+/* @font */
+<!-- include:templates/base.css -->
+:root { --bg: #f6f7f9; --ink: #111318; --mute: #858a96; --line: #e6e8ee; --acc: #2f6bff; --ok: #16a36a; }
+.top { position: absolute; left: 100px; right: 100px; top: 80px; display: flex; justify-content: space-between; align-items: flex-end; }
+.top h2 { font-size: 72px; }
+.top p { font-size: 22px; color: var(--mute); margin-bottom: 18px; }
+.seg { display: flex; gap: 4px; padding: 6px; border-radius: 14px; background: #eceef2; font-size: 20px; font-weight: 600; }
+.seg span { padding: 10px 18px; border-radius: 10px; color: var(--mute); }
+.seg span.on { background: #fff; color: var(--ink); box-shadow: 0 2px 6px rgba(0,0,0,.06); }
+.kpis { position: absolute; left: 100px; right: 100px; top: 250px; display: grid; grid-template-columns: repeat(4, 1fr); gap: 22px; }
+.box { border-radius: 22px; background: #fff; border: 1px solid var(--line); padding: 28px 30px; }
+.box small { font-size: 20px; color: var(--mute); }
+.box b { display: block; margin-top: 16px; font-family: 'A2Z'; font-size: 60px; font-weight: 800; }
+.box b i { font-style: normal; font-size: 26px; margin-left: 4px; color: var(--mute); }
+.box em { font-style: normal; font-size: 19px; font-weight: 700; color: var(--ok); margin-left: 8px; }
+.charts { position: absolute; left: 100px; right: 100px; top: 470px; bottom: 80px; display: grid; grid-template-columns: 1.6fr 1fr; gap: 22px; }
+.charts .box { position: relative; }
+.charts h4 { font-family: 'Freesentation'; font-size: 24px; font-weight: 700; letter-spacing: -0.03em; }
+svg.line { position: absolute; left: 30px; right: 30px; top: 90px; width: calc(100% - 60px); height: 360px; overflow: visible; }
+svg.line .grid line { stroke: var(--line); }
+svg.line .p { fill: none; stroke: var(--acc); stroke-width: 5; stroke-linecap: round; stroke-linejoin: round; stroke-dasharray: 2000; stroke-dashoffset: 2000; transition: stroke-dashoffset 2.2s var(--ease); }
+svg.line .area { fill: url(#g); opacity: 0; transition: opacity 1s 1.2s; }
+svg.line .last { fill: #fff; stroke: var(--acc); stroke-width: 5; opacity: 0; transition: opacity .4s 2s; }
+svg.line text { font-size: 18px; fill: var(--mute); }
+.in svg.line .p { stroke-dashoffset: 0; } .in svg.line .area { opacity: 1; } .in svg.line .last { opacity: 1; }
+.tip { position: absolute; right: 50px; top: 70px; padding: 12px 16px; border-radius: 12px; background: var(--ink); color: #fff; font-size: 20px; font-weight: 700; opacity: 0; transition: opacity .4s 2.2s; }
+.in .tip { opacity: 1; }
+.bars { position: absolute; left: 30px; right: 30px; bottom: 70px; height: 300px; display: flex; align-items: flex-end; gap: 16px; }
+.bars div { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 10px; height: 100%; justify-content: flex-end; font-size: 18px; color: var(--mute); }
+.bars span { width: 100%; border-radius: 10px 10px 4px 4px; background: #dfe7ff; height: 0; transition: height 1s var(--pop) calc(var(--k) * 90ms); }
+.bars div.hi span { background: var(--acc); }
+.bars b { font-family: 'A2Z'; font-size: 22px; color: var(--ink); opacity: 0; transition: opacity .4s calc(.8s + var(--k) * 90ms); }
+.in .bars span { height: var(--h); } .in .bars b { opacity: 1; }
+.labels { position: absolute; left: 30px; right: 30px; bottom: 30px; display: flex; gap: 16px; font-size: 18px; color: var(--mute); }
+.labels span { flex: 1; text-align: center; }
+</style>
+</head>
+<body>
+<div class="stage">
+  <canvas id="fx"></canvas>
+  <div class="top">
+    <div><p data-step="0">영업 대시보드 · 2026년 1월 셋째 주</p><h2 class="split" data-step="0" style="--d:.1s">주간 파이프라인</h2></div>
+    <div class="seg" data-step="0" style="--d:.4s"><span>일</span><span class="on">주</span><span>월</span><span>분기</span></div>
+  </div>
+  <div class="kpis">
+    <div class="box" data-step="0" style="--d:.3s"><small>진행 중 거래</small><b><span data-count="186">0</span><i>건</i><em>▲ 12</em></b></div>
+    <div class="box" data-step="0" style="--d:.38s"><small>예상 매출</small><b><span data-count="312">0</span><i>억</i><em>▲ 8%</em></b></div>
+    <div class="box" data-step="0" style="--d:.46s"><small>이번 주 수주</small><b><span data-count="24">0</span><i>건</i><em>▲ 5</em></b></div>
+    <div class="box" data-step="0" style="--d:.54s"><small>평균 거래 기간</small><b><span data-count="38">0</span><i>일</i><em>▼ 6일</em></b></div>
+  </div>
+  <div class="charts">
+    <div class="box" data-step="1"><h4>주별 수주 금액 (억 원)</h4><span class="tip">이번 주 41억 · 최고치</span>
+      <svg class="line" viewBox="0 0 1000 360" preserveAspectRatio="none">
+        <defs><linearGradient id="g" x1="0" x2="0" y1="0" y2="1"><stop offset="0" stop-color="#2f6bff" stop-opacity=".22"/><stop offset="1" stop-color="#2f6bff" stop-opacity="0"/></linearGradient></defs>
+        <g class="grid"><line x1="0" x2="1000" y1="60" y2="60"/><line x1="0" x2="1000" y1="160" y2="160"/><line x1="0" x2="1000" y1="260" y2="260"/><line x1="0" x2="1000" y1="340" y2="340"/></g>
+        <path class="area" d="M0 270 C80 250 120 230 200 240 S330 200 400 210 S520 160 600 170 S730 120 800 110 S930 60 1000 40 L1000 340 L0 340Z"/>
+        <path class="p" d="M0 270 C80 250 120 230 200 240 S330 200 400 210 S520 160 600 170 S730 120 800 110 S930 60 1000 40"/>
+        <circle class="last" cx="1000" cy="40" r="10"/>
+      </svg></div>
+    <div class="box" data-step="2"><h4>단계별 거래 수</h4>
+      <div class="bars">
+        <div style="--k:0"><b>72</b><span style="--h:90%"></span></div>
+        <div style="--k:1"><b>48</b><span style="--h:60%"></span></div>
+        <div class="hi" style="--k:2"><b>38</b><span style="--h:48%"></span></div>
+        <div style="--k:3"><b>19</b><span style="--h:24%"></span></div>
+        <div style="--k:4"><b>9</b><span style="--h:12%"></span></div>
+      </div>
+      <div class="labels"><span>발굴</span><span>미팅</span><span>견적</span><span>협상</span><span>계약</span></div></div>
+  </div>
+</div>
+<script><!-- include:core.js --></script>
+</body>
+</html>

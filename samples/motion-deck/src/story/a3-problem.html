@@ -1,0 +1,40 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>스토리 A3 · 문제 카드</title>
+<style>
+/* @font */
+<!-- include:templates/base.css -->
+<!-- include:story/a.css -->
+.cards { position: absolute; left: 110px; right: 110px; top: 330px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 30px; }
+.cards .card { padding: 44px 44px 40px; height: 400px; display: flex; flex-direction: column; }
+.cards .ic { width: 64px; height: 64px; border-radius: 18px; display: grid; place-items: center; font-size: 30px; background: rgba(255,107,154,.14); color: var(--pink); }
+.cards h3 { margin-top: 28px; font-size: 36px; }
+.cards .num { margin-top: auto; font-size: 120px; line-height: 1; color: var(--ink); }
+.cards .num small { font-size: 40px; margin-left: 6px; color: var(--mute); }
+.cards p { margin-top: 12px; font-size: 23px; color: var(--mute); }
+body[data-now="1"] .cards .card { border-color: rgba(255,107,154,.35); }
+.sum { position: absolute; left: 110px; right: 110px; top: 780px; padding: 28px 40px; border-radius: 999px; text-align: center; font-size: 32px; font-weight: 700;
+  background: linear-gradient(90deg, rgba(124,108,255,.22), rgba(94,224,255,.14)); border: 1px solid rgba(124,108,255,.5); }
+.sum b { color: var(--cyan); }
+</style>
+</head>
+<body>
+<div class="stage">
+  <canvas id="fx"></canvas>
+  <nav class="tabs"><span class="logo"><i></i>SALES 2026</span><a class="done">표지</a><a class="on">01 문제</a><a class="">02 방법</a><a class="">03 성과</a><a class="">맺음</a><span class="pg"><b>03</b> / 08</span></nav>
+  <h2 class="title split" data-step="0">견적은 많지만, <em>수주로 이어지지 않습니다</em></h2>
+  <div class="cards">
+    <div class="card" data-step="0" style="--d:.3s"><div class="ic">⏳</div><h3>방치된 견적</h3><div class="num"><span data-count="48">0</span><small>건</small></div><p>3주 넘게 아무도 다시 연락하지 않은 견적</p></div>
+    <div class="card" data-step="0" style="--d:.45s"><div class="ic">⏱</div><h3>첫 응답까지</h3><div class="num"><span data-count="4.2" data-dec="1">0</span><small>시간</small></div><p>새 리드에 첫 답을 보내기까지 걸린 평균 시간</p></div>
+    <div class="card" data-step="0" style="--d:.6s"><div class="ic">↘</div><h3>갱신 이탈</h3><div class="num"><span data-count="18">0</span><small>%</small></div><p>계약 뒤 아무 신호 없이 떠난 고객 비율</p></div>
+  </div>
+  <div class="sum" data-step="1">세 문제의 공통점은 하나, <b>누가 언제 다시 연락할지 정해 두지 않았다</b>는 것입니다</div>
+  <div class="bar" style="--p0:25.0%;--p:37.5%"><i></i></div>
+</div>
+<script>
+</script>
+<script><!-- include:core.js --></script>
+</body>
+</html>

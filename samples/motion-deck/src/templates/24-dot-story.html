@@ -1,0 +1,72 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>24 · 점으로 보는 데이터 이야기</title>
+<style>
+/* @font */
+<!-- include:templates/base.css -->
+:root { --bg: #fbf7ef; --ink: #1e1b16; --mute: #8c8476; --hot: #e8492f; --mid: #f0a43a; --low: #c9c1b2; }
+.eyebrow { position: absolute; left: 120px; top: 90px; font-size: 22px; font-weight: 600; color: var(--hot); }
+.q { position: absolute; left: 116px; top: 140px; width: 1700px; height: 90px; }
+.q h2 { position: absolute; left: 0; top: 0; font-size: 72px; opacity: 0; transform: translateY(20px); transition: opacity .7s var(--ease), transform .8s var(--ease); }
+body[data-now="0"] .q .s0, body[data-now="1"] .q .s1, body[data-now="2"] .q .s2 { opacity: 1; transform: none; }
+.q em { font-style: normal; color: var(--hot); }
+.lab { position: absolute; top: 880px; width: 440px; text-align: center; font-size: 24px; color: var(--mute); opacity: 0; transition: opacity .6s .9s; }
+.lab b { display: block; margin-bottom: 10px; font-family: 'A2Z'; font-size: 52px; color: var(--ink); }
+body[data-now="1"] .lab, body[data-now="2"] .lab { opacity: 1; }
+.l1 { left: 230px; } .l2 { left: 740px; } .l3 { left: 1250px; }
+.l1 b { color: var(--hot); }
+.note { position: absolute; left: 250px; top: 600px; padding: 16px 22px; border-radius: 14px; background: var(--ink); color: #fff; font-size: 24px; font-weight: 700; opacity: 0; transform: translateY(10px); transition: opacity .5s 1s, transform .6s 1s; }
+.note::after { content: ''; position: absolute; left: 40px; bottom: -10px; border: 10px solid transparent; border-top-color: var(--ink); border-bottom: 0; }
+body[data-now="2"] .note { opacity: 1; transform: none; }
+.src { position: absolute; right: 120px; bottom: 40px; font-size: 18px; color: var(--mute); }
+</style>
+</head>
+<body>
+<div class="stage">
+  <canvas id="fx"></canvas>
+  <p class="eyebrow" data-step="0">점 하나 = 거래처 한 곳</p>
+  <div class="q">
+    <h2 class="s0">우리 거래처 <em>412곳</em>입니다</h2>
+    <h2 class="s1">구매 가능성 점수로 나누면</h2>
+    <h2 class="s2">상위 82곳이 <em>매출의 64%</em>를 만들어요</h2>
+  </div>
+  <div class="lab l1"><b>82곳</b>상위 20%</div>
+  <div class="lab l2"><b>124곳</b>중간 30%</div>
+  <div class="lab l3"><b>206곳</b>하위 50%</div>
+  <p class="note">여기에 시간을 씁니다</p>
+  <p class="src">2025년 거래처 412곳 · 매출 기준</p>
+</div>
+<script>window.FX = { steps: 2 };</script>
+<script><!-- include:core.js --></script>
+<script>
+// 412개 점: 0단계 격자 → 1단계 세 무리로 이동 → 2단계 상위 무리만 강조
+(function () {
+  var ctx = Deck.ctx, R = Deck.rng(4), N = 412, G = [82, 124, 206], D = [], i;
+  var COL = ['232,73,47', '240,164,58', '201,193,178'];
+  for (i = 0; i < N; i++) {
+    var g = i < G[0] ? 0 : i < G[0] + G[1] ? 1 : 2, gi = g === 0 ? i : g === 1 ? i - G[0] : i - G[0] - G[1];
+    var col = i % 34, row = Math.floor(i / 34);
+    var per = 14, cx = [450, 960, 1470][g], cols = per, rr = Math.floor(gi / cols), cc = gi % cols;
+    D.push({ g: g, a: [237 + col * 43, 340 + row * 43], b: [cx - (cols - 1) * 15 + cc * 30, 840 - rr * 30], x: 960, y: 1200, ph: R() * 6, w: R() * .4 });
+  }
+  // 섞어서 격자에 놓는다 (그룹이 흩어져 보이게)
+  var idx = D.map(function (_, k) { return k; }).sort(function () { return R() - .5; });
+  idx.forEach(function (k, j) { var col = j % 34, row = Math.floor(j / 34); D[k].a = [237 + col * 43, 330 + row * 43]; });
+  Deck.scene = { frame: function (t) {
+    ctx.clearRect(0, 0, 1920, 1080);
+    var s = Deck.step;
+    D.forEach(function (d, k) {
+      var tg = s >= 1 ? d.b : d.a, e = Math.min(1, Math.max(0, (t - d.w) * 2)) * .06 + .02;
+      d.x += (tg[0] - d.x) * e; d.y += (tg[1] - d.y) * e;
+      var c = s === 0 ? '30,27,22' : COL[d.g], al = s === 2 && d.g > 0 ? .25 : s === 0 ? .55 : .95;
+      var r = 9 + (s === 2 && d.g === 0 ? 2 * Math.sin(t * 3 + d.ph) + 2 : 0);
+      ctx.fillStyle = 'rgba(' + c + ',' + al + ')';
+      ctx.beginPath(); ctx.arc(d.x, d.y, r, 0, 7); ctx.fill();
+    });
+  } };
+})();
+</script>
+</body>
+</html>

@@ -1,0 +1,57 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>스토리 A5 · 방법 흐름</title>
+<style>
+/* @font */
+<!-- include:templates/base.css -->
+<!-- include:story/a.css -->
+.flow { position: absolute; left: 110px; right: 110px; top: 380px; height: 420px; }
+.flow svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+.flow path.base { fill: none; stroke: var(--line); stroke-width: 3; }
+.flow path.lit { fill: none; stroke: url(#fg); stroke-width: 5; stroke-linecap: round; stroke-dasharray: 1700; stroke-dashoffset: 1700; filter: drop-shadow(0 0 10px var(--vio)); transition: stroke-dashoffset 1.2s var(--ease); }
+.flow .pulse { fill: #fff; filter: drop-shadow(0 0 10px var(--cyan)); }
+.node { position: absolute; top: 0; width: 330px; margin-left: -165px; text-align: center; transition: opacity .6s, transform .6s var(--ease); opacity: .35; }
+.node.on { opacity: 1; }
+.node .o { width: 150px; height: 150px; margin: 0 auto; border-radius: 50%; display: grid; place-items: center; font-family: 'Wanted Sans'; font-weight: 900; font-size: 48px;
+  background: #0f0f1d; border: 2px solid var(--line); transition: border-color .6s, box-shadow .6s, color .6s; color: var(--mute); }
+.node.on .o { border-color: var(--vio); color: var(--ink); box-shadow: 0 0 0 10px rgba(124,108,255,.12), 0 0 40px rgba(124,108,255,.5); }
+.node h3 { margin-top: 28px; font-size: 38px; }
+.node p { margin-top: 10px; font-size: 23px; color: var(--mute); }
+.node .k { display: inline-block; margin-top: 16px; padding: 8px 18px; border-radius: 999px; font-family: 'Wanted Sans'; font-weight: 700; font-size: 24px; background: rgba(94,224,255,.12); color: var(--cyan); }
+</style>
+</head>
+<body>
+<div class="stage">
+  <canvas id="fx"></canvas>
+  <nav class="tabs"><span class="logo"><i></i>SALES 2026</span><a class="done">표지</a><a class="done">01 문제</a><a class="on">02 방법</a><a class="">03 성과</a><a class="">맺음</a><span class="pg"><b>05</b> / 08</span></nav>
+  <h2 class="title split" data-step="0">고객 신호가 <em>계약까지</em> 가는 길</h2>
+  <div class="flow" data-step="0" style="--d:.3s">
+    <svg viewBox="0 0 1700 420"><defs><linearGradient id="fg"><stop offset="0" stop-color="#7c6cff"/><stop offset="1" stop-color="#5ee0ff"/></linearGradient></defs>
+      <path class="base" d="M 0 75 H 1700"/><path class="lit" id="lit" d="M 0 75 H 1700"/><circle class="pulse" id="pulse" r="9" cx="-20" cy="75"/></svg>
+    <div class="node" style="left:12.5%"><div class="o">1</div><h3>신호 모으기</h3><p>견적·문의·방문 기록을 한 화면에</p><span class="k">412곳</span></div>
+    <div class="node" style="left:37.5%"><div class="o">2</div><h3>점수 매기기</h3><p>구매 가능성으로 줄 세우기</p><span class="k">상위 20%</span></div>
+    <div class="node" style="left:62.5%"><div class="o">3</div><h3>전담 배정</h3><p>상위 고객에 30분 안에 첫 답</p><span class="k">30분</span></div>
+    <div class="node" style="left:87.5%"><div class="o">4</div><h3>다시 연락</h3><p>견적 뒤 72시간 안에 재연락</p><span class="k">72시간</span></div>
+  </div>
+  <div class="bar" style="--p0:50.0%;--p:62.5%"><i></i></div>
+</div>
+<script>
+// 단계마다 빛줄기가 다음 노드까지 차오르고, 빛 점이 줄을 따라 흐른다
+var reach = 0;
+window.onStep = function (s) {
+  var k = s + 1; reach = k;
+  [].forEach.call(document.querySelectorAll('.node'), function (n, i) { n.classList.toggle('on', i < k); });
+  document.getElementById('lit').style.strokeDashoffset = 1700 * (1 - Math.min(1, (k - .5) / 4 + .125));
+};
+(function loop(now) {
+  var x = ((now / 1000 * 420) % 1700), lim = 1700 * Math.min(1, (reach - .5) / 4 + .125);
+  document.getElementById('pulse').setAttribute('cx', x < lim ? x : -20);
+  requestAnimationFrame(loop);
+})(0);
+window.FX = { steps: 3 };
+</script>
+<script><!-- include:core.js --></script>
+</body>
+</html>

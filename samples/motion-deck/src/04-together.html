@@ -1,0 +1,86 @@
+<!doctype html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<title>04 · 전사 영업 확산</title>
+<style>
+/* @font */
+<!-- include:common.css -->
+<!-- include:@theme -->
+body[data-now="1"] #bg, body[data-now="2"] #bg { opacity: .8; }
+.cards { position: absolute; left: 150px; right: 150px; top: 340px; display: grid; grid-template-columns: repeat(3, 1fr); gap: 44px; }
+.card { border-top: 3px solid var(--c); padding-top: 22px; }
+.card:nth-child(2) { --d: .15s; } .card:nth-child(3) { --d: .3s; }
+.card h3 { margin: 0 0 22px; font-size: 32px; font-weight: 800; color: var(--c); }
+.card h3 small { margin-left: 12px; font-size: 20px; font-weight: 500; color: var(--muted); }
+/* 카드 속 앱 화면(예시) */
+.shot { height: 250px; border-radius: 10px; background: #f5f7fa; color: #1b2230; padding: 16px 18px; box-shadow: 0 20px 60px var(--card-shadow);
+  font-size: 13px; overflow: hidden; display: flex; flex-direction: column; gap: 10px; letter-spacing: -0.03em; }
+.shot .hd { display: flex; justify-content: space-between; font-weight: 700; font-size: 14px; }
+.shot .hd span { color: #8a93a3; font-weight: 500; }
+.kan { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; flex: 1; }
+.kan > div { background: #e9edf3; border-radius: 6px; padding: 6px; display: grid; gap: 5px; align-content: start; }
+.kan b { font-size: 11px; color: #5d6676; }
+.kan i { display: block; font-style: normal; background: #fff; border-radius: 4px; padding: 5px 6px; font-size: 11px; font-weight: 700; box-shadow: 0 1px 2px rgba(0,0,0,.06); }
+.kan i.hot { background: color-mix(in srgb, var(--c) 30%, #fff); }
+.rows { display: grid; gap: 6px; }
+.rows div { display: grid; grid-template-columns: 1fr 52px 40px 22px; align-items: center; gap: 8px; background: #fff; border-radius: 6px; padding: 7px 10px; }
+.rows em { font-style: normal; color: #8a93a3; }
+.score { text-align: center; border-radius: 10px; font-weight: 800; font-size: 12px; padding: 2px 0; background: #e9edf3; }
+.score.top { background: var(--c); color: var(--on-accent); }
+.av { width: 22px; height: 22px; border-radius: 50%; background: #cdd5e0; }
+.alert { display: flex; gap: 8px; align-items: center; background: color-mix(in srgb, var(--c) 18%, #fff); border-radius: 6px; padding: 7px 10px; font-weight: 700; }
+.alert::before { content: ''; width: 8px; height: 8px; border-radius: 50%; background: var(--c); }
+.spark { flex: 1; width: 100%; }
+.card h4 { margin: 30px 0 12px; font-size: 30px; font-weight: 800; }
+.card p { margin: 0; font-size: 24px; line-height: 1.5; color: var(--soft); }
+.card p b { color: var(--c); }
+.more { position: absolute; left: 150px; bottom: 150px; display: flex; align-items: center; gap: 16px; font-size: 24px; font-weight: 700; }
+.more .pill { --d: .1s; }
+</style>
+</head>
+<body>
+<div class="stage">
+  <canvas id="fx"></canvas>
+  <div class="eyebrow" data-step="0">영업 전략 · 확산</div>
+  <h1 class="title split" data-step="0" style="--d:.6s">한 팀의 전략에서, <span class="pink">전사 영업 체계로</span></h1>
+
+  <div class="cards">
+    <div class="card" data-step="1" style="--c:var(--cyan)">
+      <h3>기업영업팀 <small>우리 팀 · 대형 고객</small></h3>
+      <div class="shot"><div class="hd">파이프라인 <span>2026 Q1 · 단위 억 원</span></div>
+        <div class="kan"><div><b>발굴 14</b><i>한빛물류 2.1</i><i>동아정밀 0.8</i><i>세원기공 1.2</i></div><div><b>제안 9</b><i class="hot">대성제약 6.4</i><i>미래전자 3.0</i></div><div><b>협상 5</b><i class="hot">태광산업 8.2</i><i>로지텍 2.5</i></div><div><b>수주 3</b><i>삼호화학 11.0</i></div></div></div>
+      <h4>대형 고객 공략 플레이북</h4>
+      <p>상위 20% 고객에 시간을 몰아<br>평균 계약 규모 · <b><span data-count="1.6" data-dec="1">0</span>배</b></p>
+    </div>
+    <div class="card" data-step="1" style="--c:var(--lime)">
+      <h3>파트너영업본부 <small>협업 · 리셀러 대상</small></h3>
+      <div class="shot"><div class="hd">신규 리드 배분 <span>오늘 27건</span></div>
+        <div class="rows"><div>그린텍 솔루션<em>경기</em><span class="score top">94</span><i class="av"></i></div><div>오션 로지스<em>부산</em><span class="score top">88</span><i class="av"></i></div><div>해담 식품<em>충남</em><span class="score">71</span><i class="av"></i></div><div>코어웍스<em>서울</em><span class="score">63</span><i class="av"></i></div></div></div>
+      <h4>파트너 리드 자동 배분</h4>
+      <p>지역·업종 점수로 리드를 바로 넘겨<br>첫 응답 <b>4시간 → <span data-count="30">0</span>분</b></p>
+    </div>
+    <div class="card" data-step="1" style="--c:var(--pink)">
+      <h3>고객성공본부 <small>협업 · 기존 고객</small></h3>
+      <div class="shot"><div class="hd">고객 건강도 <span>최근 6개월 사용량</span></div>
+        <div class="alert">한결제지 · 사용량 −34% · 갱신 D-58</div>
+        <svg class="spark" viewBox="0 0 300 110" preserveAspectRatio="none"><path d="M0 30 L50 26 L100 34 L150 30 L200 52 L250 70 L300 84" fill="none" stroke="#9aa3b2" stroke-width="3"/><path d="M200 52 L250 70 L300 84" fill="none" stroke="#ff4f86" stroke-width="4"/><circle cx="300" cy="84" r="6" fill="#ff4f86"/><line x1="0" y1="100" x2="300" y2="100" stroke="#dfe3ea"/></svg></div>
+      <h4>갱신·업셀 조기 경보</h4>
+      <p>사용량이 줄면 60일 전에 먼저 연락<br>고객 이탈률 · <b><span data-count="23">0</span>% 감소</b></p>
+    </div>
+  </div>
+
+  <div class="more" data-step="2">같은 방식으로 이어서
+    <span class="pill">가격 전략</span><span class="pill">신규 시장 진입</span><span class="pill">영업 교육</span><span class="pill">KPI 대시보드</span>
+  </div>
+
+  <div class="progress" style="--p:.4"></div>
+  <div class="pager">04 <span>/ 10</span></div>
+</div>
+<script><!-- include:morph.js --></script>
+<script>
+window.FX = {};
+</script>
+<script><!-- include:core.js --></script>
+</body>
+</html>
